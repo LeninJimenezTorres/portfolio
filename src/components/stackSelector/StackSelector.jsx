@@ -1,4 +1,4 @@
-import React, { useEffect, useRef } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { gsap } from 'gsap';
 import { useIsExposed } from './useIsExposed';
 
@@ -52,12 +52,83 @@ const STACK_ITEMS = [
 const TEXT_FADE_DELAY = 1;
 const TEXT_FADE_DURATION = 3;
 
+const CATEGORY_MARQUEE_DURATION = 5; // segundos por ciclo horizontal de categoryTag
+const CATEGORY_MARQUEE_DISTANCE = 36; // px de desplazamiento horizontal (+36 a -36)
+
+const TYPEWRITER_CHAR_MIN_MS = 75; // ms mínimos entre caracteres
+const TYPEWRITER_CHAR_MAX_MS = 150; // ms máximos entre caracteres (mayor = más lento)
+const TYPEWRITER_LOOP_PAUSE_MS = 3000; // ms de pausa antes de reiniciar el ciclo
+const TYPEWRITER_START_DELAY_MS = 120; // ms iniciales antes de empezar cada pasada
+
+function TypewriterIndexLabel({ text, active, className, style }) {
+  const [displayedText, setDisplayedText] = useState(text);
+  
+  useEffect(() => {
+    if (!active) {
+      setDisplayedText('');
+      return;
+    }
+    
+    let cancelled = false;
+    let timeoutId = null;
+    const spanMs = Math.max(1, TYPEWRITER_CHAR_MAX_MS - TYPEWRITER_CHAR_MIN_MS);
+    
+    const runLoop = () => {
+      let index = 0;
+      setDisplayedText('');
+      
+      const typeNextChar = () => {
+        if (cancelled) return;
+        
+        if (index < text.length) {
+          index += 1;
+          setDisplayedText(text.slice(0, index));
+          // Cadencia irregular típica de máquina de escribir mecánica
+          const jitter = ((index * 37) % spanMs) + TYPEWRITER_CHAR_MIN_MS;
+          timeoutId = setTimeout(typeNextChar, jitter);
+        } else {
+          // Pausa de carro/lectura antes de iniciar el siguiente ciclo
+          timeoutId = setTimeout(runLoop, TYPEWRITER_LOOP_PAUSE_MS);
+        }
+      };
+      
+      timeoutId = setTimeout(typeNextChar, TYPEWRITER_START_DELAY_MS);
+    };
+    
+    runLoop();
+    
+    return () => {
+      cancelled = true;
+      if (timeoutId !== null) clearTimeout(timeoutId);
+    };
+  }, [active, text]);
+  
+  return (
+    <span className={className} style={style}>
+      {displayedText}
+      <span
+        aria-hidden="true"
+        style={{
+          display: 'inline-block',
+          width: '0.55ch',
+          marginLeft: '1px',
+          opacity: active ? 0.85 : 0,
+        }}
+      >
+        _
+      </span>
+    </span>
+  );
+}
+
 function StackSelector({ onSelectStack }) {
   const sectionRef = useRef(null);
   const ctxRef = useRef(null);
   const tweenRef = useRef(null);
+  const categoryMoveTweenRef = useRef(null);
   const hasStartedRef = useRef(false);
   const isExposed = useIsExposed(sectionRef);
+  const [typewriterActive, setTypewriterActive] = useState(false);
   
   useEffect(() => {
     if (!sectionRef.current) return;
@@ -68,6 +139,7 @@ function StackSelector({ onSelectStack }) {
     
     return () => {
       tweenRef.current?.kill();
+      categoryMoveTweenRef.current?.kill();
       ctxRef.current?.revert();
     };
   }, []);
@@ -76,6 +148,7 @@ function StackSelector({ onSelectStack }) {
     if (!isExposed || hasStartedRef.current || !sectionRef.current || !ctxRef.current) return;
     
     hasStartedRef.current = true;
+    setTypewriterActive(true);
     
     ctxRef.current.add(() => {
       tweenRef.current = gsap.to('.card-fade-text', {
@@ -89,6 +162,18 @@ function StackSelector({ onSelectStack }) {
         },
         overwrite: 'auto',
       });
+      
+      categoryMoveTweenRef.current = gsap.fromTo(
+        '.category-marquee-text',
+        { x: CATEGORY_MARQUEE_DISTANCE },
+        {
+          x: -CATEGORY_MARQUEE_DISTANCE,
+          duration: CATEGORY_MARQUEE_DURATION,
+          repeat: -1,
+          yoyo: true,
+          ease: 'sine.inOut',
+        }
+      );
     });
   }, [isExposed]);
   
@@ -180,15 +265,15 @@ function StackSelector({ onSelectStack }) {
               
               <div className="relative z-10 w-full h-full flex-1 px-6 md:px-12 py-6 md:py-7 flex flex-col justify-between">
                 <div className="flex flex-[0.5] items-center justify-between gap-4">
-                  <span
-                    className="card-fade-text stack-mono-meta text-[11px] md:text-xs font-medium uppercase"
+                  <TypewriterIndexLabel
+                    text={item.indexLabel}
+                    active={typewriterActive}
+                    className="card-fade-text typewriter-label stack-mono-meta text-[11px] md:text-xs font-medium uppercase"
                     style={{ color: item.metaColor }}
-                  >
-                    {item.indexLabel}
-                  </span>
+                  />
                   
                   <span
-                    className="card-fade-text stack-mono-meta text-[11px] md:text-xs font-medium uppercase hidden sm:inline"
+                    className="card-fade-text category-marquee-text stack-mono-meta text-[11px] md:text-xs font-medium uppercase hidden sm:inline"
                     style={{ color: item.metaColor }}
                   >
                     {item.categoryTag}
