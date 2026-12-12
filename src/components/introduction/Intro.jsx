@@ -1,5 +1,4 @@
 import React, {useState} from 'react'
-import backgroundVideo from '../../assets/intro_small.mp4';
 import {useAnimationContext} from "../../context/AnimationContext";
 import VideoIntro from "./components/VideoIntro";
 

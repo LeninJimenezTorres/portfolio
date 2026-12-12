@@ -4,6 +4,15 @@
 @tailwind components;
 @tailwind utilities;
 
+:root {
+  --slider-border-color: #496367;
+  --slider-fill-color: rgb(197 245 251);
+  --slider-dot-color: #b5f6ff;
+  --slider-backdrop-color: rgb(0 47 57 / 0.65);
+  --slider-shadow: 0 0 0 1px rgba(0, 0, 0, 0.45), 0 8px 24px rgba(0, 0, 0, 0.55);
+  --slider-dot-shadow: 0 0 8px rgb(248 248 248 / 0.75);
+}
+
 * {
   margin: 0;
   padding: 0;

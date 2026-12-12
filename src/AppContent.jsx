@@ -11,12 +11,13 @@ import {
   Z_INDEX_HERO,
   Z_INDEX_WEB_SECTION,
   Z_INDEX_INTRO,
-  Z_INDEX_BASE, Z_INDEX_MY_PATH, Z_INDEX_MOBILE_WORK
+  Z_INDEX_BASE, Z_INDEX_MY_PATH, Z_INDEX_MOBILE_WORK, Z_INDEX_STACK_SELECTOR
 } from "./constants/zIndexComponents";
 import Intro from "./components/introduction/Intro";
 import {DISPLAY_WIDTH} from "./constants/Metrics";
 import MyPath from "./components/MyPath";
 import MobileWork from "./components/MobileWork";
+import StackSelector from "./components/stackSelector/StackSelector";
 
 gsap.registerPlugin(ScrollToPlugin);
 
@@ -28,6 +29,7 @@ function AppContent() {
   const topRef = useRef(null);
   const upRef = useRef(null);
   
+  const stackSelectorRef = useRef(null);
   const mobileDevRef = useRef(null);
   const mobileWorkRef = useRef(null);
   const webDevRef = useRef(null);
@@ -109,6 +111,9 @@ function AppContent() {
       </div>
       <div className="bg-white bg-cover bg-no-repeat bg-center w-screen h-screen" style={{position: 'fixed', zIndex: Z_INDEX_INTRO}} ref={upRef}>
         <Intro scrollFunc={() => scrollUp(upRef, 4, DISPLAY_HEIGHT)}/>
+      </div>
+      <div className="bg-white bg-cover bg-no-repeat bg-center w-screen h-screen" style={{position: 'fixed', zIndex: Z_INDEX_STACK_SELECTOR}} ref={stackSelectorRef}>
+        <StackSelector />
       </div>
       <div ref={mobileDevRef} className="bg-white bg-cover bg-no-repeat bg-center w-screen h-screen" style={{position: 'fixed', zIndex: Z_INDEX_MOB_SECTION, overflowX: 'hidden'}}>
         <MobileDevelopmentSection
