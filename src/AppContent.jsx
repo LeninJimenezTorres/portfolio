@@ -13,6 +13,7 @@ import {
   Z_INDEX_STACK_SELECTOR,
 } from "./constants/zIndexComponents";
 import { DISPLAY_HEIGHT, DISPLAY_WIDTH } from "./constants/Metrics";
+import { SEPIA_VIEW_HOLD_SEC } from "./components/introduction/Intro";
 
 gsap.registerPlugin(ScrollToPlugin);
 
@@ -55,6 +56,13 @@ class SectionErrorBoundary extends Component {
 
 const LayerFallback = () => <div className="w-full h-full bg-black" />;
 
+function resolveDynamicHeight(ref) {
+  const viewportHeight =
+    typeof window !== "undefined" ? window.innerHeight : DISPLAY_HEIGHT;
+  const elementHeight = ref?.current?.getBoundingClientRect?.().height ?? 0;
+  return Math.max(viewportHeight, elementHeight) || DISPLAY_HEIGHT;
+}
+
 function AppContent() {
   const externalRef = useRef(null);
   const techRef = useRef(null);
@@ -69,10 +77,11 @@ function AppContent() {
   const { setHeroYPosition, setIntroYPosition } = useAnimationContext();
   
   const scrollDown = useCallback(
-    (ref, duration = 4, yValue = 0) => {
+    (ref, duration = 4, yValue = 0, delay = 0) => {
       if (!ref.current) return;
       gsap.to(ref.current, {
         duration,
+        delay,
         y: `+=${yValue}`,
         ease: "power3.inOut",
         onUpdate: () => {
@@ -85,10 +94,11 @@ function AppContent() {
   );
   
   const scrollUp = useCallback(
-    (ref, duration = 4, yValue = 0) => {
+    (ref, duration = 4, yValue = 0, delay = 0) => {
       if (!ref.current) return;
       gsap.to(ref.current, {
         duration,
+        delay,
         y: `-=${yValue}`,
         ease: "power3.inOut",
         onUpdate: () => {
@@ -142,11 +152,11 @@ function AppContent() {
   }, []);
   
   const handleHeroScroll = useCallback(() => {
-    scrollDown(topRef, 4, DISPLAY_HEIGHT);
+    scrollDown(topRef, 4, resolveDynamicHeight(topRef));
   }, [scrollDown]);
   
   const handleIntroScroll = useCallback(() => {
-    scrollUp(upRef, 4, DISPLAY_HEIGHT);
+    scrollUp(upRef, 4, resolveDynamicHeight(upRef), SEPIA_VIEW_HOLD_SEC);
   }, [scrollUp]);
   
   return (
@@ -212,7 +222,7 @@ function AppContent() {
                 if (webDevRef.current) {
                   webDevRef.current.style.display = "none";
                 }
-                scrollUp(mobileDevRef, 4, DISPLAY_HEIGHT);
+                scrollUp(mobileDevRef, 4, resolveDynamicHeight(mobileDevRef));
               }}
             />
           </Suspense>
@@ -231,7 +241,7 @@ function AppContent() {
               scrollFunc={() => {
                 moveToWebDevSection(mobileDevRef, webDevRef);
               }}
-              scrollFuncExit={() => scrollUp(webDevRef, 4, DISPLAY_HEIGHT)}
+              scrollFuncExit={() => scrollUp(webDevRef, 4, resolveDynamicHeight(webDevRef))}
             />
           </Suspense>
         </SectionErrorBoundary>
@@ -244,7 +254,7 @@ function AppContent() {
       >
         <SectionErrorBoundary>
           <Suspense fallback={<LayerFallback />}>
-            <MobileWork scrollFunc={() => scrollUp(upRef, 4, DISPLAY_HEIGHT)} />
+            <MobileWork scrollFunc={() => scrollUp(upRef, 4, resolveDynamicHeight(upRef), SEPIA_VIEW_HOLD_SEC)} />
           </Suspense>
         </SectionErrorBoundary>
       </div>
