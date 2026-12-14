@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 
 import backgroundScene from "../../assets/CreationOfAdam/BackgroundScene.jpeg";
 import adamBody from "../../assets/CreationOfAdam/Adam_Body.png";
@@ -17,23 +17,43 @@ import godHandForearm from "../../assets/CreationOfAdam/God_Hand_Forearm.png";
 
 /**
  * ============================================================================
- * VARIABLES GLOBALES DE CONTROL (AJUSTA TODO DESDE AQUÍ)
+ * CONFIGURACIÓN DECLARATIVA DE LA ESCENA
  * ============================================================================
  */
 export const SCENE_CONFIG = {
-  // Proporción original del escenario para evitar distorsiones
   aspectRatio: "21 / 10",
   
-  // Ajuste responsive en pantallas verticales (celulares en portrait)
-  responsive: {
-    rotateOnPortrait: true, // Rota automáticamente cuando height > width
-    portraitAngleDeg: 90,   // 90 o -90 grados
-    fillPortraitScreen: true, // Expande para cubrir todo el contenedor vertical sin huecos
+  progressiveLoading: {
+    enabled: true,
+    // Orden por prioridad de red para no saturar conexiones iniciales en móvil/GH Pages
+    priorityOrder: [
+      "background",
+      "adamBody",
+      "godBackground",
+      "adamChest",
+      "godBody",
+      "adamHead",
+      "godHead",
+      "adamArm",
+      "godArm",
+      "godSupportArm",
+      "adamForearm",
+      "godHandForearm",
+      "adamHand",
+    ],
+    staggerMs: 65,
   },
   
-  // Controles maestros globales
+  responsive: {
+    rotateOnPortrait: true,
+    portraitAngleDeg: 90,
+    fillPortraitScreen: true,
+  },
+  
   master: {
     enabled: true,
+    pauseWhenOffscreen: true,
+    respectReducedMotion: true,
     speedMultiplier: 1.65,
     angleAmplitudeMultiplier: 1,
     moveAmplitudeMultiplier: 1,
@@ -42,32 +62,29 @@ export const SCENE_CONFIG = {
     parentFollowRatio: 0.55,
   },
   
-  // Contenedores padres independientes para Adam y Dios (coordenadas en % del lienzo)
   containers: {
     adamGroup: {
-      x: 1, // Desplazamiento horizontal del bloque de Adam (%)
-      y: 7, // Desplazamiento vertical del bloque de Adam (%)
-      scale: 0.67, // Escala del bloque de Adam (ej. 1.15 para agrandar)
-      origin: "25% 55%", // Punto de origen para escalar/posicionar el grupo
+      x: 1,
+      y: 7,
+      scale: 0.67,
+      origin: "25% 55%",
       zIndex: 2,
     },
     godGroup: {
-      x: 5, // Desplazamiento horizontal del bloque de Dios (%)
-      y: -7, // Desplazamiento vertical del bloque de Dios (%)
-      scale: 0.85, // Escala del bloque de Dios (ej. 1.15 para agrandar)
-      origin: "72% 45%", // Punto de origen para escalar/posicionar el grupo
+      x: 5,
+      y: -7,
+      scale: 0.85,
+      origin: "72% 45%",
       zIndex: 3,
     },
   },
   
-  // Configuración individual de cada capa:
-  // - group: "none" | "adamGroup" | "godGroup"
-  // - pivot: [x%, y%] centro de rotación relativo a su contenedor
   layers: {
     background: {
       src: backgroundScene,
       alt: "Escenario de fondo",
       group: "none",
+      fit: "cover",
       zIndex: 1,
       static: true,
       pivot: [50, 50],
@@ -84,6 +101,7 @@ export const SCENE_CONFIG = {
       src: adamBody,
       alt: "Cuerpo y piernas de Adam",
       group: "adamGroup",
+      fit: "contain",
       zIndex: 2,
       pivot: [24, 72],
       baseOffset: [0, 0],
@@ -97,6 +115,7 @@ export const SCENE_CONFIG = {
       src: adamChest,
       alt: "Torso de Adam",
       group: "adamGroup",
+      fit: "contain",
       zIndex: 3,
       pivot: [16, 42],
       baseOffset: [0, 0],
@@ -110,6 +129,7 @@ export const SCENE_CONFIG = {
       src: adamHead,
       alt: "Cabeza de Adam",
       group: "adamGroup",
+      fit: "contain",
       zIndex: 4,
       pivot: [15, 22],
       baseOffset: [0, 0],
@@ -123,6 +143,7 @@ export const SCENE_CONFIG = {
       src: adamArm,
       alt: "Brazo superior de Adam",
       group: "adamGroup",
+      fit: "contain",
       zIndex: 5,
       pivot: [21, 26],
       baseOffset: [0, 0],
@@ -136,6 +157,7 @@ export const SCENE_CONFIG = {
       src: adamForearm,
       alt: "Antebrazo de Adam",
       group: "adamGroup",
+      fit: "contain",
       zIndex: 6,
       pivot: [33.5, 27.5],
       baseOffset: [0, 0],
@@ -149,6 +171,7 @@ export const SCENE_CONFIG = {
       src: adamHand,
       alt: "Mano de Adam",
       group: "adamGroup",
+      fit: "contain",
       zIndex: 7,
       pivot: [46.5, 15.5],
       baseOffset: [0, 0],
@@ -164,6 +187,7 @@ export const SCENE_CONFIG = {
       src: godBackground,
       alt: "Manto y ángeles",
       group: "godGroup",
+      fit: "contain",
       zIndex: 2,
       pivot: [74, 48],
       baseOffset: [0, 0],
@@ -177,6 +201,7 @@ export const SCENE_CONFIG = {
       src: godBody,
       alt: "Cuerpo de Dios",
       group: "godGroup",
+      fit: "contain",
       zIndex: 3,
       pivot: [68, 36],
       baseOffset: [0, 0],
@@ -190,6 +215,7 @@ export const SCENE_CONFIG = {
       src: godHead,
       alt: "Cabeza de Dios",
       group: "godGroup",
+      fit: "contain",
       zIndex: 4,
       pivot: [60.5, 22],
       baseOffset: [0, 0],
@@ -203,6 +229,7 @@ export const SCENE_CONFIG = {
       src: godArm,
       alt: "Brazo de Dios",
       group: "godGroup",
+      fit: "contain",
       zIndex: 5,
       pivot: [57.5, 32.5],
       baseOffset: [0, 0],
@@ -216,6 +243,7 @@ export const SCENE_CONFIG = {
       src: godHandForearm,
       alt: "Antebrazo y mano de Dios",
       group: "godGroup",
+      fit: "contain",
       zIndex: 6,
       pivot: [52.2, 39.5],
       baseOffset: [0, 0],
@@ -229,6 +257,7 @@ export const SCENE_CONFIG = {
       src: godSupportArm,
       alt: "Ángel y brazo de soporte",
       group: "godGroup",
+      fit: "contain",
       zIndex: 7,
       pivot: [76, 24],
       baseOffset: [0, 0],
@@ -241,73 +270,198 @@ export const SCENE_CONFIG = {
   },
 };
 
-const LAYER_KEYS = Object.keys(SCENE_CONFIG.layers);
+const ALL_LAYER_KEYS = Object.keys(SCENE_CONFIG.layers);
+const ADAM_LAYER_KEYS = ALL_LAYER_KEYS.filter(
+  (k) => SCENE_CONFIG.layers[k].group === "adamGroup"
+);
+const GOD_LAYER_KEYS = ALL_LAYER_KEYS.filter(
+  (k) => SCENE_CONFIG.layers[k].group === "godGroup"
+);
 
-function renderLayerElement(key, layerRefs) {
-  const cfg = SCENE_CONFIG.layers[key];
-  return (
-    <img
-      key={key}
-      ref={(node) => {
-        layerRefs.current[key] = node;
-      }}
-      src={cfg.src}
-      alt={cfg.alt}
-      draggable={false}
-      className="creation-of-adam-layer"
-      style={{
-        zIndex: cfg.zIndex,
-        transformOrigin: `${cfg.pivot[0]}% ${cfg.pivot[1]}%`,
-      }}
-    />
-  );
-}
-
-export default function CreationOfAdam({
-                                         className = "",
-                                         style = {},
-                                         forceRotate90 = null, // null = automático por orientación, true/false = forzar
-                                       }) {
-  const rootRef = useRef(null);
-  const layerRefs = useRef({});
-  const [boxSize, setBoxSize] = useState({ width: 0, height: 0 });
+function useContainerMetrics(rootRef) {
+  const [metrics, setMetrics] = useState({ width: 0, height: 0, isVisible: true });
   
   useEffect(() => {
     const el = rootRef.current;
     if (!el) return;
     
     const updateSize = () => {
-      setBoxSize({
-        width: el.clientWidth,
-        height: el.clientHeight,
+      setMetrics((prev) => {
+        const width = el.clientWidth;
+        const height = el.clientHeight;
+        if (prev.width === width && prev.height === height) return prev;
+        return { ...prev, width, height };
       });
     };
     
     updateSize();
     
+    let resizeObserver = null;
     if (typeof ResizeObserver !== "undefined") {
-      const observer = new ResizeObserver(updateSize);
-      observer.observe(el);
-      return () => observer.disconnect();
+      resizeObserver = new ResizeObserver(updateSize);
+      resizeObserver.observe(el);
+    } else {
+      window.addEventListener("resize", updateSize);
     }
     
-    window.addEventListener("resize", updateSize);
-    return () => window.removeEventListener("resize", updateSize);
-  }, []);
+    let intersectionObserver = null;
+    if (typeof IntersectionObserver !== "undefined") {
+      intersectionObserver = new IntersectionObserver(
+        ([entry]) => {
+          const visible = Boolean(entry?.isIntersecting);
+          setMetrics((prev) =>
+            prev.isVisible === visible ? prev : { ...prev, isVisible: visible }
+          );
+        },
+        { threshold: 0.01 }
+      );
+      intersectionObserver.observe(el);
+    }
+    
+    return () => {
+      resizeObserver?.disconnect();
+      intersectionObserver?.disconnect();
+      window.removeEventListener("resize", updateSize);
+    };
+  }, [rootRef]);
+  
+  return metrics;
+}
+
+function usePrefersReducedMotion() {
+  const [reduced, setReduced] = useState(() => {
+    if (typeof window === "undefined" || !window.matchMedia) return false;
+    return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  });
   
   useEffect(() => {
-    let rafId;
+    if (typeof window === "undefined" || !window.matchMedia) return undefined;
+    const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const onChange = () => setReduced(mq.matches);
+    mq.addEventListener?.("change", onChange);
+    return () => mq.removeEventListener?.("change", onChange);
+  }, []);
+  
+  return reduced;
+}
+
+function useProgressiveLayerKeys(enabled, isVisible) {
+  const priorityList = SCENE_CONFIG.progressiveLoading.priorityOrder;
+  const [unlockedCount, setUnlockedCount] = useState(() =>
+    enabled ? Math.min(3, priorityList.length) : priorityList.length
+  );
+  
+  useEffect(() => {
+    if (!enabled) {
+      setUnlockedCount(priorityList.length);
+      return undefined;
+    }
+    if (!isVisible) return undefined;
+    if (unlockedCount >= priorityList.length) return undefined;
+    
+    const timer = window.setTimeout(() => {
+      setUnlockedCount((c) => Math.min(c + 2, priorityList.length));
+    }, SCENE_CONFIG.progressiveLoading.staggerMs);
+    
+    return () => window.clearTimeout(timer);
+  }, [enabled, isVisible, unlockedCount, priorityList.length]);
+  
+  return useMemo(() => {
+    const activeSet = new Set(priorityList.slice(0, unlockedCount));
+    return ALL_LAYER_KEYS.filter((key) => activeSet.has(key));
+  }, [priorityList, unlockedCount]);
+}
+
+const SceneLayer = React.memo(function SceneLayer({ layerKey, registerRef }) {
+  const cfg = SCENE_CONFIG.layers[layerKey];
+  const objectFit = cfg.fit ?? (layerKey === "background" ? "cover" : "contain");
+  
+  const refCallback = useMemo(
+    () => (node) => registerRef(layerKey, node),
+    [layerKey, registerRef]
+  );
+  
+  return (
+    <img
+      ref={refCallback}
+      src={cfg.src}
+      alt={cfg.alt}
+      loading={layerKey === "background" ? "eager" : "lazy"}
+      decoding="async"
+      draggable={false}
+      className="creation-of-adam-layer"
+      style={{
+        zIndex: cfg.zIndex,
+        objectFit,
+        transformOrigin: `${cfg.pivot[0]}% ${cfg.pivot[1]}%`,
+      }}
+    />
+  );
+});
+
+function CreationOfAdam({
+                          className = "",
+                          style = {},
+                          forceRotate90 = null,
+                        }) {
+  const rootRef = useRef(null);
+  const layerRefs = useRef({});
+  
+  const registerLayerRef = useMemo(
+    () => (key, node) => {
+      layerRefs.current[key] = node;
+    },
+    []
+  );
+  
+  const { width, height, isVisible } = useContainerMetrics(rootRef);
+  const prefersReducedMotion = usePrefersReducedMotion();
+  const visibleLayerKeys = useProgressiveLayerKeys(
+    SCENE_CONFIG.progressiveLoading.enabled,
+    isVisible
+  );
+  
+  const activeLayerSet = useMemo(
+    () => new Set(visibleLayerKeys),
+    [visibleLayerKeys]
+  );
+  
+  const shouldAnimate =
+    SCENE_CONFIG.master.enabled &&
+    (!SCENE_CONFIG.master.respectReducedMotion || !prefersReducedMotion) &&
+    (!SCENE_CONFIG.master.pauseWhenOffscreen || isVisible);
+  
+  useEffect(() => {
+    let rafId = null;
     const startTime = performance.now();
+    
+    const applyStaticOrReset = () => {
+      for (const key of ALL_LAYER_KEYS) {
+        const el = layerRefs.current[key];
+        if (!el) continue;
+        const cfg = SCENE_CONFIG.layers[key];
+        const x = SCENE_CONFIG.master.offsetX + cfg.baseOffset[0];
+        const y = SCENE_CONFIG.master.offsetY + cfg.baseOffset[1];
+        el.style.setProperty("--tx", `${x.toFixed(4)}%`);
+        el.style.setProperty("--ty", `${y.toFixed(4)}%`);
+        el.style.setProperty("--rot", "0deg");
+      }
+    };
+    
+    if (!shouldAnimate) {
+      applyStaticOrReset();
+      return undefined;
+    }
     
     const animate = (now) => {
       const elapsedSec =
         ((now - startTime) / 1000) * SCENE_CONFIG.master.speedMultiplier;
       const computedMotion = {};
       
-      for (const key of LAYER_KEYS) {
+      for (const key of ALL_LAYER_KEYS) {
         const cfg = SCENE_CONFIG.layers[key];
         
-        if (cfg.static || !SCENE_CONFIG.master.enabled) {
+        if (cfg.static) {
           computedMotion[key] = {
             x: SCENE_CONFIG.master.offsetX + cfg.baseOffset[0],
             y: SCENE_CONFIG.master.offsetY + cfg.baseOffset[1],
@@ -351,45 +505,59 @@ export default function CreationOfAdam({
         }
       }
       
-      rafId = requestAnimationFrame(animate);
+      rafId = window.requestAnimationFrame(animate);
     };
     
-    rafId = requestAnimationFrame(animate);
-    return () => cancelAnimationFrame(rafId);
-  }, []);
+    rafId = window.requestAnimationFrame(animate);
+    return () => {
+      if (rafId !== null) window.cancelAnimationFrame(rafId);
+    };
+  }, [shouldAnimate]);
   
-  const isPortraitContainer =
-    boxSize.width > 0 && boxSize.height > boxSize.width;
-  
-  const shouldRotate =
-    forceRotate90 !== null
-      ? forceRotate90
-      : SCENE_CONFIG.responsive.rotateOnPortrait && isPortraitContainer;
-  
-  const angleDeg = shouldRotate ? SCENE_CONFIG.responsive.portraitAngleDeg : 0;
-  
-  // Al rotar 90°, el ancho y alto del stage interior se intercambian para llenar el contenedor
-  const stageStyle =
-    shouldRotate && SCENE_CONFIG.responsive.fillPortraitScreen && boxSize.width > 0
-      ? {
+  const stageStyle = useMemo(() => {
+    const isPortrait = width > 0 && height > width;
+    const rotate =
+      forceRotate90 !== null
+        ? forceRotate90
+        : SCENE_CONFIG.responsive.rotateOnPortrait && isPortrait;
+    const angleDeg = rotate ? SCENE_CONFIG.responsive.portraitAngleDeg : 0;
+    
+    // En contenedores cuadrados/verticales sin rotación forzada, evitamos mezclar height:100% con aspect-ratio
+    if (rotate && SCENE_CONFIG.responsive.fillPortraitScreen && width > 0) {
+      return {
         position: "absolute",
         top: "50%",
         left: "50%",
-        width: `${boxSize.height}px`,
-        height: `${boxSize.width}px`,
+        width: `${height}px`,
+        height: `${width}px`,
         transform: `translate(-50%, -50%) rotate(${angleDeg}deg)`,
         transformOrigin: "center center",
-      }
-      : {
-        position: "relative",
-        width: "100%",
-        height: "100%",
-        aspectRatio: SCENE_CONFIG.aspectRatio,
-        transform: angleDeg ? `rotate(${angleDeg}deg)` : "none",
-        transformOrigin: "center center",
       };
+    }
+    
+    const isSquareish =
+      width > 0 && height > 0 && Math.abs(width / height - 1) < 0.25;
+    
+    return {
+      position: "relative",
+      width: "100%",
+      height: isSquareish ? "auto" : "100%",
+      aspectRatio: SCENE_CONFIG.aspectRatio,
+      transform: angleDeg ? `rotate(${angleDeg}deg)` : "none",
+      transformOrigin: "center center",
+    };
+  }, [width, height, forceRotate90]);
   
   const { adamGroup, godGroup } = SCENE_CONFIG.containers;
+  
+  const adamKeysToRender = useMemo(
+    () => ADAM_LAYER_KEYS.filter((k) => activeLayerSet.has(k)),
+    [activeLayerSet]
+  );
+  const godKeysToRender = useMemo(
+    () => GOD_LAYER_KEYS.filter((k) => activeLayerSet.has(k)),
+    [activeLayerSet]
+  );
   
   return (
     <div
@@ -425,7 +593,6 @@ export default function CreationOfAdam({
           inset: 0;
           width: 100%;
           height: 100%;
-          object-fit: cover;
           pointer-events: none;
           will-change: transform;
           transform: translate3d(var(--tx, 0%), var(--ty, 0%), 0) rotate(var(--rot, 0deg));
@@ -433,10 +600,10 @@ export default function CreationOfAdam({
       `}</style>
       
       <div className="creation-of-adam-stage" style={stageStyle}>
-        {/* Fondo estático */}
-        {renderLayerElement("background", layerRefs)}
+        {activeLayerSet.has("background") && (
+          <SceneLayer layerKey="background" registerRef={registerLayerRef} />
+        )}
         
-        {/* Contenedor padre de Adam */}
         <div
           className="creation-of-adam-group creation-of-adam-group--adam"
           style={{
@@ -445,12 +612,15 @@ export default function CreationOfAdam({
             transform: `translate3d(${adamGroup.x}%, ${adamGroup.y}%, 0) scale(${adamGroup.scale})`,
           }}
         >
-          {LAYER_KEYS.filter(
-            (key) => SCENE_CONFIG.layers[key].group === "adamGroup"
-          ).map((key) => renderLayerElement(key, layerRefs))}
+          {adamKeysToRender.map((key) => (
+            <SceneLayer
+              key={key}
+              layerKey={key}
+              registerRef={registerLayerRef}
+            />
+          ))}
         </div>
         
-        {/* Contenedor padre de Dios */}
         <div
           className="creation-of-adam-group creation-of-adam-group--god"
           style={{
@@ -459,11 +629,17 @@ export default function CreationOfAdam({
             transform: `translate3d(${godGroup.x}%, ${godGroup.y}%, 0) scale(${godGroup.scale})`,
           }}
         >
-          {LAYER_KEYS.filter(
-            (key) => SCENE_CONFIG.layers[key].group === "godGroup"
-          ).map((key) => renderLayerElement(key, layerRefs))}
+          {godKeysToRender.map((key) => (
+            <SceneLayer
+              key={key}
+              layerKey={key}
+              registerRef={registerLayerRef}
+            />
+          ))}
         </div>
       </div>
     </div>
   );
 }
+
+export default React.memo(CreationOfAdam);
