@@ -18,7 +18,6 @@ import {DISPLAY_WIDTH} from "./constants/Metrics";
 import MyPath from "./components/MyPath";
 import MobileWork from "./components/MobileWork";
 import StackSelector from "./components/stackSelector/StackSelector";
-import CreationOfAdam from "./components/creationOfAdam/CreationOfAdam";
 
 gsap.registerPlugin(ScrollToPlugin);
 
@@ -114,7 +113,7 @@ function AppContent() {
         <Intro scrollFunc={() => scrollUp(upRef, 4, DISPLAY_HEIGHT)}/>
       </div>
       <div className="bg-white bg-cover bg-no-repeat bg-center w-screen h-screen" style={{position: 'fixed', zIndex: Z_INDEX_STACK_SELECTOR}} ref={stackSelectorRef}>
-        <CreationOfAdam />
+        <StackSelector />
       </div>
       <div ref={mobileDevRef} className="bg-white bg-cover bg-no-repeat bg-center w-screen h-screen" style={{position: 'fixed', zIndex: Z_INDEX_MOB_SECTION, overflowX: 'hidden'}}>
         <MobileDevelopmentSection
