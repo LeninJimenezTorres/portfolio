@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from "react";
+import React, { useEffect, useRef } from "react";
 
 import backgroundScene from "../../assets/CreationOfAdam/BackgroundScene.jpeg";
 import adamBody from "../../assets/CreationOfAdam/Adam_Body.png";
@@ -24,13 +24,6 @@ export const SCENE_CONFIG = {
   // Proporción original del escenario para evitar distorsiones
   aspectRatio: "21 / 10",
   
-  // Ajuste responsive en pantallas verticales (celulares en portrait)
-  responsive: {
-    rotateOnPortrait: true, // Rota automáticamente cuando height > width
-    portraitAngleDeg: 90,   // 90 o -90 grados
-    fillPortraitScreen: true, // Expande para cubrir todo el contenedor vertical sin huecos
-  },
-  
   // Controles maestros globales
   master: {
     enabled: true,
@@ -45,16 +38,16 @@ export const SCENE_CONFIG = {
   // Contenedores padres independientes para Adam y Dios (coordenadas en % del lienzo)
   containers: {
     adamGroup: {
-      x: 1, // Desplazamiento horizontal del bloque de Adam (%)
-      y: 7, // Desplazamiento vertical del bloque de Adam (%)
-      scale: 0.67, // Escala del bloque de Adam (ej. 1.15 para agrandar)
+      x: 1,      // Desplazamiento horizontal del bloque de Adam (%)
+      y: 7,      // Desplazamiento vertical del bloque de Adam (%)
+      scale: 0.67,  // Escala del bloque de Adam (ej. 1.15 para agrandar)
       origin: "25% 55%", // Punto de origen para escalar/posicionar el grupo
       zIndex: 2,
     },
     godGroup: {
-      x: 5, // Desplazamiento horizontal del bloque de Dios (%)
-      y: -7, // Desplazamiento vertical del bloque de Dios (%)
-      scale: 0.85, // Escala del bloque de Dios (ej. 1.15 para agrandar)
+      x: 5,      // Desplazamiento horizontal del bloque de Dios (%)
+      y: -7,      // Desplazamiento vertical del bloque de Dios (%)
+      scale: 0.85,  // Escala del bloque de Dios (ej. 1.15 para agrandar)
       origin: "72% 45%", // Punto de origen para escalar/posicionar el grupo
       zIndex: 3,
     },
@@ -263,37 +256,8 @@ function renderLayerElement(key, layerRefs) {
   );
 }
 
-export default function CreationOfAdam({
-                                         className = "",
-                                         style = {},
-                                         forceRotate90 = null, // null = automático por orientación, true/false = forzar
-                                       }) {
-  const rootRef = useRef(null);
+export default function CreationOfAdam({ className = "", style = {} }) {
   const layerRefs = useRef({});
-  const [boxSize, setBoxSize] = useState({ width: 0, height: 0 });
-  
-  useEffect(() => {
-    const el = rootRef.current;
-    if (!el) return;
-    
-    const updateSize = () => {
-      setBoxSize({
-        width: el.clientWidth,
-        height: el.clientHeight,
-      });
-    };
-    
-    updateSize();
-    
-    if (typeof ResizeObserver !== "undefined") {
-      const observer = new ResizeObserver(updateSize);
-      observer.observe(el);
-      return () => observer.disconnect();
-    }
-    
-    window.addEventListener("resize", updateSize);
-    return () => window.removeEventListener("resize", updateSize);
-  }, []);
   
   useEffect(() => {
     let rafId;
@@ -358,59 +322,22 @@ export default function CreationOfAdam({
     return () => cancelAnimationFrame(rafId);
   }, []);
   
-  const isPortraitContainer =
-    boxSize.width > 0 && boxSize.height > boxSize.width;
-  
-  const shouldRotate =
-    forceRotate90 !== null
-      ? forceRotate90
-      : SCENE_CONFIG.responsive.rotateOnPortrait && isPortraitContainer;
-  
-  const angleDeg = shouldRotate ? SCENE_CONFIG.responsive.portraitAngleDeg : 0;
-  
-  // Al rotar 90°, el ancho y alto del stage interior se intercambian para llenar el contenedor
-  const stageStyle =
-    shouldRotate && SCENE_CONFIG.responsive.fillPortraitScreen && boxSize.width > 0
-      ? {
-        position: "absolute",
-        top: "50%",
-        left: "50%",
-        width: `${boxSize.height}px`,
-        height: `${boxSize.width}px`,
-        transform: `translate(-50%, -50%) rotate(${angleDeg}deg)`,
-        transformOrigin: "center center",
-      }
-      : {
-        position: "relative",
-        width: "100%",
-        height: "100%",
-        aspectRatio: SCENE_CONFIG.aspectRatio,
-        transform: angleDeg ? `rotate(${angleDeg}deg)` : "none",
-        transformOrigin: "center center",
-      };
-  
   const { adamGroup, godGroup } = SCENE_CONFIG.containers;
   
   return (
     <div
-      ref={rootRef}
       className={`creation-of-adam-root ${className}`}
       style={{
         position: "relative",
         width: "100%",
-        height: "100%",
         maxWidth: "100%",
+        aspectRatio: SCENE_CONFIG.aspectRatio,
         overflow: "hidden",
         userSelect: "none",
         ...style,
       }}
     >
       <style>{`
-        .creation-of-adam-stage {
-          position: relative;
-          overflow: hidden;
-        }
-
         .creation-of-adam-group {
           position: absolute;
           inset: 0;
@@ -432,37 +359,35 @@ export default function CreationOfAdam({
         }
       `}</style>
       
-      <div className="creation-of-adam-stage" style={stageStyle}>
-        {/* Fondo estático */}
-        {renderLayerElement("background", layerRefs)}
-        
-        {/* Contenedor padre de Adam */}
-        <div
-          className="creation-of-adam-group creation-of-adam-group--adam"
-          style={{
-            zIndex: adamGroup.zIndex,
-            transformOrigin: adamGroup.origin,
-            transform: `translate3d(${adamGroup.x}%, ${adamGroup.y}%, 0) scale(${adamGroup.scale})`,
-          }}
-        >
-          {LAYER_KEYS.filter(
-            (key) => SCENE_CONFIG.layers[key].group === "adamGroup"
-          ).map((key) => renderLayerElement(key, layerRefs))}
-        </div>
-        
-        {/* Contenedor padre de Dios */}
-        <div
-          className="creation-of-adam-group creation-of-adam-group--god"
-          style={{
-            zIndex: godGroup.zIndex,
-            transformOrigin: godGroup.origin,
-            transform: `translate3d(${godGroup.x}%, ${godGroup.y}%, 0) scale(${godGroup.scale})`,
-          }}
-        >
-          {LAYER_KEYS.filter(
-            (key) => SCENE_CONFIG.layers[key].group === "godGroup"
-          ).map((key) => renderLayerElement(key, layerRefs))}
-        </div>
+      {/* Fondo estático */}
+      {renderLayerElement("background", layerRefs)}
+      
+      {/* Contenedor padre de Adam */}
+      <div
+        className="creation-of-adam-group creation-of-adam-group--adam"
+        style={{
+          zIndex: adamGroup.zIndex,
+          transformOrigin: adamGroup.origin,
+          transform: `translate3d(${adamGroup.x}%, ${adamGroup.y}%, 0) scale(${adamGroup.scale})`,
+        }}
+      >
+        {LAYER_KEYS.filter(
+          (key) => SCENE_CONFIG.layers[key].group === "adamGroup"
+        ).map((key) => renderLayerElement(key, layerRefs))}
+      </div>
+      
+      {/* Contenedor padre de Dios */}
+      <div
+        className="creation-of-adam-group creation-of-adam-group--god"
+        style={{
+          zIndex: godGroup.zIndex,
+          transformOrigin: godGroup.origin,
+          transform: `translate3d(${godGroup.x}%, ${godGroup.y}%, 0) scale(${godGroup.scale})`,
+        }}
+      >
+        {LAYER_KEYS.filter(
+          (key) => SCENE_CONFIG.layers[key].group === "godGroup"
+        ).map((key) => renderLayerElement(key, layerRefs))}
       </div>
     </div>
   );
