@@ -1,5 +1,5 @@
 import "./App.css";
-import React, { Component, Suspense, useCallback, useRef } from "react";
+import React, { Component, Suspense, useCallback, useRef, useState } from "react";
 import { gsap } from "gsap";
 import { ScrollToPlugin } from "gsap/ScrollToPlugin";
 import { useAnimationContext } from "./context/AnimationContext";
@@ -10,10 +10,11 @@ import {
   Z_INDEX_INTRO,
   Z_INDEX_BASE,
   Z_INDEX_MOBILE_WORK,
-  Z_INDEX_STACK_SELECTOR,
+  Z_INDEX_STACK_SELECTOR, Z_INDEX_CREATION_OF_ADAM,
 } from "./constants/zIndexComponents";
 import { DISPLAY_HEIGHT, DISPLAY_WIDTH } from "./constants/Metrics";
 import { SEPIA_VIEW_HOLD_SEC } from "./components/introduction/Intro";
+import StackSelector from "./components/stackSelector/StackSelector";
 
 gsap.registerPlugin(ScrollToPlugin);
 
@@ -69,12 +70,18 @@ function AppContent() {
   const topRef = useRef(null);
   const upRef = useRef(null);
   
+  const CreationOfAdamRef = useRef(null);
   const stackSelectorRef = useRef(null);
   const mobileDevRef = useRef(null);
   const mobileWorkRef = useRef(null);
   const webDevRef = useRef(null);
   
   const { setHeroYPosition, setIntroYPosition } = useAnimationContext();
+  
+  const [showStackSelector, setShowStackSelector] = useState(false);
+  const handleZoomOutComplete = useCallback(() => {
+    setShowStackSelector(true);
+  }, []);
   
   const scrollDown = useCallback(
     (ref, duration = 4, yValue = 0, delay = 0) => {
@@ -195,15 +202,30 @@ function AppContent() {
       
       <div
         className="bg-white bg-cover bg-no-repeat bg-center w-screen h-screen"
-        style={{ position: "fixed", zIndex: Z_INDEX_STACK_SELECTOR }}
-        ref={stackSelectorRef}
+        style={{ position: "fixed", zIndex: Z_INDEX_CREATION_OF_ADAM }}
+        ref={CreationOfAdamRef}
       >
         <SectionErrorBoundary>
           <Suspense fallback={<LayerFallback />}>
-            <CreationOfAdam />
+            <CreationOfAdam onZoomOutComplete={handleZoomOutComplete}/>
           </Suspense>
         </SectionErrorBoundary>
       </div>
+      
+      
+      {showStackSelector && (
+        <div
+          className="bg-transparent bg-cover bg-no-repeat bg-center w-screen h-screen"
+          style={{ position: "fixed", zIndex: Z_INDEX_STACK_SELECTOR }}
+          ref={stackSelectorRef}
+        >
+          <SectionErrorBoundary>
+            <Suspense fallback={<LayerFallback />}>
+              <StackSelector forceStart={showStackSelector} />
+            </Suspense>
+          </SectionErrorBoundary>
+        </div>
+      )}
       
       {/*
       <div

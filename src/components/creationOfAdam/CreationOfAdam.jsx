@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useRef, useState } from "react";
+import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
 import backgroundScene from "../../assets/CreationOfAdam/BackgroundScene.jpeg";
 import adamBody from "../../assets/CreationOfAdam/Adam_Body.png";
@@ -14,6 +14,19 @@ import godBody from "../../assets/CreationOfAdam/God_Body.png";
 import godHead from "../../assets/CreationOfAdam/God_Head.png";
 import godArm from "../../assets/CreationOfAdam/God_Arm.png";
 import godHandForearm from "../../assets/CreationOfAdam/God_Hand_Forearm.png";
+import { useIsExposed } from "../stackSelector/useIsExposed";
+
+/**
+ * ============================================================================
+ * VARIABLES GLOBALES DE ZOOM INICIAL
+ * ============================================================================
+ */
+export const ZOOM_ENABLED = true;
+export const ZOOM_START_SCALE = 5; // 500%
+export const ZOOM_END_SCALE = 1; // 100% (tamaño original)
+export const ZOOM_DELAY_SEC = 1; // Tiempo de lanzamiento (segundos)
+export const ZOOM_DURATION_SEC = 7; // Duración de la reducción (segundos)
+export const ZOOM_ORIGIN = "50% 50%"; // Punto central del componente
 
 /**
  * ============================================================================
@@ -191,7 +204,7 @@ export const SCENE_CONFIG = {
       zIndex: 2,
       pivot: [74, 48],
       baseOffset: [0, 0],
-      rotRange: 0.45,
+      rotRange: 0.95,
       moveRange: [0.12, 0.1],
       periodSec: 15,
       phase: 0.5,
@@ -403,9 +416,13 @@ function CreationOfAdam({
                           className = "",
                           style = {},
                           forceRotate90 = null,
+                          onZoomOutComplete,
                         }) {
   const rootRef = useRef(null);
   const layerRefs = useRef({});
+  const zoomCompletedRef = useRef(false);
+  const isExposed = useIsExposed(rootRef);
+  const [zoomStarted, setZoomStarted] = useState(false);
   
   const registerLayerRef = useMemo(
     () => (key, node) => {
@@ -430,6 +447,52 @@ function CreationOfAdam({
     SCENE_CONFIG.master.enabled &&
     (!SCENE_CONFIG.master.respectReducedMotion || !prefersReducedMotion) &&
     (!SCENE_CONFIG.master.pauseWhenOffscreen || isVisible);
+  
+  const notifyZoomOutComplete = useCallback(() => {
+    if (zoomCompletedRef.current) return;
+    zoomCompletedRef.current = true;
+    onZoomOutComplete?.();
+  }, [onZoomOutComplete]);
+  
+  // Lanza el zoom-out únicamente cuando el componente está enfocado/expuesto
+  useEffect(() => {
+    if (!ZOOM_ENABLED || zoomStarted) return undefined;
+    if (SCENE_CONFIG.master.respectReducedMotion && prefersReducedMotion) {
+      setZoomStarted(true);
+      return undefined;
+    }
+    if (!isExposed) return undefined;
+    
+    const timer = window.setTimeout(() => {
+      setZoomStarted(true);
+    }, ZOOM_DELAY_SEC * 1000);
+    
+    return () => window.clearTimeout(timer);
+  }, [isExposed, zoomStarted, prefersReducedMotion]);
+  
+  // Respaldo por si prefers-reduced-motion está activo o el navegador omite transitionend
+  useEffect(() => {
+    if (!zoomStarted || zoomCompletedRef.current) return undefined;
+    
+    if (!ZOOM_ENABLED || (SCENE_CONFIG.master.respectReducedMotion && prefersReducedMotion)) {
+      notifyZoomOutComplete();
+      return undefined;
+    }
+    
+    const fallbackTimer = window.setTimeout(() => {
+      notifyZoomOutComplete();
+    }, ZOOM_DURATION_SEC * 1000 + 150);
+    
+    return () => window.clearTimeout(fallbackTimer);
+  }, [zoomStarted, prefersReducedMotion, notifyZoomOutComplete]);
+  
+  const handleZoomTransitionEnd = useCallback(
+    (e) => {
+      if (e.target !== e.currentTarget || e.propertyName !== "transform") return;
+      notifyZoomOutComplete();
+    },
+    [notifyZoomOutComplete]
+  );
   
   useEffect(() => {
     let rafId = null;
@@ -548,6 +611,9 @@ function CreationOfAdam({
     };
   }, [width, height, forceRotate90]);
   
+  const currentZoomScale =
+    !ZOOM_ENABLED || zoomStarted ? ZOOM_END_SCALE : ZOOM_START_SCALE;
+  
   const { adamGroup, godGroup } = SCENE_CONFIG.containers;
   
   const adamKeysToRender = useMemo(
@@ -574,6 +640,14 @@ function CreationOfAdam({
       }}
     >
       <style>{`
+        .creation-of-adam-zoom-wrap {
+          width: 100%;
+          height: 100%;
+          transform-origin: ${ZOOM_ORIGIN};
+          transition: transform ${ZOOM_DURATION_SEC}s ease-out;
+          will-change: transform;
+        }
+
         .creation-of-adam-stage {
           position: relative;
           overflow: hidden;
@@ -599,43 +673,49 @@ function CreationOfAdam({
         }
       `}</style>
       
-      <div className="creation-of-adam-stage" style={stageStyle}>
-        {activeLayerSet.has("background") && (
-          <SceneLayer layerKey="background" registerRef={registerLayerRef} />
-        )}
-        
-        <div
-          className="creation-of-adam-group creation-of-adam-group--adam"
-          style={{
-            zIndex: adamGroup.zIndex,
-            transformOrigin: adamGroup.origin,
-            transform: `translate3d(${adamGroup.x}%, ${adamGroup.y}%, 0) scale(${adamGroup.scale})`,
-          }}
-        >
-          {adamKeysToRender.map((key) => (
-            <SceneLayer
-              key={key}
-              layerKey={key}
-              registerRef={registerLayerRef}
-            />
-          ))}
-        </div>
-        
-        <div
-          className="creation-of-adam-group creation-of-adam-group--god"
-          style={{
-            zIndex: godGroup.zIndex,
-            transformOrigin: godGroup.origin,
-            transform: `translate3d(${godGroup.x}%, ${godGroup.y}%, 0) scale(${godGroup.scale})`,
-          }}
-        >
-          {godKeysToRender.map((key) => (
-            <SceneLayer
-              key={key}
-              layerKey={key}
-              registerRef={registerLayerRef}
-            />
-          ))}
+      <div
+        className="creation-of-adam-zoom-wrap"
+        style={{ transform: `scale(${currentZoomScale})` }}
+        onTransitionEnd={handleZoomTransitionEnd}
+      >
+        <div className="creation-of-adam-stage" style={stageStyle}>
+          {activeLayerSet.has("background") && (
+            <SceneLayer layerKey="background" registerRef={registerLayerRef} />
+          )}
+          
+          <div
+            className="creation-of-adam-group creation-of-adam-group--adam"
+            style={{
+              zIndex: adamGroup.zIndex,
+              transformOrigin: adamGroup.origin,
+              transform: `translate3d(${adamGroup.x}%, ${adamGroup.y}%, 0) scale(${adamGroup.scale})`,
+            }}
+          >
+            {adamKeysToRender.map((key) => (
+              <SceneLayer
+                key={key}
+                layerKey={key}
+                registerRef={registerLayerRef}
+              />
+            ))}
+          </div>
+          
+          <div
+            className="creation-of-adam-group creation-of-adam-group--god"
+            style={{
+              zIndex: godGroup.zIndex,
+              transformOrigin: godGroup.origin,
+              transform: `translate3d(${godGroup.x}%, ${godGroup.y}%, 0) scale(${godGroup.scale})`,
+            }}
+          >
+            {godKeysToRender.map((key) => (
+              <SceneLayer
+                key={key}
+                layerKey={key}
+                registerRef={registerLayerRef}
+              />
+            ))}
+          </div>
         </div>
       </div>
     </div>
