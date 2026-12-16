@@ -17,11 +17,10 @@ import { SEPIA_VIEW_HOLD_SEC } from "./components/introduction/Intro";
 import StackSelector from "./components/stackSelector/StackSelector";
 import AboutMe from "./components/aboutMe/AboutMe";
 import AboutMeContent from "./components/aboutMeContent/AboutMeContent";
+import {Hero} from "./components";
 
 gsap.registerPlugin(ScrollToPlugin);
 
-const Hero = React.lazy(() => import("./components/hero/Hero"));
-const Intro = React.lazy(() => import("./components/introduction/Intro"));
 const CreationOfAdam = React.lazy(() =>
   import("./components/creationOfAdam/CreationOfAdam")
 );
