@@ -6,66 +6,37 @@ function SliderButton({ progress = MIN_PROGRESS }) {
   const clamped = Math.max(0, Math.min(100, progress));
   const isActive = clamped > MIN_PROGRESS;
   
-  const maxScale = 1.65;
+  const maxScale = 4.2;
   const normalized = Math.max(0, (clamped - MIN_PROGRESS) / (100 - MIN_PROGRESS));
   const scale = isActive ? 1 + normalized * (maxScale - 1) : 1;
-  const percentage = Math.round(clamped);
   
   return (
-    <div className="flex flex-col items-center gap-2 select-none">
+    <div
+      className="relative w-14 h-14 rounded-full border-2 flex justify-center items-center overflow-hidden cursor-pointer"
+      style={{
+        borderColor: 'var(--slider-border-color)',
+        backgroundColor: 'var(--slider-backdrop-color)',
+        boxShadow: 'var(--slider-shadow)',
+      }}
+    >
       <div
-        role="progressbar"
-        aria-valuemin={0}
-        aria-valuemax={100}
-        aria-valuenow={percentage}
-        className="relative rounded-full border flex items-center overflow-hidden cursor-pointer"
+        className="absolute bottom-0 left-0 w-full"
         style={{
-          width: 'var(--progress-bar-width, 30vw)',
-          height: 'var(--progress-bar-height, 2.75rem)',
-          backgroundColor: 'var(--progress-bar-bg)',
-          borderColor: 'var(--progress-bar-border)',
-          boxShadow: 'var(--progress-bar-shadow)',
+          height: `${clamped}%`,
+          backgroundColor: 'var(--slider-fill-color)',
+          transition: 'height 0.1s linear',
         }}
-      >
-        <div
-          className="pointer-events-none absolute inset-x-2 top-0 h-[45%] rounded-full"
-          style={{
-            background:
-              'linear-gradient(180deg, var(--progress-bar-highlight) 0%, rgba(255, 255, 255, 0) 100%)',
-          }}
-        />
-        
-        <div
-          className="relative h-full rounded-full flex items-center justify-end pr-1.5"
-          style={{
-            width: `${clamped}%`,
-            background: 'var(--progress-fill-bg)',
-            boxShadow: 'var(--progress-fill-glow)',
-            transition: 'width 0.1s linear',
-          }}
-        >
-          <div
-            className="w-3.5 h-3.5 rounded-full border shrink-0"
-            style={{
-              backgroundColor: 'var(--progress-thumb-bg)',
-              borderColor: 'var(--progress-thumb-border)',
-              boxShadow: 'var(--progress-thumb-shadow)',
-              transform: `scale(${scale})`,
-              transition: 'transform 0.1s linear',
-            }}
-          />
-        </div>
-      </div>
+      />
       
-      <span
-        className="font-mono font-medium tabular-nums"
+      <div
+        className="w-3 h-3 rounded-full relative z-10"
         style={{
-          color: 'var(--progress-fill-color)',
-          fontSize: 'var(--progress-text-size, 0.875rem)',
+          backgroundColor: 'var(--slider-dot-color)',
+          boxShadow: 'var(--slider-dot-shadow)',
+          transform: `scale(${scale})`,
+          transition: 'transform 0.1s linear',
         }}
-      >
-        {percentage}%
-      </span>
+      />
     </div>
   );
 }
