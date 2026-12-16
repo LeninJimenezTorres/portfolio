@@ -15,6 +15,7 @@ import {
 import { DISPLAY_HEIGHT, DISPLAY_WIDTH } from "./constants/Metrics";
 import { SEPIA_VIEW_HOLD_SEC } from "./components/introduction/Intro";
 import StackSelector from "./components/stackSelector/StackSelector";
+import AboutMe from "./components/aboutMe/AboutMe";
 
 gsap.registerPlugin(ScrollToPlugin);
 
@@ -195,7 +196,8 @@ function AppContent() {
       >
         <SectionErrorBoundary>
           <Suspense fallback={<LayerFallback />}>
-            <Intro scrollFunc={handleIntroScroll} />
+            {/*<Intro scrollFunc={handleIntroScroll} />*/}
+            <AboutMe />
           </Suspense>
         </SectionErrorBoundary>
       </div>

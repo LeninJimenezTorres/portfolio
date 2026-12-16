@@ -154,7 +154,7 @@ const Hero = ({ scrollFunc }) => {
         style={{ zIndex: Z_INDEX_HERO }}
       >
         <h1 className={`${stylesVariable.heroHeadText} font-mono text-black`}>
-          Need a developer?
+          Software & AI Engineer
         </h1>
         <p
           className={`${stylesVariable.heroSubText} mt-2`}
@@ -163,7 +163,7 @@ const Hero = ({ scrollFunc }) => {
             color: getInterpolatedColor(progress),
           }}
         >
-          Got it, I can help you with that.
+          More than just a developer.
         </p>
       </div>
       
