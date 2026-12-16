@@ -1,135 +1,88 @@
-import React, { useState, useRef, useEffect, useCallback } from 'react';
+import React, { useState, useRef, useEffect } from 'react';
 import { stylesVariable } from '../../menustyles';
-import { Z_INDEX_HERO } from '../../constants/zIndexComponents';
+import { Z_INDEX_HERO, Z_INDEX_INTRO } from '../../constants/zIndexComponents';
 import SliderButton from "./components/SliderButton";
 import VideoHero from "./components/VideoHero";
 
-// ==========================================
-// VARIABLES DE CONTROL DE PROGRESO Y VELOCIDAD
-// ==========================================
-const MIN_PROGRESS = 15;             // Progreso/opacidad mínima inicial (%)
-const MAX_PROGRESS = 100;            // Progreso objetivo para disparar el scroll (%)
-
-const PRESS_STEP = 6;                // Cuánto sube por tick al mantener presionado
-const PRESS_INTERVAL_MS = 100;        // Cada cuántos ms sube al mantener presionado
-// ==========================================
+const MIN_VIDEO_OPACITY = 15;
 
 const Hero = ({ scrollFunc }) => {
   const [clickedOnce, setClickedOnce] = useState(false);
-  const [progress, setProgress] = useState(MIN_PROGRESS);
-  const [isPressing, setIsPressing] = useState(false);
-  
-  const progressRef = useRef(MIN_PROGRESS);
-  const isPressingRef = useRef(false);
+  const [progress, setProgress] = useState(MIN_VIDEO_OPACITY);
   const intervalRef = useRef(null);
-  const completedRef = useRef(false);
+  const decayRef = useRef(null);
   
-  const clearPressTimer = useCallback(() => {
+  const handleScroll = () => {
+    if (clickedOnce) return;
+    setClickedOnce(true);
+    scrollFunc();
+  };
+  
+  const startPress = () => {
+    if (intervalRef.current || clickedOnce) return;
+    
+    if (decayRef.current) {
+      clearInterval(decayRef.current);
+      decayRef.current = null;
+    }
+    
+    intervalRef.current = setInterval(() => {
+      setProgress((prev) => {
+        if (prev >= 100) {
+          clearInterval(intervalRef.current);
+          intervalRef.current = null;
+          handleScroll();
+          
+          return 100;
+        }
+        return prev + 4;
+      });
+    }, 100);
+  };
+  
+  const cancelPress = () => {
     if (intervalRef.current) {
       clearInterval(intervalRef.current);
       intervalRef.current = null;
     }
-  }, []);
-  
-  const updateProgress = useCallback(
-    (nextValue, minBound = MIN_PROGRESS, maxBound = MAX_PROGRESS) => {
-      const clamped = Math.max(minBound, Math.min(maxBound, nextValue));
-      if (clamped !== progressRef.current) {
-        progressRef.current = clamped;
-        setProgress(clamped);
-      }
-      return clamped;
-    },
-    []
-  );
-  
-  const handleScroll = useCallback(() => {
-    if (completedRef.current) return;
-    completedRef.current = true;
-    isPressingRef.current = false;
-    setIsPressing(false);
-    clearPressTimer();
-    updateProgress(MAX_PROGRESS, MIN_PROGRESS, MAX_PROGRESS);
-    setClickedOnce(true);
-    scrollFunc?.();
-  }, [clearPressTimer, scrollFunc, updateProgress]);
-  
-  const startPress = useCallback(
-    (e) => {
-      if (e?.cancelable && e.type === 'touchstart') {
-        e.preventDefault();
-      }
-      if (completedRef.current || isPressingRef.current) return;
-      
-      isPressingRef.current = true;
-      setIsPressing(true);
-      clearPressTimer();
-      
-      intervalRef.current = setInterval(() => {
-        if (!isPressingRef.current || completedRef.current) {
-          clearPressTimer();
-          return;
-        }
-        const next = updateProgress(
-          progressRef.current + PRESS_STEP,
-          MIN_PROGRESS,
-          MAX_PROGRESS
-        );
-        if (next >= MAX_PROGRESS) {
-          handleScroll();
-        }
-      }, PRESS_INTERVAL_MS);
-    },
-    [clearPressTimer, handleScroll, updateProgress]
-  );
-  
-  const cancelPress = useCallback(() => {
-    if (completedRef.current || !isPressingRef.current) return;
     
-    isPressingRef.current = false;
-    setIsPressing(false);
-    clearPressTimer();
-  }, [clearPressTimer]);
-  
-  const getInterpolatedColor = (currentProgress) => {
-    const startColor = { r: 0, g: 0, b: 0 };
-    const endColor = { r: 255, g: 255, b: 255 };
-    
-    const range = MAX_PROGRESS - MIN_PROGRESS;
-    const rawFactor = range > 0 ? (currentProgress - MIN_PROGRESS) / range : 1;
-    const t = Math.max(0, Math.min(1, rawFactor));
-    
-    const r = Math.round(startColor.r + (endColor.r - startColor.r) * t);
-    const g = Math.round(startColor.g + (endColor.g - startColor.g) * t);
-    const b = Math.round(startColor.b + (endColor.b - startColor.b) * t);
-    
-    return `rgb(${r}, ${g}, ${b})`;
+    if (!decayRef.current) {
+      decayRef.current = setInterval(() => {
+        setProgress((prev) => {
+          if (prev <= MIN_VIDEO_OPACITY) {
+            clearInterval(decayRef.current);
+            decayRef.current = null;
+            return MIN_VIDEO_OPACITY;
+          }
+          if (prev < 100) {
+            return prev - 3;
+          } else {
+            return prev;
+          }
+          
+        });
+      }, 50);
+    }
   };
   
   useEffect(() => {
-    return () => clearPressTimer();
-  }, [clearPressTimer]);
+    return () => {
+      clearInterval(intervalRef.current);
+      clearInterval(decayRef.current);
+    };
+  }, []);
   
   return (
-    <section
-      data-clicked-once={clickedOnce ? 'true' : 'false'}
-      className="absolute w-screen h-screen mx-auto bg-white"
-    >
+    <section className="absolute w-screen h-screen mx-auto bg-white">
       <div
-        className={`${stylesVariable.paddingX} absolute inset-0 justify-center max-w-7cl mx-auto flex flex-col items-center gap-5 pointer-events-none`}
+        className={`${stylesVariable.paddingX} absolute inset-0 justify-center max-w-7cl mx-auto flex flex-col items-center gap-5`}
         style={{ zIndex: Z_INDEX_HERO }}
       >
         <h1 className={`${stylesVariable.heroHeadText} font-mono text-black`}>
           Software & AI Engineer
         </h1>
-        <p
-          className={`${stylesVariable.heroSubText} mt-2`}
-          style={{
-            opacity: progress / 100,
-            color: getInterpolatedColor(progress),
-          }}
-        >
-          More than just a developer.
+        <p className={`${stylesVariable.heroSubText} mt-2 text-white-200`} style={{opacity: progress/100}}>
+          Software & AI Engineer
         </p>
       </div>
       
@@ -139,26 +92,15 @@ const Hero = ({ scrollFunc }) => {
         onMouseLeave={cancelPress}
         onTouchStart={startPress}
         onTouchEnd={cancelPress}
-        onTouchCancel={cancelPress}
-        className="absolute xs:bottom-10 bottom-32 w-full flex justify-center items-center select-none touch-none"
+        className="absolute xs:bottom-10 bottom-32 w-full flex justify-center items-center"
         style={{ zIndex: Z_INDEX_HERO, flexDirection: 'column' }}
       >
-        <p
-          className="text-xl sm:text-2xl bg-black mt-3 font-light mb-4 pointer-events-none"
-          style={{ opacity: (100 - progress) / 100 }}
-        >
+        <p className="text-xl sm:text-2xl bg-black mt-3 mb-1 font-light" style={{opacity: (100-progress)/100}}>
           [Keep pressing]
         </p>
-        <div
-          className={`transition-transform duration-200 ease-out ${
-            isPressing ? 'scale-105' : 'scale-100'
-          }`}
-        >
-          <SliderButton progress={progress} />
-        </div>
+        <SliderButton progress={progress} />
       </div>
-      
-      <VideoHero progress={progress} />
+      <VideoHero progress={progress}/>
     </section>
   );
 };
