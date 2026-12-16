@@ -1,8 +1,8 @@
 {
   "files": {
-    "main.css": "/portfolio/static/css/main.800f37d5.css",
-    "main.js": "/portfolio/static/js/main.84035d48.js",
-    "static/js/743.92f93782.chunk.js": "/portfolio/static/js/743.92f93782.chunk.js",
+    "main.css": "/portfolio/static/css/main.134563e2.css",
+    "main.js": "/portfolio/static/js/main.19075a4e.js",
+    "static/js/743.c6db2fd9.chunk.js": "/portfolio/static/js/743.c6db2fd9.chunk.js",
     "static/js/100.36b64716.chunk.js": "/portfolio/static/js/100.36b64716.chunk.js",
     "static/js/311.993f96e4.chunk.js": "/portfolio/static/js/311.993f96e4.chunk.js",
     "static/js/208.f277737d.chunk.js": "/portfolio/static/js/208.f277737d.chunk.js",
@@ -33,9 +33,9 @@
     "static/media/God_Arm.png": "/portfolio/static/media/God_Arm.0d5d5ac5faf80c792ea0.png",
     "static/media/AboutMe_Hand.png": "/portfolio/static/media/AboutMe_Hand.e9128bd164792366eb5d.png",
     "index.html": "/portfolio/index.html",
-    "main.800f37d5.css.map": "/portfolio/static/css/main.800f37d5.css.map",
-    "main.84035d48.js.map": "/portfolio/static/js/main.84035d48.js.map",
-    "743.92f93782.chunk.js.map": "/portfolio/static/js/743.92f93782.chunk.js.map",
+    "main.134563e2.css.map": "/portfolio/static/css/main.134563e2.css.map",
+    "main.19075a4e.js.map": "/portfolio/static/js/main.19075a4e.js.map",
+    "743.c6db2fd9.chunk.js.map": "/portfolio/static/js/743.c6db2fd9.chunk.js.map",
     "100.36b64716.chunk.js.map": "/portfolio/static/js/100.36b64716.chunk.js.map",
     "311.993f96e4.chunk.js.map": "/portfolio/static/js/311.993f96e4.chunk.js.map",
     "208.f277737d.chunk.js.map": "/portfolio/static/js/208.f277737d.chunk.js.map",
@@ -43,7 +43,7 @@
     "586.98111e79.chunk.js.map": "/portfolio/static/js/586.98111e79.chunk.js.map"
   },
   "entrypoints": [
-    "static/css/main.800f37d5.css",
-    "static/js/main.84035d48.js"
+    "static/css/main.134563e2.css",
+    "static/js/main.19075a4e.js"
   ]
 }
