@@ -182,7 +182,11 @@ function AppContent() {
         style={{ position: "fixed", zIndex: Z_INDEX_HERO }}
         ref={topRef}
       >
-        <Hero scrollFunc={handleHeroScroll} />
+        <SectionErrorBoundary>
+          <Suspense fallback={<LayerFallback />}>
+            <Hero scrollFunc={handleHeroScroll} />
+          </Suspense>
+        </SectionErrorBoundary>
       </div>
       
       <div
