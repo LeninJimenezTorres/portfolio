@@ -29,7 +29,6 @@ function SliderButton({ progress = MIN_PROGRESS }) {
           WebkitBackdropFilter: 'blur(16px) saturate(140%)',
         }}
       >
-        {/* Reflejo superior tipo cristal líquido */}
         <div
           className="pointer-events-none absolute inset-x-2 top-0 h-[45%] rounded-full"
           style={{
@@ -38,7 +37,6 @@ function SliderButton({ progress = MIN_PROGRESS }) {
           }}
         />
         
-        {/* Barra de progreso horizontal */}
         <div
           className="relative h-full rounded-full flex items-center justify-end pr-1.5"
           style={{
@@ -48,7 +46,6 @@ function SliderButton({ progress = MIN_PROGRESS }) {
             transition: 'width 0.1s linear',
           }}
         >
-          {/* Indicador / nodo que escala al superar MIN_PROGRESS */}
           <div
             className="w-3.5 h-3.5 rounded-full border shrink-0"
             style={{
@@ -62,7 +59,6 @@ function SliderButton({ progress = MIN_PROGRESS }) {
         </div>
       </div>
       
-      {/* Texto del porcentaje debajo de la barra */}
       <span
         className="font-mono font-medium tabular-nums"
         style={{

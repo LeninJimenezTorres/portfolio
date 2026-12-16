@@ -196,7 +196,6 @@ function AppContent() {
       >
         <SectionErrorBoundary>
           <Suspense fallback={<LayerFallback />}>
-            {/*<Intro scrollFunc={handleIntroScroll} />*/}
             <AboutMe />
           </Suspense>
         </SectionErrorBoundary>
