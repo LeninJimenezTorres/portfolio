@@ -10,12 +10,13 @@ import {
   Z_INDEX_INTRO,
   Z_INDEX_BASE,
   Z_INDEX_MOBILE_WORK,
-  Z_INDEX_STACK_SELECTOR, Z_INDEX_CREATION_OF_ADAM,
+  Z_INDEX_STACK_SELECTOR, Z_INDEX_CREATION_OF_ADAM, Z_INDEX_ABOUT_ME,
 } from "./constants/zIndexComponents";
 import { DISPLAY_HEIGHT, DISPLAY_WIDTH } from "./constants/Metrics";
 import { SEPIA_VIEW_HOLD_SEC } from "./components/introduction/Intro";
 import StackSelector from "./components/stackSelector/StackSelector";
 import AboutMe from "./components/aboutMe/AboutMe";
+import AboutMeContent from "./components/aboutMeContent/AboutMeContent";
 
 gsap.registerPlugin(ScrollToPlugin);
 
@@ -179,7 +180,7 @@ function AppContent() {
     >
       <div
         className="bg-green-500 bg-cover bg-no-repeat bg-center w-full h-screen"
-        style={{ position: "fixed", zIndex: Z_INDEX_HERO, width: "10vw" }}
+        style={{ position: "fixed", zIndex: Z_INDEX_HERO }}
         ref={topRef}
       >
         <SectionErrorBoundary>
@@ -191,12 +192,13 @@ function AppContent() {
       
       <div
         className="bg-white bg-cover bg-no-repeat bg-center w-screen h-screen"
-        style={{ position: "fixed", zIndex: Z_INDEX_INTRO }}
+        style={{ position: "fixed", zIndex: Z_INDEX_ABOUT_ME }}
         ref={upRef}
       >
         <SectionErrorBoundary>
           <Suspense fallback={<LayerFallback />}>
             <AboutMe />
+            <AboutMeContent />
           </Suspense>
         </SectionErrorBoundary>
       </div>

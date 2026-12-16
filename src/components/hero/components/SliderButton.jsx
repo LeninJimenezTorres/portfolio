@@ -22,11 +22,10 @@ function SliderButton({ progress = MIN_PROGRESS }) {
         style={{
           width: 'var(--progress-bar-width, 30vw)',
           height: 'var(--progress-bar-height, 2.75rem)',
-          backgroundColor: 'var(--progress-bar-bg)',
+          backgroundColor: 'var(--progress-bar-bg, rgba(20, 20, 20, 0.75))',
           borderColor: 'var(--progress-bar-border)',
           boxShadow: 'var(--progress-bar-shadow)',
-          backdropFilter: 'blur(16px) saturate(140%)',
-          WebkitBackdropFilter: 'blur(16px) saturate(140%)',
+          transform: 'translateZ(0)',
         }}
       >
         <div
@@ -52,7 +51,7 @@ function SliderButton({ progress = MIN_PROGRESS }) {
               backgroundColor: 'var(--progress-thumb-bg)',
               borderColor: 'var(--progress-thumb-border)',
               boxShadow: 'var(--progress-thumb-shadow)',
-              transform: `scale(${scale})`,
+              transform: `scale(${scale}) translateZ(0)`,
               transition: 'transform 0.1s linear',
             }}
           />
