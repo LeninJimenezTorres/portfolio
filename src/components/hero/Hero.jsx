@@ -213,7 +213,7 @@ const Hero = ({ scrollFunc }) => {
         >
           [Keep pressing]
         </p>
-        <SliderButton progress={progress} />
+        {/*<SliderButton progress={progress} />*/}
       </div>
       
       <VideoHero progress={progress} />
