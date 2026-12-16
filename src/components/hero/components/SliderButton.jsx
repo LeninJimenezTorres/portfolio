@@ -25,8 +25,6 @@ function SliderButton({ progress = MIN_PROGRESS }) {
           backgroundColor: 'var(--progress-bar-bg)',
           borderColor: 'var(--progress-bar-border)',
           boxShadow: 'var(--progress-bar-shadow)',
-          backdropFilter: 'blur(16px) saturate(140%)',
-          WebkitBackdropFilter: 'blur(16px) saturate(140%)',
         }}
       >
         <div
