@@ -27,7 +27,7 @@ export const ZOOM_START_SCALE = 5; // 500%
 export const ZOOM_END_SCALE = 1; // 100% (tamaño original)
 export const ZOOM_DELAY_SEC = 1; // Tiempo de lanzamiento (segundos)
 export const ZOOM_DURATION_SEC = 7; // Duración de la reducción (segundos)
-export const ZOOM_ORIGIN = "50% 50%"; // Punto central del componente
+export const ZOOM_ORIGIN = "50% 36%"; // Punto central del componente
 
 /**
  * ============================================================================
