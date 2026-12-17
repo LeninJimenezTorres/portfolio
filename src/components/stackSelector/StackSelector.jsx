@@ -2,6 +2,12 @@ import React, { useEffect, useRef, useState } from 'react';
 import { gsap } from 'gsap';
 import { useIsExposed } from './useIsExposed';
 
+export const STACK_REVEAL_DURATION = 3;
+
+export const SEPARATOR_FADE_DURATION = 5;
+export const SEPARATOR_FADE_DELAY = 1.2;
+export const SEPARATOR_OPACITY_STEP = 0.1;
+
 const STACK_ITEMS = [
   {
     id: 'mobile',
@@ -37,16 +43,15 @@ const STACK_ITEMS = [
   },
 ];
 
-const TEXT_FADE_DELAY = 1;
-const TEXT_FADE_DURATION = 3;
+const TEXT_FADE_DELAY = 0.2;
 
-const CATEGORY_MARQUEE_DURATION = 5; // segundos por ciclo horizontal de categoryTag
-const CATEGORY_MARQUEE_DISTANCE = 36; // px de desplazamiento horizontal (+36 a -36)
+const CATEGORY_MARQUEE_DURATION = 5;
+const CATEGORY_MARQUEE_DISTANCE = 36;
 
-const TYPEWRITER_CHAR_MIN_MS = 75; // ms mínimos entre caracteres
-const TYPEWRITER_CHAR_MAX_MS = 150; // ms máximos entre caracteres (mayor = más lento)
-const TYPEWRITER_LOOP_PAUSE_MS = 3000; // ms de pausa antes de reiniciar el ciclo
-const TYPEWRITER_START_DELAY_MS = 120; // ms iniciales antes de empezar cada pasada
+const TYPEWRITER_CHAR_MIN_MS = 75;
+const TYPEWRITER_CHAR_MAX_MS = 150;
+const TYPEWRITER_LOOP_PAUSE_MS = 3000;
+const TYPEWRITER_START_DELAY_MS = 120;
 
 function TypewriterIndexLabel({ text, active, className, style }) {
   const [displayedText, setDisplayedText] = useState(text);
@@ -71,11 +76,9 @@ function TypewriterIndexLabel({ text, active, className, style }) {
         if (index < text.length) {
           index += 1;
           setDisplayedText(text.slice(0, index));
-          // Cadencia irregular típica de máquina de escribir mecánica
           const jitter = ((index * 37) % spanMs) + TYPEWRITER_CHAR_MIN_MS;
           timeoutId = setTimeout(typeNextChar, jitter);
         } else {
-          // Pausa de carro/lectura antes de iniciar el siguiente ciclo
           timeoutId = setTimeout(runLoop, TYPEWRITER_LOOP_PAUSE_MS);
         }
       };
@@ -111,49 +114,37 @@ function TypewriterIndexLabel({ text, active, className, style }) {
 
 function StackSelector({ onSelectStack, forceStart = false }) {
   const sectionRef = useRef(null);
-  const ctxRef = useRef(null);
-  const tweenRef = useRef(null);
-  const categoryMoveTweenRef = useRef(null);
-  const hasStartedRef = useRef(false);
   const isExposed = useIsExposed(sectionRef);
   const shouldStart = forceStart || isExposed;
   const [typewriterActive, setTypewriterActive] = useState(false);
+  const [dividerOpacity, setDividerOpacity] = useState(0);
   
   useEffect(() => {
-    if (!sectionRef.current) return;
+    if (!shouldStart || !sectionRef.current) return;
     
-    ctxRef.current = gsap.context(() => {
-      gsap.set('.card-fade-text', { opacity: 0 });
-    }, sectionRef);
-    
-    return () => {
-      hasStartedRef.current = false;
-      tweenRef.current?.kill();
-      categoryMoveTweenRef.current?.kill();
-      ctxRef.current?.revert();
-    };
-  }, []);
-  
-  useEffect(() => {
-    if (!shouldStart || hasStartedRef.current || !sectionRef.current || !ctxRef.current) return;
-    
-    hasStartedRef.current = true;
     setTypewriterActive(true);
     
-    ctxRef.current.add(() => {
-      tweenRef.current = gsap.to('.card-fade-text', {
-        opacity: 1,
-        delay: TEXT_FADE_DELAY,
-        duration: TEXT_FADE_DURATION,
-        ease: 'none',
-        stagger: {
-          amount: 1.2,
-          from: 'start',
-        },
-        overwrite: 'auto',
-      });
+    const staggerAmount = STACK_REVEAL_DURATION * 0.45;
+    const itemDuration = Math.max(0.5, STACK_REVEAL_DURATION - staggerAmount);
+    
+    const ctx = gsap.context(() => {
+      gsap.fromTo(
+        '.card-fade-text',
+        { opacity: 0 },
+        {
+          opacity: 1,
+          delay: TEXT_FADE_DELAY,
+          duration: itemDuration,
+          ease: 'power2.out',
+          stagger: {
+            amount: staggerAmount,
+            from: 'start',
+          },
+          overwrite: true,
+        }
+      );
       
-      categoryMoveTweenRef.current = gsap.fromTo(
+      gsap.fromTo(
         '.category-marquee-text',
         { x: CATEGORY_MARQUEE_DISTANCE },
         {
@@ -164,7 +155,56 @@ function StackSelector({ onSelectStack, forceStart = false }) {
           ease: 'sine.inOut',
         }
       );
-    });
+    }, sectionRef);
+    
+    return () => {
+      ctx.revert();
+    };
+  }, [shouldStart]);
+  
+  useEffect(() => {
+    if (!shouldStart) {
+      setDividerOpacity(0);
+      return;
+    }
+    
+    const step = Math.max(0.01, Math.min(1, SEPARATOR_OPACITY_STEP));
+    const totalSteps = Math.round(1 / step); // 10 pasos exactos
+    const stepDurationMs = (SEPARATOR_FADE_DURATION * 1000) / totalSteps; // 5600ms por paso
+    const startAt = performance.now() + SEPARATOR_FADE_DELAY * 1000;
+    
+    let rafId = null;
+    let cancelled = false;
+    
+    setDividerOpacity(0);
+    
+    const tick = (now) => {
+      if (cancelled) return;
+      
+      if (now < startAt) {
+        rafId = requestAnimationFrame(tick);
+        return;
+      }
+      
+      const elapsed = now - startAt;
+      const completedSteps = Math.min(totalSteps, Math.floor(elapsed / stepDurationMs));
+      const nextOpacity = Math.min(1, completedSteps / totalSteps);
+      
+      setDividerOpacity((prev) => (prev === nextOpacity ? prev : nextOpacity));
+      
+      if (completedSteps >= totalSteps) {
+        return;
+      }
+      
+      rafId = requestAnimationFrame(tick);
+    };
+    
+    rafId = requestAnimationFrame(tick);
+    
+    return () => {
+      cancelled = true;
+      if (rafId !== null) cancelAnimationFrame(rafId);
+    };
   }, [shouldStart]);
   
   return (
@@ -184,7 +224,6 @@ function StackSelector({ onSelectStack, forceStart = false }) {
               letter-spacing: 0.14em;
             }
 
-            /* Underline editorial animado en hover de la card */
             .card-hover-underline {
               position: relative;
               display: inline-block;
@@ -197,14 +236,15 @@ function StackSelector({ onSelectStack, forceStart = false }) {
               bottom: -0.08em;
               width: 100%;
               height: 2px;
-              background-color: "transparent";
+              background-color: currentColor;
               transform: scaleX(0);
               transform-origin: left center;
               transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
             }
 
             .group:hover .card-hover-underline::after,
-            .group:focus-visible .card-hover-underline::after {
+            .group:focus-visible .card-hover-underline::after,
+            .card-hover-underline:hover::after {
               transform: scaleX(1);
             }
           `,
@@ -214,7 +254,7 @@ function StackSelector({ onSelectStack, forceStart = false }) {
       <section
         ref={sectionRef}
         className="min-h-screen w-full flex flex-col"
-        style={{ background: "rgb(0 0 0 / 0.58)" }}
+        style={{ background: 'rgb(0 0 0 / 0.58)' }}
       >
         {STACK_ITEMS.map((item, idx) => (
           <React.Fragment key={item.id}>
@@ -237,14 +277,14 @@ function StackSelector({ onSelectStack, forceStart = false }) {
                     text={item.indexLabel}
                     active={typewriterActive}
                     className="card-fade-text typewriter-label stack-mono-meta text-[11px] md:text-xs font-medium uppercase"
-                    style={{ color: item.metaColor }}
+                    style={{ opacity: 0, color: item.metaColor }}
                   />
                 </div>
                 
                 <div className="pt-4 flex-[0.6]">
                   <h2
                     className="card-fade-text card-hover-underline stack-serif text-2xl sm:text-5xl md:text-6xl lg:text-4xl font-semibold uppercase leading-none transition-transform duration-300 ease-out group-hover:translate-x-2"
-                    style={{ color: item.textColor }}
+                    style={{ opacity: 0, color: item.textColor }}
                   >
                     {item.title}
                   </h2>
@@ -253,7 +293,7 @@ function StackSelector({ onSelectStack, forceStart = false }) {
                 <div className="flex flex-[0.2] items-center justify-end gap-4">
                   <span
                     className="card-fade-text category-marquee-text stack-mono-meta text-[11px] md:text-xs font-medium uppercase hidden sm:inline"
-                    style={{ color: item.metaColor }}
+                    style={{ opacity: 0, color: item.metaColor }}
                   >
                     {item.categoryTag}
                   </span>
@@ -262,18 +302,11 @@ function StackSelector({ onSelectStack, forceStart = false }) {
                 {idx < STACK_ITEMS.length - 1 && (
                   <div
                     className="w-full h-[1px] shrink-0"
-                    style={{ backgroundColor: '#ffffff' }}
+                    style={{ backgroundColor: '#ffffff', opacity: dividerOpacity }}
                   />
                 )}
               </div>
             </div>
-            
-            {idx < STACK_ITEMS.length - 1 && (
-              <div
-                className="w-full h-[2px] shrink-0"
-                style={{ backgroundColor: 'rgba(238, 238, 238, 0)' }}
-              />
-            )}
           </React.Fragment>
         ))}
       </section>

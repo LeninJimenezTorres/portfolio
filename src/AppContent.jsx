@@ -198,20 +198,47 @@ function AppContent() {
         </SectionErrorBoundary>
       </div>
       
+      {/*<div*/}
+      {/*  className="bg-white bg-cover bg-no-repeat bg-center w-screen h-screen"*/}
+      {/*  style={{ position: "fixed", zIndex: Z_INDEX_ABOUT_ME }}*/}
+      {/*  ref={aboutMeRef}*/}
+      {/*>*/}
+      {/*  <SectionErrorBoundary>*/}
+      {/*    <Suspense fallback={<LayerFallback />}>*/}
+      {/*      <AboutMe onAboutMeShowCompleted={handleShowAboutMeCompleted} />*/}
+      {/*    </Suspense>*/}
+      {/*  </SectionErrorBoundary>*/}
+      {/*</div>*/}
+      
+      {/*{showAboutMeContent && (*/}
+      {/*  <AboutMeContent onSelectCredential={(id) => console.log(id)} />*/}
+      {/*)}*/}
+      
       <div
         className="bg-white bg-cover bg-no-repeat bg-center w-screen h-screen"
-        style={{ position: "fixed", zIndex: Z_INDEX_ABOUT_ME }}
-        ref={aboutMeRef}
+        style={{ position: "fixed", zIndex: Z_INDEX_CREATION_OF_ADAM }}
+        ref={CreationOfAdamRef}
       >
         <SectionErrorBoundary>
           <Suspense fallback={<LayerFallback />}>
-            <AboutMe onAboutMeShowCompleted={handleShowAboutMeCompleted} />
+            <CreationOfAdam onZoomOutComplete={handleZoomOutComplete}/>
           </Suspense>
         </SectionErrorBoundary>
       </div>
       
-      {showAboutMeContent && (
-        <AboutMeContent onSelectCredential={(id) => console.log(id)} />
+      
+      {showStackSelector && (
+        <div
+          className="bg-transparent bg-cover bg-no-repeat bg-center w-screen h-screen"
+          style={{ position: "fixed", zIndex: Z_INDEX_STACK_SELECTOR }}
+          ref={stackSelectorRef}
+        >
+          <SectionErrorBoundary>
+            <Suspense fallback={<LayerFallback />}>
+              <StackSelector forceStart={showStackSelector} />
+            </Suspense>
+          </SectionErrorBoundary>
+        </div>
       )}
       
       <div

@@ -61,15 +61,22 @@ function AboutMeContent({
     >
       <div className="flex flex-col flex-1 gap-6">
         <div className="w-full flex flex-col flex-[0.4] gap-2 justify-center items-start">
-          <h1
-            id="about-me-heading"
-            className={`${TAG_CLASS} text-2xl md:text-4xl font-semibold text-black`}
-          >
-            I&apos;m Lenin
-          </h1>
-          <p className={`${TAG_CLASS} text-xs md:text-sm font-medium text-black/80`}>
-            Professional credentials
-          </p>
+          <div className="w-full flex flex-row flex-1 justify-between">
+            <div className="w-full flex flex-col flex-1 gap-2 justify-center items-start">
+              <h1
+                id="about-me-heading"
+                className={`${TAG_CLASS} text-2xl md:text-4xl font-semibold text-black`}
+              >
+                I&apos;m Lenin
+              </h1>
+              <p className={`${TAG_CLASS} text-xs md:text-sm font-medium text-black/80`}>
+                Professional credentials
+              </p>
+            </div>
+            <div className="w-full flex flex-col flex-1 gap-2 font-bold justify-center items-end">
+              Interests
+            </div>
+          </div>
           <div role="separator" className="w-full h-[2px] bg-black/25" />
         </div>
         
