@@ -6,7 +6,7 @@ function SliderButton({ progress = MIN_PROGRESS }) {
   const clamped = Math.max(0, Math.min(100, progress));
   const isActive = clamped > MIN_PROGRESS;
   
-  const maxScale = 1.65;
+  const maxScale = 1.85;
   const normalized = Math.max(0, (clamped - MIN_PROGRESS) / (100 - MIN_PROGRESS));
   const scale = isActive ? 1 + normalized * (maxScale - 1) : 1;
   const percentage = Math.round(clamped);

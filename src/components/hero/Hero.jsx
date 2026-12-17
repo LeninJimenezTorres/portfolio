@@ -95,7 +95,7 @@ const Hero = ({ scrollFunc }) => {
         className="absolute xs:bottom-10 bottom-32 w-full flex justify-center items-center"
         style={{ zIndex: Z_INDEX_HERO, flexDirection: 'column' }}
       >
-        <p className="text-xl sm:text-2xl bg-black mt-3 mb-1 font-light" style={{opacity: (100-progress)/100}}>
+        <p className="text-xl sm:text-2xl bg-black mt-3 mb-3 font-light" style={{opacity: (100-progress)/100}}>
           [Keep pressing]
         </p>
         <SliderButton progress={progress} />
