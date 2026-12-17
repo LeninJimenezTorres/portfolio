@@ -15,6 +15,7 @@ import godHead from "../../assets/CreationOfAdam/God_Head.png";
 import godArm from "../../assets/CreationOfAdam/God_Arm.png";
 import godHandForearm from "../../assets/CreationOfAdam/God_Hand_Forearm.png";
 import { useIsExposed } from "../stackSelector/useIsExposed";
+import useContainerMetrics from "../../hooks/useContainerMetrics";
 
 /**
  * ============================================================================
@@ -290,56 +291,6 @@ const ADAM_LAYER_KEYS = ALL_LAYER_KEYS.filter(
 const GOD_LAYER_KEYS = ALL_LAYER_KEYS.filter(
   (k) => SCENE_CONFIG.layers[k].group === "godGroup"
 );
-
-function useContainerMetrics(rootRef) {
-  const [metrics, setMetrics] = useState({ width: 0, height: 0, isVisible: true });
-  
-  useEffect(() => {
-    const el = rootRef.current;
-    if (!el) return;
-    
-    const updateSize = () => {
-      setMetrics((prev) => {
-        const width = el.clientWidth;
-        const height = el.clientHeight;
-        if (prev.width === width && prev.height === height) return prev;
-        return { ...prev, width, height };
-      });
-    };
-    
-    updateSize();
-    
-    let resizeObserver = null;
-    if (typeof ResizeObserver !== "undefined") {
-      resizeObserver = new ResizeObserver(updateSize);
-      resizeObserver.observe(el);
-    } else {
-      window.addEventListener("resize", updateSize);
-    }
-    
-    let intersectionObserver = null;
-    if (typeof IntersectionObserver !== "undefined") {
-      intersectionObserver = new IntersectionObserver(
-        ([entry]) => {
-          const visible = Boolean(entry?.isIntersecting);
-          setMetrics((prev) =>
-            prev.isVisible === visible ? prev : { ...prev, isVisible: visible }
-          );
-        },
-        { threshold: 0.01 }
-      );
-      intersectionObserver.observe(el);
-    }
-    
-    return () => {
-      resizeObserver?.disconnect();
-      intersectionObserver?.disconnect();
-      window.removeEventListener("resize", updateSize);
-    };
-  }, [rootRef]);
-  
-  return metrics;
-}
 
 function usePrefersReducedMotion() {
   const [reduced, setReduced] = useState(() => {

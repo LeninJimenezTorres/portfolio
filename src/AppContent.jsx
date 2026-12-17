@@ -1,3 +1,4 @@
+// src/AppContent.jsx
 import "./App.css";
 import React, { Component, Suspense, useCallback, useRef, useState } from "react";
 import { gsap } from "gsap";
@@ -10,14 +11,16 @@ import {
   Z_INDEX_INTRO,
   Z_INDEX_BASE,
   Z_INDEX_MOBILE_WORK,
-  Z_INDEX_STACK_SELECTOR, Z_INDEX_CREATION_OF_ADAM, Z_INDEX_ABOUT_ME,
+  Z_INDEX_STACK_SELECTOR,
+  Z_INDEX_CREATION_OF_ADAM,
+  Z_INDEX_ABOUT_ME,
 } from "./constants/zIndexComponents";
 import { DISPLAY_HEIGHT, DISPLAY_WIDTH } from "./constants/Metrics";
 import { SEPIA_VIEW_HOLD_SEC } from "./components/introduction/Intro";
 import StackSelector from "./components/stackSelector/StackSelector";
 import AboutMe from "./components/aboutMe/AboutMe";
+import { Hero } from "./components";
 import AboutMeContent from "./components/aboutMeContent/AboutMeContent";
-import {Hero} from "./components";
 
 gsap.registerPlugin(ScrollToPlugin);
 
@@ -70,6 +73,7 @@ function AppContent() {
   const techRef = useRef(null);
   const topRef = useRef(null);
   const upRef = useRef(null);
+  const aboutMeRef = useRef(null);
   
   const CreationOfAdamRef = useRef(null);
   const stackSelectorRef = useRef(null);
@@ -78,6 +82,11 @@ function AppContent() {
   const webDevRef = useRef(null);
   
   const { setHeroYPosition, setIntroYPosition } = useAnimationContext();
+  
+  const [showAboutMeContent, setShowAboutMeContent] = useState(false);
+  const handleShowAboutMeCompleted = useCallback(() => {
+    setShowAboutMeContent(true);
+  }, []);
   
   const [showStackSelector, setShowStackSelector] = useState(false);
   const handleZoomOutComplete = useCallback(() => {
@@ -192,97 +201,18 @@ function AppContent() {
       <div
         className="bg-white bg-cover bg-no-repeat bg-center w-screen h-screen"
         style={{ position: "fixed", zIndex: Z_INDEX_ABOUT_ME }}
-        ref={upRef}
+        ref={aboutMeRef}
       >
         <SectionErrorBoundary>
           <Suspense fallback={<LayerFallback />}>
-            <AboutMe />
-            <AboutMeContent />
+            <AboutMe onAboutMeShowCompleted={handleShowAboutMeCompleted} />
           </Suspense>
         </SectionErrorBoundary>
       </div>
       
-      <div
-        className="bg-white bg-cover bg-no-repeat bg-center w-screen h-screen"
-        style={{ position: "fixed", zIndex: Z_INDEX_CREATION_OF_ADAM }}
-        ref={CreationOfAdamRef}
-      >
-        <SectionErrorBoundary>
-          <Suspense fallback={<LayerFallback />}>
-            <CreationOfAdam onZoomOutComplete={handleZoomOutComplete}/>
-          </Suspense>
-        </SectionErrorBoundary>
-      </div>
-      
-      
-      {showStackSelector && (
-        <div
-          className="bg-transparent bg-cover bg-no-repeat bg-center w-screen h-screen"
-          style={{ position: "fixed", zIndex: Z_INDEX_STACK_SELECTOR }}
-          ref={stackSelectorRef}
-        >
-          <SectionErrorBoundary>
-            <Suspense fallback={<LayerFallback />}>
-              <StackSelector forceStart={showStackSelector} />
-            </Suspense>
-          </SectionErrorBoundary>
-        </div>
+      {showAboutMeContent && (
+        <AboutMeContent onSelectCredential={(id) => console.log(id)} />
       )}
-      
-      {/*
-      <div
-        ref={mobileDevRef}
-        className="bg-white bg-cover bg-no-repeat bg-center w-screen h-screen"
-        style={{ position: "fixed", zIndex: Z_INDEX_MOB_SECTION, overflowX: "hidden" }}
-      >
-        <SectionErrorBoundary>
-          <Suspense fallback={<LayerFallback />}>
-            <MobileDevelopmentSection
-              externalRef={externalRef}
-              scrollFunc={() => {
-                moveToWebDevSection(webDevRef, mobileDevRef);
-              }}
-              scrollFuncExit={() => {
-                if (webDevRef.current) {
-                  webDevRef.current.style.display = "none";
-                }
-                scrollUp(mobileDevRef, 4, resolveDynamicHeight(mobileDevRef));
-              }}
-            />
-          </Suspense>
-        </SectionErrorBoundary>
-      </div>
-
-      <div
-        ref={webDevRef}
-        className="bg-white bg-cover bg-no-repeat bg-center w-screen h-screen"
-        style={{ position: "fixed", zIndex: Z_INDEX_WEB_SECTION }}
-      >
-        <SectionErrorBoundary>
-          <Suspense fallback={<LayerFallback />}>
-            <WebDevelopmentSection
-              externalRef={externalRef}
-              scrollFunc={() => {
-                moveToWebDevSection(mobileDevRef, webDevRef);
-              }}
-              scrollFuncExit={() => scrollUp(webDevRef, 4, resolveDynamicHeight(webDevRef))}
-            />
-          </Suspense>
-        </SectionErrorBoundary>
-      </div>
-
-      <div
-        ref={mobileWorkRef}
-        className="bg-white bg-cover bg-no-repeat bg-center w-screen h-screen"
-        style={{ position: "relative", zIndex: Z_INDEX_MOBILE_WORK }}
-      >
-        <SectionErrorBoundary>
-          <Suspense fallback={<LayerFallback />}>
-            <MobileWork scrollFunc={() => scrollUp(upRef, 4, resolveDynamicHeight(upRef), SEPIA_VIEW_HOLD_SEC)} />
-          </Suspense>
-        </SectionErrorBoundary>
-      </div>
-      */}
       
       <div
         className="w-screen h-screen bg-black"

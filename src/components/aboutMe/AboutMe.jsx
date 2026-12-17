@@ -1,3 +1,4 @@
+// src/components/aboutMe/AboutMe.jsx
 import React, { useEffect, useRef } from 'react';
 
 import skyVideo from '../../assets/AboutMe/sky.mp4';
@@ -7,43 +8,38 @@ import headImg from '../../assets/AboutMe/AboutMe_Head.png';
 import armImg from '../../assets/AboutMe/AboutMe_Arm.png';
 import handImg from '../../assets/AboutMe/AboutMe_Hand.png';
 import codeImg from '../../assets/AboutMe/AboutMe_Code.png';
-
-// ============================================================================
-// CONTROLES MAESTROS DE LA ESCENA
-// ============================================================================
-// Nota: Todas las coordenadas de pivote (pivotX, pivotY) están en porcentaje (%)
-// respecto al lienzo completo (16:9) para garantizar responsividad absoluta.
-// ============================================================================
+import { Z_INDEX_ABOUT_ME } from "../../constants/zIndexComponents";
+import { useIsExposed } from "../stackSelector/useIsExposed";
 
 export const SCENE_Z_INDEX = {
   sky: 1,
   code: 2,
   staticScene: 3,
-  chestGroup: 4, // Controla la profundidad del torso y sus hijos (cabeza, brazo, mano)
-  head: 2,       // Z-index interno relativo dentro de chestGroup
-  arm: 3,        // Z-index interno relativo dentro de chestGroup
-  hand: 2,       // Z-index interno relativo dentro de armGroup
+  chestGroup: 4,
+  head: 2,
+  arm: 3,
+  hand: 2,
 };
 
 export const SCENE_CONFIG = {
   chest: {
-    pivotX: 31.5,       // Base de la espalda / cintura
+    pivotX: 31.5,
     pivotY: 79.0,
-    minAngle: -1.2,     // Grados de inclinación hacia atrás (inhalar)
-    maxAngle: 1.4,      // Grados de inclinación hacia adelante (exhalar)
-    duration: 4.8,      // Duración de un ciclo completo en segundos
-    phaseOffset: 0,     // Desfase inicial en radianes
+    minAngle: -1.2,
+    maxAngle: 1.4,
+    duration: 4.8,
+    phaseOffset: 0,
   },
   head: {
-    pivotX: 40.5,       // Base del cuello
+    pivotX: 40.5,
     pivotY: 42.0,
-    minAngle: -2.0,     // Levanta ligeramente la mirada
-    maxAngle: 2.5,      // Asiente hacia la pantalla
+    minAngle: -2.0,
+    maxAngle: 2.5,
     duration: 5.5,
     phaseOffset: 0.8,
   },
   arm: {
-    pivotX: 31.0,       // Articulación del hombro
+    pivotX: 31.0,
     pivotY: 47.0,
     minAngle: -1.8,
     maxAngle: 2.2,
@@ -51,34 +47,28 @@ export const SCENE_CONFIG = {
     phaseOffset: 0.4,
   },
   hand: {
-    pivotX: 50.8,       // Articulación de la muñeca
+    pivotX: 50.8,
     pivotY: 73.5,
-    minAngle: -3.5,     // Movimiento sutil de tecleo
+    minAngle: -3.5,
     maxAngle: 3.0,
     duration: 1.4,
     phaseOffset: 1.2,
   },
   code: {
-    pivotX: 103.0,       // Centro del monitor CRT
+    pivotX: 103.0,
     pivotY: 40.0,
-    scaleX: 0.4,          // Escala horizontal de la imagen de código
-    scaleY: 0.4,          // Escala vertical de la imagen de código
-    minY: -0.2,         // Desplazamiento vertical superior (%)
-    maxY: 2.6,          // Desplazamiento vertical inferior (%)
-    duration: 6.0,      // Velocidad del scroll de código
+    scaleX: 0.4,
+    scaleY: 0.4,
+    minY: -0.2,
+    maxY: 2.6,
+    duration: 6.0,
     phaseOffset: 0,
   },
 };
 
 const BASE_ASPECT_RATIO = 16 / 9;
+const TIME_SHOW_COMPONENT = 3000;
 
-// ============================================================================
-// FUNCIONES AUXILIARES DE CINEMÁTICA Y ESCALA
-// ============================================================================
-
-/**
- * Calcula una oscilación sinusoidal suave entre min y max según el tiempo transcurrido.
- */
 const calculateOscillation = (elapsedSeconds, { min, max, duration, phaseOffset = 0 }) => {
   if (duration <= 0) return (min + max) / 2;
   const angularFrequency = (2 * Math.PI) / duration;
@@ -86,10 +76,6 @@ const calculateOscillation = (elapsedSeconds, { min, max, duration, phaseOffset 
   return min + normalizedWave * (max - min);
 };
 
-/**
- * Calcula las dimensiones (en px) del lienzo 16:9 para cubrir todo el contenedor
- * padre sin distorsión (modo cover) en cualquier relación de aspecto.
- */
 const calculateCoverStageSize = (containerWidth, containerHeight) => {
   if (containerWidth <= 0 || containerHeight <= 0) {
     return { width: 0, height: 0 };
@@ -97,37 +83,50 @@ const calculateCoverStageSize = (containerWidth, containerHeight) => {
   const containerRatio = containerWidth / containerHeight;
   
   if (containerRatio > BASE_ASPECT_RATIO) {
-    // Contenedor más ancho que 16:9: ajustar al ancho y crecer en alto
     return {
       width: containerWidth,
       height: containerWidth / BASE_ASPECT_RATIO,
     };
   }
   
-  // Contenedor más alto o cuadrado que 16:9 (móvil, tablet vertical, etc.): ajustar al alto y crecer en ancho
   return {
     width: containerHeight * BASE_ASPECT_RATIO,
     height: containerHeight,
   };
 };
 
-// ============================================================================
-// COMPONENTE PRINCIPAL
-// ============================================================================
-
-const AboutMe = () => {
+const AboutMe = ({ onAboutMeShowCompleted }) => {
   const containerRef = useRef(null);
   const stageRef = useRef(null);
   const videoRef = useRef(null);
   
-  // Referencias directas al DOM para mutar transformaciones a 60fps sin re-renders de React
+  const isExposed = useIsExposed(containerRef);
+  
   const chestRef = useRef(null);
   const headRef = useRef(null);
   const armRef = useRef(null);
   const handRef = useRef(null);
   const codeRef = useRef(null);
   
-  // Ajuste de escala tipo "cover" según el tamaño real del contenedor padre
+  const showTimerRef = useRef(null);
+  const hasNotifiedRef = useRef(false);
+  
+  useEffect(() => {
+    if (!isExposed || hasNotifiedRef.current) return undefined;
+    
+    showTimerRef.current = window.setTimeout(() => {
+      hasNotifiedRef.current = true;
+      onAboutMeShowCompleted?.();
+    }, TIME_SHOW_COMPONENT);
+    
+    return () => {
+      if (showTimerRef.current !== null) {
+        window.clearTimeout(showTimerRef.current);
+        showTimerRef.current = null;
+      }
+    };
+  }, [isExposed, onAboutMeShowCompleted]);
+  
   useEffect(() => {
     const containerEl = containerRef.current;
     const stageEl = stageRef.current;
@@ -162,7 +161,6 @@ const AboutMe = () => {
       
       const elapsedSeconds = (now - startTime) / 1000;
       
-      // 1. Oscilación del pecho (Padre raíz del personaje)
       if (chestRef.current) {
         const angle = calculateOscillation(elapsedSeconds, {
           min: SCENE_CONFIG.chest.minAngle,
@@ -173,7 +171,6 @@ const AboutMe = () => {
         chestRef.current.style.transform = `rotate(${angle.toFixed(3)}deg)`;
       }
       
-      // 2. Oscilación de la cabeza (Hijo de Chest)
       if (headRef.current) {
         const angle = calculateOscillation(elapsedSeconds, {
           min: SCENE_CONFIG.head.minAngle,
@@ -184,7 +181,6 @@ const AboutMe = () => {
         headRef.current.style.transform = `rotate(${angle.toFixed(3)}deg)`;
       }
       
-      // 3. Oscilación del brazo (Hijo de Chest)
       if (armRef.current) {
         const angle = calculateOscillation(elapsedSeconds, {
           min: SCENE_CONFIG.arm.minAngle,
@@ -195,7 +191,6 @@ const AboutMe = () => {
         armRef.current.style.transform = `rotate(${angle.toFixed(3)}deg)`;
       }
       
-      // 4. Oscilación de la mano (Hijo de Arm)
       if (handRef.current) {
         const angle = calculateOscillation(elapsedSeconds, {
           min: SCENE_CONFIG.hand.minAngle,
@@ -206,7 +201,6 @@ const AboutMe = () => {
         handRef.current.style.transform = `rotate(${angle.toFixed(3)}deg)`;
       }
       
-      // 5. Desplazamiento vertical y escala del código en el monitor
       if (codeRef.current) {
         const translateY = calculateOscillation(elapsedSeconds, {
           min: SCENE_CONFIG.code.minY,
@@ -221,7 +215,6 @@ const AboutMe = () => {
       animationFrameId = requestAnimationFrame(updateTransforms);
     };
     
-    // Pausa animación y video cuando el componente no está en pantalla
     const observer = new IntersectionObserver(
       ([entry]) => {
         isVisible = entry.isIntersecting;
@@ -249,7 +242,6 @@ const AboutMe = () => {
     };
   }, []);
   
-  // Estilos base compartidos para mantener proporciones idénticas en cualquier contenedor padre
   const fullLayerStyle = {
     position: 'absolute',
     inset: 0,
@@ -268,9 +260,9 @@ const AboutMe = () => {
         height: '100%',
         overflow: 'hidden',
         backgroundColor: '#0f0d0b',
+        zIndex: Z_INDEX_ABOUT_ME,
       }}
     >
-      {/* Lienzo interno 16:9 centrado y escalado proporcionalmente para cubrir el padre */}
       <div
         ref={stageRef}
         style={{
@@ -280,7 +272,6 @@ const AboutMe = () => {
           transform: 'translate(-50%, -50%)',
         }}
       >
-        {/* CAPA 1: Video de fondo (cielo a través de la ventana) */}
         <video
           ref={videoRef}
           src={skyVideo}
@@ -295,7 +286,6 @@ const AboutMe = () => {
           }}
         />
         
-        {/* CAPA 2: Código en la pantalla CRT (desplazamiento vertical detrás del marco del monitor) */}
         <div
           ref={codeRef}
           style={{
@@ -313,7 +303,6 @@ const AboutMe = () => {
           />
         </div>
         
-        {/* CAPA 3: Escena estática (habitación, escritorio, monitor recortado, ventana recortada) */}
         <img
           src={staticSceneImg}
           alt="Programador en estudio clásico"
@@ -324,7 +313,6 @@ const AboutMe = () => {
           }}
         />
         
-        {/* CAPA 4: Jerarquía articulada del personaje (Pecho -> Cabeza + Brazo -> Mano) */}
         <div
           ref={chestRef}
           style={{
@@ -334,7 +322,6 @@ const AboutMe = () => {
             willChange: 'transform',
           }}
         >
-          {/* Torso / Chaleco */}
           <img
             src={chestImg}
             alt=""
@@ -342,7 +329,6 @@ const AboutMe = () => {
             style={{ ...fullLayerStyle, zIndex: 1 }}
           />
           
-          {/* Cabeza (Hija de Chest) */}
           <div
             ref={headRef}
             style={{
@@ -360,7 +346,6 @@ const AboutMe = () => {
             />
           </div>
           
-          {/* Brazo (Hijo de Chest) */}
           <div
             ref={armRef}
             style={{
@@ -377,7 +362,6 @@ const AboutMe = () => {
               style={{ ...fullLayerStyle, zIndex: 1 }}
             />
             
-            {/* Mano (Hija de Arm) */}
             <div
               ref={handRef}
               style={{
