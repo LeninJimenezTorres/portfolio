@@ -3,6 +3,7 @@ import { stylesVariable } from '../../menustyles';
 import { Z_INDEX_HERO, Z_INDEX_INTRO } from '../../constants/zIndexComponents';
 import SliderButton from "./components/SliderButton";
 import VideoHero from "./components/VideoHero";
+import {MusicPlayerButton} from "../musicPlayerButton/MusicPlayerButton";
 
 const MIN_VIDEO_OPACITY = 15;
 
@@ -78,6 +79,9 @@ const Hero = ({ scrollFunc }) => {
         className={`${stylesVariable.paddingX} absolute inset-0 justify-center max-w-7cl mx-auto flex flex-col items-center gap-5`}
         style={{ zIndex: Z_INDEX_HERO }}
       >
+        <div className="fixed top-0 right-0 p-10">
+          <MusicPlayerButton />
+        </div>
         <h1 className={`${stylesVariable.heroHeadText} font-mono text-black`}>
           Software & AI Engineer
         </h1>
@@ -87,18 +91,23 @@ const Hero = ({ scrollFunc }) => {
       </div>
       
       <div
-        onMouseDown={startPress}
-        onMouseUp={cancelPress}
-        onMouseLeave={cancelPress}
-        onTouchStart={startPress}
-        onTouchEnd={cancelPress}
         className="absolute xs:bottom-10 bottom-32 w-full flex justify-center items-center"
         style={{ zIndex: Z_INDEX_HERO, flexDirection: 'column' }}
       >
         <p className="text-xl sm:text-2xl bg-black mt-3 mb-3 font-light" style={{opacity: (100-progress)/100}}>
           [Keep pressing]
         </p>
-        <SliderButton progress={progress} />
+        <div
+          onMouseDown={startPress}
+          onMouseUp={cancelPress}
+          onMouseLeave={cancelPress}
+          onTouchStart={startPress}
+          onTouchEnd={cancelPress}
+          className="w-auto flex justify-center items-center"
+          style={{ zIndex: Z_INDEX_HERO, flexDirection: 'column' }}
+        >
+          <SliderButton progress={progress} />
+        </div>
       </div>
       <VideoHero progress={progress}/>
     </section>

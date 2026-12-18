@@ -22,6 +22,7 @@ import AboutMe from "./components/aboutMe/AboutMe";
 import { Hero } from "./components";
 import AboutMeContent from "./components/aboutMeContent/AboutMeContent";
 import {SectionErrorBoundary} from "./components/sectionBoundary/SectionErrorBoundary";
+import {MusicPlayerProvider} from "./components/musicPlayer/MusicPlayer";
 
 gsap.registerPlugin(ScrollToPlugin);
 
@@ -194,88 +195,136 @@ function AppContent() {
     scrollUp(upRef, 4, resolveDynamicHeight(upRef), SEPIA_VIEW_HOLD_SEC);
   }, [scrollUp]);
   
+  
+  const [xPositionMobileDev, setXPositionMobileDev] = useState(100);
+  const mobileDevTweenRef = useRef(null);
+  
+  const handleOpenMobileDev = useCallback(() => {
+    mobileDevTweenRef.current?.kill();
+    
+    const proxy = { x: xPositionMobileDev };
+    
+    mobileDevTweenRef.current = gsap.to(proxy, {
+      x: 0,
+      duration: 4.2,
+      ease: "power3.inOut",
+      onUpdate: () => {
+        setXPositionMobileDev(proxy.x);
+      },
+      onComplete: () => {
+        setXPositionMobileDev(0);
+      },
+    });
+  }, [xPositionMobileDev]);
+  
   return (
-    <div
-      className="App w-full h-full flex"
-      style={{
-        flex: 1,
-        width: "100vw",
-        padding: 0,
-        margin: 0,
-      }}
-    >
+    <MusicPlayerProvider>
       <div
-        className="bg-green-500 bg-cover bg-no-repeat bg-center w-full h-screen"
-        style={{ position: "fixed", zIndex: Z_INDEX_HERO }}
-        ref={topRef}
+        className="App w-full h-full flex"
+        style={{
+          flex: 1,
+          width: "100vw",
+          padding: 0,
+          margin: 0,
+        }}
       >
-        <SectionErrorBoundary>
-          <Suspense fallback={<LayerFallback />}>
-            <Hero scrollFunc={handleHeroScroll} />
-          </Suspense>
-        </SectionErrorBoundary>
-      </div>
-      
-      <div
-        className="bg-white bg-cover bg-no-repeat bg-center w-screen h-screen"
-        style={{ position: "fixed", zIndex: Z_INDEX_CREATION_OF_ADAM }}
-        ref={CreationOfAdamRef}
-      >
-        <SectionErrorBoundary>
-          <Suspense fallback={<LayerFallback />}>
-            <CreationOfAdam onZoomOutComplete={handleZoomOutComplete}/>
-          </Suspense>
-        </SectionErrorBoundary>
-      </div>
-      
-      
-      {showStackSelector && (
         <div
-          className="bg-transparent bg-cover bg-no-repeat bg-center w-screen h-screen"
-          style={{ position: "fixed", zIndex: Z_INDEX_STACK_SELECTOR }}
-          ref={stackSelectorRef}
+          className="bg-green-500 bg-cover bg-no-repeat bg-center w-full h-screen"
+          style={{ position: "fixed", zIndex: Z_INDEX_HERO }}
+          ref={topRef}
         >
           <SectionErrorBoundary>
             <Suspense fallback={<LayerFallback />}>
-              <StackSelector forceStart={showStackSelector} onOpenCredentials={handleOpenCredentials} />
+              <Hero scrollFunc={handleHeroScroll} />
             </Suspense>
           </SectionErrorBoundary>
         </div>
-      )}
-      
-      <div
-        className="bg-white bg-cover bg-no-repeat bg-center w-screen h-screen"
-        style={{
-          position: "fixed",
-          zIndex: Z_INDEX_ABOUT_ME,
-          transform: `translateY(${yPositionAboutMe}vh)`,
-      }}
-        ref={aboutMeRef}
-      >
-        <SectionErrorBoundary>
-          <Suspense fallback={<LayerFallback />}>
-            <AboutMe onAboutMeShowCompleted={handleShowAboutMeCompleted} />
-          </Suspense>
-        </SectionErrorBoundary>
-      </div>
-      
-      {showAboutMeContent && (
-        <AboutMeContent
-          onSelectCredential={(id) => console.log(id)}
-          onBack={handleCloseCredentials}
+        
+        <div
+          className="bg-white bg-cover bg-no-repeat bg-center w-screen h-screen"
+          style={{ position: "fixed", zIndex: Z_INDEX_CREATION_OF_ADAM }}
+          ref={CreationOfAdamRef}
+        >
+          <SectionErrorBoundary>
+            <Suspense fallback={<LayerFallback />}>
+              <CreationOfAdam onZoomOutComplete={handleZoomOutComplete}/>
+            </Suspense>
+          </SectionErrorBoundary>
+        </div>
+        
+        
+        {showStackSelector && (
+          <div
+            className="bg-transparent bg-cover bg-no-repeat bg-center w-screen h-screen"
+            style={{ position: "fixed", zIndex: Z_INDEX_STACK_SELECTOR }}
+            ref={stackSelectorRef}
+          >
+            <SectionErrorBoundary>
+              <Suspense fallback={<LayerFallback />}>
+                <StackSelector
+                  forceStart={showStackSelector}
+                  onOpenCredentials={handleOpenCredentials}
+                  onSelectStack={(id) => {
+                    if (id === "mobile") handleOpenMobileDev();
+                  }}
+                />
+              </Suspense>
+            </SectionErrorBoundary>
+          </div>
+        )}
+        
+        <div
+          className="bg-white bg-cover bg-no-repeat bg-center w-screen h-screen"
+          style={{
+            position: "fixed",
+            zIndex: Z_INDEX_ABOUT_ME,
+            transform: `translateY(${yPositionAboutMe}vh)`,
+          }}
+          ref={aboutMeRef}
+        >
+          <SectionErrorBoundary>
+            <Suspense fallback={<LayerFallback />}>
+              <AboutMe onAboutMeShowCompleted={handleShowAboutMeCompleted} />
+            </Suspense>
+          </SectionErrorBoundary>
+        </div>
+        
+        {showAboutMeContent && (
+          <AboutMeContent
+            onSelectCredential={(id) => console.log(id)}
+            onBack={handleCloseCredentials}
+          />
+        )}
+        
+        <div
+          className="w-screen h-screen"
+          style={{
+            position: "fixed",
+            top: 0,
+            left: 0,
+            zIndex: Z_INDEX_MOB_SECTION,
+            transform: `translateX(${xPositionMobileDev}vw)`,
+          }}
+          ref={mobileDevRef}
+        >
+          <SectionErrorBoundary>
+            <Suspense fallback={<LayerFallback />}>
+              <MobileDevelopmentSection externalRef={mobileDevRef} />
+            </Suspense>
+          </SectionErrorBoundary>
+        </div>
+        
+        <div
+          className="w-screen h-screen bg-black"
+          style={{
+            zIndex: Z_INDEX_BASE,
+            position: "absolute",
+            width: DISPLAY_WIDTH,
+            height: DISPLAY_HEIGHT,
+          }}
         />
-      )}
-      
-      <div
-        className="w-screen h-screen bg-black"
-        style={{
-          zIndex: Z_INDEX_BASE,
-          position: "absolute",
-          width: DISPLAY_WIDTH,
-          height: DISPLAY_HEIGHT,
-        }}
-      />
-    </div>
+      </div>
+    </MusicPlayerProvider>
   );
 }
 

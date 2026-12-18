@@ -112,7 +112,7 @@ function TypewriterIndexLabel({ text, active, className, style }) {
   );
 }
 
-function StackSelector({ onSelectStack, onOpenCredentials, forceStart = false }) {
+function StackSelector({ onSelectStack, onOpenCredentials, onOpenIndustries, onOpenSkills, forceStart = false }) {
   const sectionRef = useRef(null);
   const isExposed = useIsExposed(sectionRef);
   const shouldStart = forceStart || isExposed;
@@ -257,12 +257,28 @@ function StackSelector({ onSelectStack, onOpenCredentials, forceStart = false })
         style={{ background: 'rgb(0 0 0 / 0.58)' }}
       >
         <div className="w-full flex flex-col flex-1 justify-center items-center">
-          <div className="card-fade-text text-white stack-serif w-full flex flex-col flex-[0.1] bg-transparent justify-center items-end px-6 font-semibold uppercase text-l sm:text-l md:text-l lg:text-l" style={{ textShadow: "0 0 50px #000000" }}>
+          <div className="card-fade-text text-white stack-serif w-full flex flex-row flex-[0.1] bg-transparent justify-center items-end px-6 font-semibold uppercase text-l sm:text-l md:text-l lg:text-l" style={{ textShadow: "0 0 50px #000000" }}>
+            <button
+              type="button"
+              title="Technologies Professional Skills"
+              onClick={onOpenSkills}
+              className="border-2 border-white rounded-none bg-transparent text-white px-4 py-0 cursor-pointer card-hover-underline hover:bg-black"
+            >
+              Technologies
+            </button>
+            <button
+              type="button"
+              title="Industries of Experience"
+              onClick={onOpenIndustries}
+              className="border-2 border-white rounded-none bg-transparent text-white px-4 py-0 cursor-pointer card-hover-underline hover:bg-black"
+            >
+              Industries Experience
+            </button>
             <button
               type="button"
               title="Professional Credentials"
               onClick={onOpenCredentials}
-              className="border border-white rounded-none bg-transparent text-white px-4 py-0 cursor-pointer card-hover-underline"
+              className="border-2 border-white rounded-none bg-transparent text-white px-4 py-0 cursor-pointer card-hover-underline hover:bg-black"
             >
               Professional Credentials
             </button>

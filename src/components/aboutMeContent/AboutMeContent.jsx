@@ -66,7 +66,7 @@ function AboutMeContent({
             type="button"
             title="Professional Credentials"
             onClick={onBack}
-            className="border-2 border-black rounded-none bg-transparent text-black px-4 py-0 cursor-pointer font-bold uppercase text-l sm:text-l md:text-l lg:text-l pointer-events-auto"
+            className="border-2 border-black rounded-none bg-transparent text-black px-4 py-0 cursor-pointer font-bold uppercase text-l sm:text-l md:text-l lg:text-l pointer-events-auto hover:bg-white"
             style={{textShadow: "0 0 50px #000000"}}
           >
             Back

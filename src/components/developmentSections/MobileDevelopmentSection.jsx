@@ -1,164 +1,133 @@
-import React, {useEffect, useRef, useState} from 'react'
+import React, { useEffect, useState } from 'react'
 import { motion } from 'framer-motion'
 
 import { stylesVariable } from '../../menustyles'
-import backgroundVideo from '../../assets/iphone17_2.mp4';
-import {useAnimationContext} from "../../context/AnimationContext";
-import {DISPLAY_HEIGHT} from "../../constants/Metrics";
-import CircleSlider from "./components/CircleSlider";
+import { useAnimationContext } from '../../context/AnimationContext'
+import CircleSlider from './components/CircleSlider'
 
-const MobileDevelopmentSection = ({externalRef, scrollFunc, scrollFuncExit}) => {
-    const isFirefox = typeof navigator !== "undefined" && /firefox/i.test(navigator.userAgent);
-    const videoSpeed = isFirefox ? 0.06 : 0.0128;
-    const { setShowWebSection, showMobSection } = useAnimationContext();
-    const [showText, setShowText] = useState(false)
-    const [clickedOnce, setClickedOnce] = useState(false);
+const MobileDevelopmentSection = ({ externalRef, scrollFunc, scrollFuncExit }) => {
+  const { setShowWebSection } = useAnimationContext()
+  const [showText, setShowText] = useState(false)
+  const [clickedOnce, setClickedOnce] = useState(false)
+  
+  const handleScroll = () => {
+    if (clickedOnce) return
+    setClickedOnce(true)
     
-    const handleScroll = () => {
-      if (clickedOnce) return;
-      setClickedOnce(true);
-      
-      scrollFunc();
-      setShowWebSection(true);
-    };
+    scrollFunc?.()
+    setShowWebSection(true)
+  }
   
   useEffect(() => {
-    if (clickedOnce) {
-      const contentTimer = setTimeout(() => {
-        setClickedOnce(false);
-      }, 5000);
-      
-      return () => clearTimeout(contentTimer);
-    }
-  }, [clickedOnce]);
+    if (!clickedOnce) return
+    
+    const contentTimer = setTimeout(() => {
+      setClickedOnce(false)
+    }, 5000)
+    
+    return () => clearTimeout(contentTimer)
+  }, [clickedOnce])
   
-
-    const videoRef = useRef(null);
-    const directionRef = useRef(1) // 1 = forward, -1 = backward
-    const rafRef = useRef(null)
-    const [contentIsHidden, setContentIsHidden] = useState(true)
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      setShowText(true)
+    }, 1000)
+    
+    return () => clearTimeout(timer)
+  }, [])
   
-    useEffect(() => {
-      if (!contentIsHidden) {
-        const timer = setTimeout(() => {
-          setShowText(true)
-        }, 1000);
-        
-        return () => clearTimeout(timer);
-      }
-    }, [contentIsHidden]);
-
-    useEffect(() => {
-        const video = videoRef.current
-        if (!video) return
-
-        video.pause()
-        video.currentTime = 0
-      if (showMobSection) {
-        const step = () => {
-          if (video.readyState >= 2) {
-            video.currentTime += directionRef.current * videoSpeed
-            if ((video.duration - video.currentTime) < 0.05 && contentIsHidden) {
-              setContentIsHidden(false)
-            }
-            if (video.currentTime >= video.duration) {
-              directionRef.current = -1 // reverse
-            } else if (video.currentTime <= 0) {
-              directionRef.current = 1 // forward
-            }
-          }
-          rafRef.current = requestAnimationFrame(step)
-        }
-        rafRef.current = requestAnimationFrame(step)
-      }
-      return () => cancelAnimationFrame(rafRef.current)
-    }, [showMobSection])
-  
-    return (
-    <div ref={externalRef} className='h-screen w-full justify-center items-center content-center align-middle mt-0 mb-0 flex flex-col' style={{background:'black'}}>
-        <div ref={externalRef} className='w-full justify-center items-center content-center align-middle mt-0 mb-0 flex flex-row' style={{height:'90%'}}>
-            <div className='flex items-center justify-center' style={{width: '40%', height: '100vh'}} >
-                <video
-                    ref={videoRef}
-                    muted
-                    playsInline
-                    className="inset-0 w-[100%] h-[100%] object-cover z-[10]"
-                >
-                    <source src={backgroundVideo} type="video/mp4" />
-                </video>
-            </div>
+  return (
+    <div
+      ref={externalRef}
+      className='h-screen w-full justify-center items-center content-center align-middle mt-0 mb-0 flex flex-col'
+      style={{ background: 'black' }}
+    >
+      <div
+        className='w-full justify-center items-center content-center align-middle mt-0 mb-0 flex flex-row'
+        style={{ height: '90%' }}
+      >
+        <motion.div
+          className='flex items-center justify-center flex-col'
+          animate={{ width: '95%', opacity: 1 }}
+          transition={{ duration: 1.2, ease: 'easeInOut' }}
+          style={{ height: '100vh', overflow: 'hidden' }}
+        >
           <motion.div
             className='flex items-center justify-center flex-col'
-            animate={{
-              width: contentIsHidden ? '0%' : '55%',
-              opacity: contentIsHidden ? 0 : 1,
-            }}
-            transition={{ duration: 1.2, ease: 'easeInOut' }}
-            style={{ height: '100vh', overflow: 'hidden' }}
-          >
-            <motion.div
-              className='flex items-center justify-center flex-col'
-              style={{ width: '100%', height: '90%' }}
-              initial="hidden"
-              animate={contentIsHidden ? "hidden" : "visible"}
-              variants={{
-                hidden: { opacity: 0 },
-                visible: {
-                  opacity: 1,
-                  transition: {
-                    staggerChildren: 0.3, // tiempo entre cada texto
-                    delayChildren: 0.3,   // espera antes de empezar
-                  },
+            style={{ width: '100%', height: '90%' }}
+            initial='hidden'
+            animate='visible'
+            variants={{
+              hidden: { opacity: 0 },
+              visible: {
+                opacity: 1,
+                transition: {
+                  staggerChildren: 0.3,
+                  delayChildren: 0.3,
                 },
-              }}
-            >
-              {showText && <motion.h2
+              },
+            }}
+          >
+            {showText && (
+              <motion.h2
                 variants={{
-                  hidden: {opacity: 0, y: 20},
-                  visible: {opacity: 1, y: 0, transition: {duration: 1.0, ease: 'easeOut'}},
+                  hidden: { opacity: 0, y: 20 },
+                  visible: { opacity: 1, y: 0, transition: { duration: 1.0, ease: 'easeOut' } },
                 }}
                 className={`${stylesVariable.sectionHeadText} pt-10 pl-10 flex h-auto w-[100%] text-justify font-mono`}
-                style={{background: 'transparent'}}
+                style={{ background: 'transparent' }}
               >
                 Mobile Development
-              </motion.h2>}
-              
-              {showText && <motion.p
+              </motion.h2>
+            )}
+            
+            {showText && (
+              <motion.p
                 variants={{
-                  hidden: {opacity: 0, y: 20},
-                  visible: {opacity: 1, y: 0, transition: {duration: 1.7, ease: 'easeOut'}},
+                  hidden: { opacity: 0, y: 20 },
+                  visible: { opacity: 1, y: 0, transition: { duration: 1.7, ease: 'easeOut' } },
                 }}
                 className={`${stylesVariable.sectionSubText} pt-10 flex pl-10 h-auto w-full text-justify`}
-                style={{background: 'transparent'}}
+                style={{ background: 'transparent' }}
               >
                 Native & Multiplatform
-              </motion.p>}
-              
-              {showText && <motion.p
+              </motion.p>
+            )}
+            
+            {showText && (
+              <motion.p
                 variants={{
-                  hidden: {opacity: 0, y: 20},
-                  visible: {opacity: 1, y: 0, transition: {duration: 2.4, ease: 'easeOut'}},
+                  hidden: { opacity: 0, y: 20 },
+                  visible: { opacity: 1, y: 0, transition: { duration: 2.4, ease: 'easeOut' } },
                 }}
                 className='flex pl-10 m-10 text-justify text-[17px] leading-10'
-                style={{width: '80%'}}
+                style={{ width: '80%' }}
               >
                 Build your mobile app using the best tech stack tailored to your needs. Experience building native
                 solutions (iOS and Android) and with cross-platform frameworks like Flutter and React Native.
-              </motion.p>}
-            </motion.div>
-            
-            <div onClick={scrollFuncExit} className='justify-center items-center flex z-20' style={{width: '10%', height: '10%'}}>
-              <CircleSlider />
-            </div>
+              </motion.p>
+            )}
           </motion.div>
           
-          <div onClick={handleScroll} className='mb-100 bottom-0 justify-center items-center flex z-20' style={{width: '5%', height: '100vh', visibility: contentIsHidden ? 'hidden' : 'visible'}}>
+          <div
+            onClick={scrollFuncExit}
+            className='justify-center items-center flex z-20'
+            style={{ width: '10%', height: '10%' }}
+          >
             <CircleSlider />
           </div>
+        </motion.div>
+        
+        <div
+          onClick={handleScroll}
+          className='mb-100 bottom-0 justify-center items-center flex z-20'
+          style={{ width: '5%', height: '100vh' }}
+        >
+          <CircleSlider />
         </div>
+      </div>
     </div>
   )
 }
 
-//export default SectionWrapped(About)
 export default MobileDevelopmentSection

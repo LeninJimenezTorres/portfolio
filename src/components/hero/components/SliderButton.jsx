@@ -12,7 +12,7 @@ function SliderButton({ progress = MIN_PROGRESS }) {
   const percentage = Math.round(clamped);
   
   return (
-    <div className="flex flex-col items-center gap-2 select-none">
+    <div className="flex flex-col flex-1 w-full items-center gap-2 select-none">
       <div
         role="progressbar"
         aria-valuemin={0}
