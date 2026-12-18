@@ -1,9 +1,13 @@
+// IntegrationCard.jsx
 import React, { useCallback } from 'react'
-import { INTEGRATIONS_SECTION_HEIGHT_VH, INTEGRATION_REST_SCALE } from '../MobileDevelopmentSection'
+import {
+  INTEGRATION_CARD_HEIGHT_VH,
+  INTEGRATION_REST_SCALE,
+} from '../MobileDevelopmentSection'
 import { integrations } from './IntegrationsData'
 
 const INTEGRATION_CARD_RADIUS_PX = 16
-const INTEGRATION_DESC_FADE_DURATION_MS = 500
+const INTEGRATION_DESC_FADE_DURATION_MS = 5
 const LIQUID_GLASS_BACKDROP_FILTER = 'blur(26px) saturate(210%) contrast(108%)'
 const LIQUID_GLASS_SURFACE =
   'radial-gradient(120% 90% at 15% 0%, rgba(255, 255, 255, 0.92) 0%, rgba(255, 255, 255, 0.42) 38%, rgba(240, 244, 255, 0.16) 72%, rgba(255, 255, 255, 0.55) 100%)'
@@ -30,8 +34,8 @@ export const IntegrationCard = React.memo(function IntegrationCard({
   
   return (
     <article
-      className='w-full flex flex-row shrink-0 snap-start p-4 md:p-6 gap-4'
-      style={{ height: `${INTEGRATIONS_SECTION_HEIGHT_VH}vh`, backgroundColor: '#ffffff' }}
+      className='w-full flex flex-row shrink-0 snap-center px-4 md:px-6 py-2 gap-4'
+      style={{ height: `${INTEGRATION_CARD_HEIGHT_VH}vh`, backgroundColor: '#ffffff' }}
     >
       <div
         className='relative w-1/2 h-full px-8 md:px-14 flex flex-col justify-center gap-3 text-black overflow-hidden'
@@ -67,7 +71,6 @@ export const IntegrationCard = React.memo(function IntegrationCard({
         <p
           className='relative z-10 text-sm md:text-base leading-relaxed text-black/90 max-w-xl transition-opacity'
           style={{
-            opacity: isSettled ? 1 : 0,
             transitionDuration: `${INTEGRATION_DESC_FADE_DURATION_MS}ms`,
           }}
         >

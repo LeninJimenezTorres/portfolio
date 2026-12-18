@@ -1,47 +1,13 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { gsap } from 'gsap';
 import { useIsExposed } from './useIsExposed';
+import {STACK_ITEMS} from "./StackItemsData";
 
 export const STACK_REVEAL_DURATION = 3;
 
 export const SEPARATOR_FADE_DURATION = 5;
 export const SEPARATOR_FADE_DELAY = 1.2;
 export const SEPARATOR_OPACITY_STEP = 0.1;
-
-const STACK_ITEMS = [
-  {
-    id: 'mobile',
-    indexLabel: '[ 01 / IOS & ANDROID ]',
-    title: 'MOBILE',
-    categoryTag: 'MOBILE ENGINEERING',
-    textColor: '#ffffff',
-    metaColor: 'rgba(255, 255, 255, 0.78)',
-  },
-  {
-    id: 'web',
-    indexLabel: '[ 02 / FRONTEND & CREATIVE ]',
-    title: 'WEB',
-    categoryTag: 'WEB PLATFORMS',
-    textColor: '#ffffff',
-    metaColor: 'rgba(255, 255, 255, 0.78)',
-  },
-  {
-    id: 'backend',
-    indexLabel: '[ 03 / DISTRIBUTED SYSTEMS ]',
-    title: 'BACKEND',
-    categoryTag: 'INFRASTRUCTURE',
-    textColor: '#ffffff',
-    metaColor: 'rgba(255, 255, 255, 0.78)',
-  },
-  {
-    id: 'ai',
-    indexLabel: '[ 04 / MACHINE LEARNING & INTELLIGENCE ]',
-    title: 'AI ENGINEERING',
-    categoryTag: 'AI SYSTEMS',
-    textColor: '#ffffff',
-    metaColor: 'rgba(255, 255, 255, 0.78)',
-  },
-];
 
 const TEXT_FADE_DELAY = 0.2;
 
