@@ -1,11 +1,12 @@
 {
   "files": {
-    "main.css": "/portfolio/static/css/main.d9010e61.css",
-    "main.js": "/portfolio/static/js/main.338e34c4.js",
+    "main.css": "/portfolio/static/css/main.6ea28c71.css",
+    "main.js": "/portfolio/static/js/main.ca0e4db0.js",
     "static/js/152.a1606fd9.chunk.js": "/portfolio/static/js/152.a1606fd9.chunk.js",
     "static/js/208.ea143766.chunk.js": "/portfolio/static/js/208.ea143766.chunk.js",
     "static/js/422.7173b1c4.chunk.js": "/portfolio/static/js/422.7173b1c4.chunk.js",
     "static/media/sky.mp4": "/portfolio/static/media/sky.983e2711d506ed5810ca.mp4",
+    "static/media/DreamOfLove-Franz-Liszt.mp3": "/portfolio/static/media/DreamOfLove-Franz-Liszt.ba00df2ce61e4002202f.mp3",
     "static/media/intro_small.mp4": "/portfolio/static/media/intro_small.125a95ab77317e54c8bb.mp4",
     "static/media/web_intro.mp4": "/portfolio/static/media/web_intro.d89863e8b63187d27799.mp4",
     "static/media/dogworld.png": "/portfolio/static/media/dogworld.0b5a45e864de2146c80e.png",
@@ -14,7 +15,6 @@
     "static/media/fullindomo.png": "/portfolio/static/media/fullindomo.94668067f025c34a59bc.png",
     "static/media/cpi.png": "/portfolio/static/media/cpi.9f4a6acbe7394bae404e.png",
     "static/media/AboutMe_StaticScene.png": "/portfolio/static/media/AboutMe_StaticScene.92772b3975b490823b75.png",
-    "static/media/iphone17_2.mp4": "/portfolio/static/media/iphone17_2.d23532be3e642941b6e3.mp4",
     "static/media/survey.png": "/portfolio/static/media/survey.ceffe1e8472169b652a7.png",
     "static/media/scol.png": "/portfolio/static/media/scol.3965469d66db238ea5d7.png",
     "static/media/start.mp4": "/portfolio/static/media/start.7d6aa5331648f39ebd69.mp4",
@@ -38,6 +38,7 @@
     "static/media/God_Head.png": "/portfolio/static/media/God_Head.7a7321682804160498b1.png",
     "static/media/ledw.png": "/portfolio/static/media/ledw.52a86f6cbd918b66eca0.png",
     "static/media/linux.png": "/portfolio/static/media/linux.5b081bb3dbd4b42646fb.png",
+    "static/media/player.png": "/portfolio/static/media/player.afe3d457b795d4514d51.png",
     "static/media/God_Hand_Forearm.png": "/portfolio/static/media/God_Hand_Forearm.5fd676f8ca12e5abbd04.png",
     "static/media/wordpress.png": "/portfolio/static/media/wordpress.d2cdcea709a8fc42f23a.png",
     "static/media/postman.png": "/portfolio/static/media/postman.73784122f34c69527466.png",
@@ -70,14 +71,14 @@
     "static/media/tailwind.png": "/portfolio/static/media/tailwind.3a8d1dafe2392b3003a9.png",
     "static/media/photoshop.png": "/portfolio/static/media/photoshop.96724cf288e7fd077164.png",
     "index.html": "/portfolio/index.html",
-    "main.d9010e61.css.map": "/portfolio/static/css/main.d9010e61.css.map",
-    "main.338e34c4.js.map": "/portfolio/static/js/main.338e34c4.js.map",
+    "main.6ea28c71.css.map": "/portfolio/static/css/main.6ea28c71.css.map",
+    "main.ca0e4db0.js.map": "/portfolio/static/js/main.ca0e4db0.js.map",
     "152.a1606fd9.chunk.js.map": "/portfolio/static/js/152.a1606fd9.chunk.js.map",
     "208.ea143766.chunk.js.map": "/portfolio/static/js/208.ea143766.chunk.js.map",
     "422.7173b1c4.chunk.js.map": "/portfolio/static/js/422.7173b1c4.chunk.js.map"
   },
   "entrypoints": [
-    "static/css/main.d9010e61.css",
-    "static/js/main.338e34c4.js"
+    "static/css/main.6ea28c71.css",
+    "static/js/main.ca0e4db0.js"
   ]
 }
