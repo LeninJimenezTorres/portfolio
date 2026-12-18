@@ -112,7 +112,16 @@ const AboutMe = ({ onAboutMeShowCompleted }) => {
   const hasNotifiedRef = useRef(false);
   
   useEffect(() => {
-    if (!isExposed || hasNotifiedRef.current) return undefined;
+    if (!isExposed) {
+      hasNotifiedRef.current = false;
+      if (showTimerRef.current !== null) {
+        window.clearTimeout(showTimerRef.current);
+        showTimerRef.current = null;
+      }
+      return undefined;
+    }
+    
+    if (hasNotifiedRef.current) return undefined;
     
     showTimerRef.current = window.setTimeout(() => {
       hasNotifiedRef.current = true;

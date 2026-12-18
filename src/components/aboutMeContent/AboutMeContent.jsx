@@ -33,6 +33,7 @@ function CredentialButton({ item, isActive, onSelect }) {
 function AboutMeContent({
                           activeItemId = null,
                           onSelectCredential,
+                          onBack
                         }) {
   const containerRef = useRef(null);
   const [isVisible, setIsVisible] = useState(false);
@@ -60,7 +61,19 @@ function AboutMeContent({
       }`}
     >
       <div className="flex flex-col flex-1 gap-6">
-        <div className="w-full flex flex-col flex-[0.4] gap-2 justify-center items-start">
+        <div className="card-fade-text stack-serif w-full flex flex-col flex-[0.1] bg-transparent justify-center items-end px-6">
+          <button
+            type="button"
+            title="Professional Credentials"
+            onClick={onBack}
+            className="border-2 border-black rounded-none bg-transparent text-black px-4 py-0 cursor-pointer font-bold uppercase text-l sm:text-l md:text-l lg:text-l pointer-events-auto"
+            style={{textShadow: "0 0 50px #000000"}}
+          >
+            Back
+          </button>
+        </div>
+        
+        <div className="w-full flex flex-col flex-[0.3] gap-2 justify-center items-start">
           <div className="w-full flex flex-row flex-1 justify-between">
             <div className="w-full flex flex-col flex-1 gap-2 justify-center items-start">
               <h1

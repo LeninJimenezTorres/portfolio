@@ -21,6 +21,7 @@ import StackSelector from "./components/stackSelector/StackSelector";
 import AboutMe from "./components/aboutMe/AboutMe";
 import { Hero } from "./components";
 import AboutMeContent from "./components/aboutMeContent/AboutMeContent";
+import {SectionErrorBoundary} from "./components/sectionBoundary/SectionErrorBoundary";
 
 gsap.registerPlugin(ScrollToPlugin);
 
@@ -34,30 +35,6 @@ const WebDevelopmentSection = React.lazy(() =>
   import("./components/developmentSections/WebDevelopmentSection")
 );
 const MobileWork = React.lazy(() => import("./components/MobileWork"));
-
-class SectionErrorBoundary extends Component {
-  constructor(props) {
-    super(props);
-    this.state = { hasError: false };
-  }
-  
-  static getDerivedStateFromError() {
-    return { hasError: true };
-  }
-  
-  componentDidCatch(error, info) {
-    if (process.env.NODE_ENV !== "production") {
-      console.error("SectionErrorBoundary caught:", error, info);
-    }
-  }
-  
-  render() {
-    if (this.state.hasError) {
-      return this.props.fallback ?? null;
-    }
-    return this.props.children;
-  }
-}
 
 const LayerFallback = () => <div className="w-full h-full bg-black" />;
 
@@ -82,6 +59,47 @@ function AppContent() {
   const webDevRef = useRef(null);
   
   const { setHeroYPosition, setIntroYPosition } = useAnimationContext();
+  
+  const [yPositionAboutMe, setYPositionAboutMe] = useState(100);
+  
+  const aboutMeTweenRef = useRef(null);
+  
+  const handleOpenCredentials = useCallback(() => {
+    aboutMeTweenRef.current?.kill();
+    
+    const proxy = { y: yPositionAboutMe };
+    
+    aboutMeTweenRef.current = gsap.to(proxy, {
+      y: 0,
+      duration: 4.2,
+      ease: "power3.inOut",
+      onUpdate: () => {
+        setYPositionAboutMe(proxy.y);
+      },
+      onComplete: () => {
+        setYPositionAboutMe(0);
+      },
+    });
+  }, [yPositionAboutMe]);
+  
+  const handleCloseCredentials = useCallback(() => {
+    aboutMeTweenRef.current?.kill();
+    setShowAboutMeContent(false);
+    
+    const proxy = { y: yPositionAboutMe };
+    
+    aboutMeTweenRef.current = gsap.to(proxy, {
+      y: 100,
+      duration: 4.2,
+      ease: "power3.inOut",
+      onUpdate: () => {
+        setYPositionAboutMe(proxy.y);
+      },
+      onComplete: () => {
+        setYPositionAboutMe(100);
+      },
+    });
+  }, [yPositionAboutMe]);
   
   const [showAboutMeContent, setShowAboutMeContent] = useState(false);
   const handleShowAboutMeCompleted = useCallback(() => {
@@ -198,22 +216,6 @@ function AppContent() {
         </SectionErrorBoundary>
       </div>
       
-      {/*<div*/}
-      {/*  className="bg-white bg-cover bg-no-repeat bg-center w-screen h-screen"*/}
-      {/*  style={{ position: "fixed", zIndex: Z_INDEX_ABOUT_ME }}*/}
-      {/*  ref={aboutMeRef}*/}
-      {/*>*/}
-      {/*  <SectionErrorBoundary>*/}
-      {/*    <Suspense fallback={<LayerFallback />}>*/}
-      {/*      <AboutMe onAboutMeShowCompleted={handleShowAboutMeCompleted} />*/}
-      {/*    </Suspense>*/}
-      {/*  </SectionErrorBoundary>*/}
-      {/*</div>*/}
-      
-      {/*{showAboutMeContent && (*/}
-      {/*  <AboutMeContent onSelectCredential={(id) => console.log(id)} />*/}
-      {/*)}*/}
-      
       <div
         className="bg-white bg-cover bg-no-repeat bg-center w-screen h-screen"
         style={{ position: "fixed", zIndex: Z_INDEX_CREATION_OF_ADAM }}
@@ -235,10 +237,33 @@ function AppContent() {
         >
           <SectionErrorBoundary>
             <Suspense fallback={<LayerFallback />}>
-              <StackSelector forceStart={showStackSelector} />
+              <StackSelector forceStart={showStackSelector} onOpenCredentials={handleOpenCredentials} />
             </Suspense>
           </SectionErrorBoundary>
         </div>
+      )}
+      
+      <div
+        className="bg-white bg-cover bg-no-repeat bg-center w-screen h-screen"
+        style={{
+          position: "fixed",
+          zIndex: Z_INDEX_ABOUT_ME,
+          transform: `translateY(${yPositionAboutMe}vh)`,
+      }}
+        ref={aboutMeRef}
+      >
+        <SectionErrorBoundary>
+          <Suspense fallback={<LayerFallback />}>
+            <AboutMe onAboutMeShowCompleted={handleShowAboutMeCompleted} />
+          </Suspense>
+        </SectionErrorBoundary>
+      </div>
+      
+      {showAboutMeContent && (
+        <AboutMeContent
+          onSelectCredential={(id) => console.log(id)}
+          onBack={handleCloseCredentials}
+        />
       )}
       
       <div
