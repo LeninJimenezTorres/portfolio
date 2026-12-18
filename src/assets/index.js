@@ -1,10 +1,4 @@
-import ledw from "./ledw.png";
-import backend from "./backend.png";
-import creator from "./creator.png";
-import mobile from "./mobile.png";
-import web from "./web.webp";
 import github from "./github.png";
-import menu from "./menu.png";
 import close from "./close.png";
 
 import cpi from "./company/cpi.png";
@@ -71,19 +65,34 @@ import shopify from "./company/shopify.png";
 import starbucks from "./company/starbucks.png";
 import tesla from "./company/tesla.png";
 
-import carrent from "./example.webp";
-import jobit from "./example.webp";
-import tripguide from "./example.webp";
+import integrationAds from './integrations/integration_ads.png';
+import integrationApplePay from './integrations/integration_ApplePay.png';
+import integrationAuth from './integrations/integration_auth.png';
+import integrationBitrise from './integrations/integration_bitrise.png';
+import integrationFirebase from './integrations/integration_firebase.png';
+import integrationImageProcessing from './integrations/integration_imageProcessing.png';
+import integrationLocation from './integrations/integration_location.png';
+import integrationRevenueCat from './integrations/integration_revenuecat.png';
+import integrationStripe from './integrations/integration_stripe.png';
+import integrationTerra from './integrations/integration_terra.png';
+import integrationThreeJs from './integrations/integration_threejs.png';
+import integrationWallet from './integrations/integration_wallet.png';
 
+export const INTEGRATION_ADS_IMG = integrationAds;
+export const INTEGRATION_APPLE_PAY_IMG = integrationApplePay;
+export const INTEGRATION_AUTH_IMG = integrationAuth;
+export const INTEGRATION_BITRISE_IMG = integrationBitrise;
+export const INTEGRATION_FIREBASE_IMG = integrationFirebase;
+export const INTEGRATION_IMAGE_PROCESSING_IMG = integrationImageProcessing;
+export const INTEGRATION_LOCATION_IMG = integrationLocation;
+export const INTEGRATION_REVENUECAT_IMG = integrationRevenueCat;
+export const INTEGRATION_STRIPE_IMG = integrationStripe;
+export const INTEGRATION_TERRA_IMG = integrationTerra;
+export const INTEGRATION_THREEJS_IMG = integrationThreeJs;
+export const INTEGRATION_WALLET_IMG = integrationWallet;
 
 export {
-  ledw,
-  backend,
-  creator,
-  mobile,
-  web,
   github,
-  menu,
   close,
   css,
   docker,
@@ -102,10 +111,7 @@ export {
   shopify,
   starbucks,
   tesla,
-  carrent,
-  jobit,
-  tripguide,
-
+  
   linux,
   after,
   photoshop,

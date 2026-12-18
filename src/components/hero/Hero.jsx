@@ -86,7 +86,7 @@ const Hero = ({ scrollFunc }) => {
           Software & AI Engineer
         </h1>
         <p className={`${stylesVariable.heroSubText} mt-2 text-white-200`} style={{opacity: progress/100}}>
-          Software & AI Engineer
+          More than just a developer.
         </p>
       </div>
       

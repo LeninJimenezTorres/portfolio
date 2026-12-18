@@ -30,7 +30,7 @@ const CreationOfAdam = React.lazy(() =>
   import("./components/creationOfAdam/CreationOfAdam")
 );
 const MobileDevelopmentSection = React.lazy(() =>
-  import("./components/developmentSections/MobileDevelopmentSection")
+  import("./components/mobileDevelopment/MobileDevelopmentSection")
 );
 const WebDevelopmentSection = React.lazy(() =>
   import("./components/developmentSections/WebDevelopmentSection")

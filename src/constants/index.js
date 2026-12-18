@@ -1,8 +1,4 @@
 import {
-    mobile,
-    backend,
-    creator,
-    web,
     javascript,
     typescript,
     html,
@@ -15,13 +11,6 @@ import {
     git,
     figma,
     docker,
-    meta,
-    starbucks,
-    tesla,
-    shopify,
-    carrent,
-    jobit,
-    tripguide,
     threejs,
     postman,
 
@@ -70,39 +59,6 @@ import {
     oci,
   } from "../assets";
   
-  export const navLinks = [
-    {
-      id: "about",
-      title: "About",
-    },
-    {
-      id: "work",
-      title: "Work",
-    },
-    {
-      id: "contact",
-      title: "Contact",
-    },
-  ];
-  
-  const services = [
-    {
-      title: "iOS Developer",
-      icon: web,
-    },
-    {
-      title: "React Developer",
-      icon: mobile,
-    },
-    {
-      title: "React Native Developer",
-      icon: backend,
-    },
-    {
-      title: "Content Creator",
-      icon: creator,
-    },
-  ];
   
   const languajes = [
     {
@@ -470,7 +426,7 @@ import {
           color: "pink-text-gradient",
         },
       ],
-      image: carrent,
+      image: "",
       source_code_link: "https://github.com/",
     },
     {
@@ -491,7 +447,7 @@ import {
           color: "pink-text-gradient",
         },
       ],
-      image: jobit,
+      image: "",
       source_code_link: "https://github.com/",
     },
     {
@@ -512,7 +468,7 @@ import {
           color: "pink-text-gradient",
         },
       ],
-      image: tripguide,
+      image: "",
       source_code_link: "https://github.com/",
     },
   ];
@@ -566,4 +522,4 @@ import {
   ];
 
   
-  export { services, technologies, experiences, testimonials, projects, languajes, libraries, design, platforms, servicios, frameworks, systems, credentials };
+  export { technologies, experiences, testimonials, projects, languajes, libraries, design, platforms, servicios, frameworks, systems, credentials };
