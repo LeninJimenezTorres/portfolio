@@ -432,7 +432,7 @@ function CreationOfAdam({
     
     const fallbackTimer = window.setTimeout(() => {
       notifyZoomOutComplete();
-    }, ZOOM_DURATION_SEC * 1000 + 150);
+    }, ZOOM_DURATION_SEC * 1000 + 550);
     
     return () => window.clearTimeout(fallbackTimer);
   }, [zoomStarted, prefersReducedMotion, notifyZoomOutComplete]);
