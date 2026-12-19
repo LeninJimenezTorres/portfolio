@@ -1,310 +1,355 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { gsap } from 'gsap';
+import * as THREE from 'three';
+import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { useIsExposed } from './useIsExposed';
-import { STACK_ITEMS } from './StackItemsData';
-import {SnowParticlesLayer} from "../scenes/frontend/SnowParticlesLayer";
-import TypewriterIndexLabel from "./TypewriterIndexLabel";
+import { SnowParticlesLayer } from '../scenes/frontend/SnowParticlesLayer';
+import roadBgUrl from '../../assets/road.jpeg';
+import {
+  CAMERA_FAR,
+  CAMERA_FOV,
+  CAMERA_NEAR,
+  MOUSE_LOOK_MAX_PITCH_RAD,
+  MOUSE_LOOK_MAX_YAW_RAD,
+  MOUSE_LOOK_SMOOTHING,
+  SCROLL_ACCUMULATOR_DECAY,
+  SCROLL_TRIGGER_THRESHOLD,
+  TOUR_ACCEL_CURVE,
+  TOUR_LOCK_BUFFER_MS,
+  TOUR_STOPS,
+} from './cameraTourConfig';
+import { createSceneLabelSprite } from './sceneLabelSprite';
+import { STREET_SCENE_MODEL_CONFIG } from './StreetSceneModel';
+import { ME_MODEL_CONFIG } from './1_MeModel';
+import { DEVELOPING_MODEL_CONFIG } from './2_DevelopingModel';
+import { PRODUCTS_MODEL_CONFIG } from './3_ProductsModel';
+import { MATHEMATICS_MODEL_CONFIG } from './4_MathematicsModel';
+import { LEGO_BLOCKS_MODEL_CONFIG } from './5_LegoBlocksModel';
+import { SERVER_RACK_MODEL_CONFIG } from './6_ServerRackModel';
+import { CLOUD_SERVICE_MODEL_CONFIG } from './7_CloudServiceModel';
+import { BOTS_MODEL_CONFIG } from './8_BotsModel';
+import { AI_AGENT_MODEL_CONFIG } from './9_AiAgentModel';
+import { AI_SYSTEMS_MODEL_CONFIG } from './10_AiSystemsModel';
 
-export const STACK_REVEAL_DURATION = 3;
+const MODEL_CONFIGS = [
+  ME_MODEL_CONFIG,
+  DEVELOPING_MODEL_CONFIG,
+  PRODUCTS_MODEL_CONFIG,
+  MATHEMATICS_MODEL_CONFIG,
+  LEGO_BLOCKS_MODEL_CONFIG,
+  SERVER_RACK_MODEL_CONFIG,
+  CLOUD_SERVICE_MODEL_CONFIG,
+  BOTS_MODEL_CONFIG,
+  AI_AGENT_MODEL_CONFIG,
+  AI_SYSTEMS_MODEL_CONFIG,
+];
 
-export const SEPARATOR_FADE_DURATION = 5;
-export const SEPARATOR_FADE_DELAY = 1.2;
-export const SEPARATOR_OPACITY_STEP = 0.1;
+// Luz de entorno / ambiente para street.glb (y rebote general de la escena)
+const STREET_AMBIENT_LIGHT_COLOR = 0xcbd5e1;
+const STREET_AMBIENT_LIGHT_GROUND_COLOR = 0x1e293b;
+const STREET_AMBIENT_LIGHT_INTENSITY = 0.45;
 
-const TEXT_FADE_DELAY = 0.2;
+const CAMERA_LIGHT_COLOR = 0xdbeafe;
+const CAMERA_LIGHT_INTENSITY = 1.4;
+const CAMERA_LIGHT_DISTANCE = 28;
+const CAMERA_LIGHT_DECAY = 1.2;
 
-const CATEGORY_MARQUEE_DURATION = 5;
-const CATEGORY_MARQUEE_DISTANCE = 36;
+const SPOTLIGHT_HEIGHT_OFFSET = 110.5;
+const SPOTLIGHT_Z_OFFSET = 10.2;
+const SPOTLIGHT_INTENSITY = 0;
+const SPOTLIGHT_DISTANCE = 36;
+const SPOTLIGHT_ANGLE = Math.PI / 6.5;
+const SPOTLIGHT_PENUMBRA = 0.1;
+const SPOTLIGHT_DECAY = 1.5;
+const SPOTLIGHT_LERP_SPEED = 0.08;
+const SCENE_FOG_COLOR = 0x05070d;
+const SCENE_FOG_DENSITY = 0.012;
 
-function StackSelector({ onSelectStack, onOpenCredentials, onOpenIndustries, onOpenSkills, forceStart = false }) {
+function disposeObject(root) {
+  if (!root) return;
+  root.traverse((obj) => {
+    if (obj.geometry) obj.geometry.dispose();
+    const mats = Array.isArray(obj.material) ? obj.material : obj.material ? [obj.material] : [];
+    mats.forEach((m) => {
+      Object.values(m).forEach((v) => {
+        if (v && typeof v === 'object' && v.isTexture) v.dispose();
+      });
+      m.dispose();
+    });
+  });
+}
+
+function StackSelector({ forceStart = false }) {
   const sectionRef = useRef(null);
-  
+  const canvasHostRef = useRef(null);
   const isExposed = useIsExposed(sectionRef);
   const shouldStart = forceStart || isExposed;
-  const [typewriterActive, setTypewriterActive] = useState(false);
-  const [dividerOpacity, setDividerOpacity] = useState(0);
-  const [activeIndex, setActiveIndex] = useState(0);
   
-  const activeItem = STACK_ITEMS[activeIndex] ?? STACK_ITEMS[0];
+  const [stopIndex, setStopIndex] = useState(0);
+  const stopIndexRef = useRef(0);
+  const scrollAccRef = useRef(0);
+  const moveStateRef = useRef(null);
+  const lockUntilRef = useRef(0);
   
-  const selectIndex = useCallback((nextIdx) => {
-    const total = STACK_ITEMS.length;
-    if (!total) return;
-    setActiveIndex(((nextIdx % total) + total) % total);
+  const triggerStopChange = useCallback((nextIdx) => {
+    const clamped = Math.max(0, Math.min(TOUR_STOPS.length - 1, nextIdx));
+    if (clamped === stopIndexRef.current) return;
+    
+    const targetStop = TOUR_STOPS[clamped];
+    const now = performance.now();
+    stopIndexRef.current = clamped;
+    setStopIndex(clamped);
+    lockUntilRef.current = now + targetStop.durationSec * 1000 + TOUR_LOCK_BUFFER_MS;
+    
+    moveStateRef.current = {
+      startTime: now,
+      durationMs: targetStop.durationSec * 1000,
+      fromPos: null,
+      toPos: new THREE.Vector3(...targetStop.cameraPos),
+      fromLook: null,
+      toLook: new THREE.Vector3(...targetStop.lookAt),
+    };
   }, []);
   
   useEffect(() => {
-    if (!shouldStart || !sectionRef.current) return;
+    if (!shouldStart) return;
+    const host = canvasHostRef.current;
+    if (!host) return;
     
-    setTypewriterActive(true);
-    
-    const staggerAmount = STACK_REVEAL_DURATION * 0.45;
-    const itemDuration = Math.max(0.5, STACK_REVEAL_DURATION - staggerAmount);
-    
-    const ctx = gsap.context(() => {
-      gsap.fromTo(
-        '.card-fade-text',
-        { opacity: 0 },
-        {
-          opacity: 1,
-          delay: TEXT_FADE_DELAY,
-          duration: itemDuration,
-          ease: 'power2.out',
-          stagger: {
-            amount: staggerAmount,
-            from: 'start',
-          },
-          overwrite: true,
-        }
-      );
-      
-      gsap.fromTo(
-        '.category-marquee-text',
-        { x: CATEGORY_MARQUEE_DISTANCE },
-        {
-          x: -CATEGORY_MARQUEE_DISTANCE,
-          duration: CATEGORY_MARQUEE_DURATION,
-          repeat: -1,
-          yoyo: true,
-          ease: 'sine.inOut',
-        }
-      );
-    }, sectionRef);
-    
-    return () => {
-      ctx.revert();
-    };
-  }, [shouldStart]);
-  
-  useEffect(() => {
-    if (!shouldStart) {
-      setDividerOpacity(0);
-      return;
-    }
-    
-    const step = Math.max(0.01, Math.min(1, SEPARATOR_OPACITY_STEP));
-    const totalSteps = Math.round(1 / step);
-    const stepDurationMs = (SEPARATOR_FADE_DURATION * 1000) / totalSteps;
-    const startAt = performance.now() + SEPARATOR_FADE_DELAY * 1000;
-    
+    let disposed = false;
     let rafId = null;
-    let cancelled = false;
     
-    setDividerOpacity(0);
+    const width = Math.max(1, host.clientWidth);
+    const height = Math.max(1, host.clientHeight);
     
-    const tick = (now) => {
-      if (cancelled) return;
-      
-      if (now < startAt) {
-        rafId = requestAnimationFrame(tick);
-        return;
+    const scene = new THREE.Scene();
+    scene.fog = new THREE.FogExp2(SCENE_FOG_COLOR, SCENE_FOG_DENSITY);
+    
+    const streetAmbientLight = new THREE.HemisphereLight(
+      STREET_AMBIENT_LIGHT_COLOR,
+      STREET_AMBIENT_LIGHT_GROUND_COLOR,
+      STREET_AMBIENT_LIGHT_INTENSITY
+    );
+    scene.add(streetAmbientLight);
+    
+    const textureLoader = new THREE.TextureLoader();
+    const roadTexture = textureLoader.load(roadBgUrl);
+    roadTexture.colorSpace = THREE.SRGBColorSpace;
+    scene.background = roadTexture;
+    
+    const initialStop = TOUR_STOPS[stopIndexRef.current] || TOUR_STOPS[0];
+    const camera = new THREE.PerspectiveCamera(CAMERA_FOV, width / height, CAMERA_NEAR, CAMERA_FAR);
+    camera.position.set(...initialStop.cameraPos);
+    
+    const cameraLight = new THREE.PointLight(
+      CAMERA_LIGHT_COLOR,
+      CAMERA_LIGHT_INTENSITY,
+      CAMERA_LIGHT_DISTANCE,
+      CAMERA_LIGHT_DECAY
+    );
+    camera.add(cameraLight);
+    scene.add(camera);
+    
+    const baseLookAt = new THREE.Vector3(...initialStop.lookAt);
+    const currentLookAt = baseLookAt.clone();
+    camera.lookAt(currentLookAt);
+    
+    const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    renderer.setSize(width, height, false);
+    renderer.outputColorSpace = THREE.SRGBColorSpace;
+    renderer.domElement.style.width = '100%';
+    renderer.domElement.style.height = '100%';
+    renderer.domElement.style.display = 'block';
+    host.appendChild(renderer.domElement);
+    
+    const spotLight = new THREE.SpotLight(
+      0xffffff,
+      SPOTLIGHT_INTENSITY,
+      SPOTLIGHT_DISTANCE,
+      SPOTLIGHT_ANGLE,
+      SPOTLIGHT_PENUMBRA,
+      SPOTLIGHT_DECAY
+    );
+    spotLight.position.set(
+      initialStop.lookAt[0],
+      initialStop.lookAt[1] + SPOTLIGHT_HEIGHT_OFFSET,
+      initialStop.lookAt[2] + SPOTLIGHT_Z_OFFSET
+    );
+    spotLight.target.position.set(...initialStop.lookAt);
+    scene.add(spotLight);
+    scene.add(spotLight.target);
+    
+    const desiredSpotPos = spotLight.position.clone();
+    const desiredSpotTarget = spotLight.target.position.clone();
+    
+    const loadedRoots = [];
+    const labelDisposers = [];
+    const loader = new GLTFLoader();
+    
+    loader.load(
+      STREET_SCENE_MODEL_CONFIG.url,
+      (gltf) => {
+        if (disposed) {
+          disposeObject(gltf.scene);
+          return;
+        }
+        const streetRoot = gltf.scene;
+        streetRoot.position.set(...STREET_SCENE_MODEL_CONFIG.position);
+        streetRoot.rotation.set(...STREET_SCENE_MODEL_CONFIG.rotation);
+        streetRoot.scale.setScalar(STREET_SCENE_MODEL_CONFIG.scale);
+        scene.add(streetRoot);
+        loadedRoots.push(streetRoot);
+      },
+      undefined,
+      () => {}
+    );
+    
+    MODEL_CONFIGS.forEach((cfg) => {
+      if (cfg.label) {
+        const { sprite, dispose } = createSceneLabelSprite({
+          title: cfg.label.title,
+          subtitle: cfg.label.subtitle,
+          position: [
+            cfg.position[0] + cfg.label.offset[0],
+            cfg.position[1] + cfg.label.offset[1],
+            cfg.position[2] + cfg.label.offset[2],
+          ],
+        });
+        scene.add(sprite);
+        labelDisposers.push(dispose);
       }
       
-      const elapsed = now - startAt;
-      const completedSteps = Math.min(totalSteps, Math.floor(elapsed / stepDurationMs));
-      const nextOpacity = Math.min(1, completedSteps / totalSteps);
-      
-      setDividerOpacity((prev) => (prev === nextOpacity ? prev : nextOpacity));
-      
-      if (completedSteps >= totalSteps) {
-        return;
-      }
-      
-      rafId = requestAnimationFrame(tick);
+      loader.load(
+        cfg.url,
+        (gltf) => {
+          if (disposed) {
+            disposeObject(gltf.scene);
+            return;
+          }
+          const root = gltf.scene;
+          root.position.set(...cfg.position);
+          root.rotation.set(...cfg.rotation);
+          root.scale.setScalar(cfg.scale);
+          scene.add(root);
+          loadedRoots.push(root);
+        },
+        undefined,
+        () => {}
+      );
+    });
+    
+    const pointerNorm = { x: 0, y: 0 };
+    const lookOffset = { yaw: 0, pitch: 0 };
+    
+    const onPointerMove = (e) => {
+      const rect = host.getBoundingClientRect();
+      pointerNorm.x = ((e.clientX - rect.left) / Math.max(1, rect.width)) * 2 - 1;
+      pointerNorm.y = ((e.clientY - rect.top) / Math.max(1, rect.height)) * 2 - 1;
     };
     
-    rafId = requestAnimationFrame(tick);
+    const onWheel = (e) => {
+      e.preventDefault();
+      if (performance.now() < lockUntilRef.current) return;
+      
+      scrollAccRef.current = scrollAccRef.current * SCROLL_ACCUMULATOR_DECAY + e.deltaY;
+      if (Math.abs(scrollAccRef.current) >= SCROLL_TRIGGER_THRESHOLD) {
+        const dir = scrollAccRef.current > 0 ? 1 : -1;
+        scrollAccRef.current = 0;
+        triggerStopChange(stopIndexRef.current + dir);
+      }
+    };
+    
+    host.addEventListener('pointermove', onPointerMove);
+    host.addEventListener('wheel', onWheel, { passive: false });
+    
+    const resizeObserver = new ResizeObserver((entries) => {
+      const entry = entries[0];
+      const nextW = Math.max(1, Math.round(entry?.contentRect?.width ?? host.clientWidth));
+      const nextH = Math.max(1, Math.round(entry?.contentRect?.height ?? host.clientHeight));
+      camera.aspect = nextW / nextH;
+      camera.updateProjectionMatrix();
+      renderer.setSize(nextW, nextH, false);
+    });
+    resizeObserver.observe(host);
+    
+    const animate = (now) => {
+      if (disposed) return;
+      rafId = requestAnimationFrame(animate);
+      
+      const move = moveStateRef.current;
+      if (move) {
+        if (!move.fromPos) {
+          move.fromPos = camera.position.clone();
+          move.fromLook = baseLookAt.clone();
+        }
+        const rawT = Math.min(1, (now - move.startTime) / Math.max(1, move.durationMs));
+        const easedT = TOUR_ACCEL_CURVE(rawT);
+        
+        camera.position.lerpVectors(move.fromPos, move.toPos, easedT);
+        baseLookAt.lerpVectors(move.fromLook, move.toLook, easedT);
+        
+        if (rawT >= 1) {
+          moveStateRef.current = null;
+        }
+      }
+      
+      const activeStop = TOUR_STOPS[stopIndexRef.current] || TOUR_STOPS[0];
+      desiredSpotTarget.set(...activeStop.lookAt);
+      desiredSpotPos.set(
+        activeStop.lookAt[0],
+        activeStop.lookAt[1] + SPOTLIGHT_HEIGHT_OFFSET,
+        activeStop.lookAt[2] + SPOTLIGHT_Z_OFFSET
+      );
+      spotLight.position.lerp(desiredSpotPos, SPOTLIGHT_LERP_SPEED);
+      spotLight.target.position.lerp(desiredSpotTarget, SPOTLIGHT_LERP_SPEED);
+      
+      const targetYaw = -pointerNorm.x * MOUSE_LOOK_MAX_YAW_RAD;
+      const targetPitch = pointerNorm.y * MOUSE_LOOK_MAX_PITCH_RAD;
+      lookOffset.yaw += (targetYaw - lookOffset.yaw) * MOUSE_LOOK_SMOOTHING;
+      lookOffset.pitch += (targetPitch - lookOffset.pitch) * MOUSE_LOOK_SMOOTHING;
+      
+      currentLookAt.copy(baseLookAt);
+      currentLookAt.x += lookOffset.yaw * 4.5;
+      currentLookAt.y += lookOffset.pitch * 3.0;
+      camera.lookAt(currentLookAt);
+      
+      renderer.render(scene, camera);
+    };
+    
+    rafId = requestAnimationFrame(animate);
     
     return () => {
-      cancelled = true;
+      disposed = true;
       if (rafId !== null) cancelAnimationFrame(rafId);
+      resizeObserver.disconnect();
+      host.removeEventListener('pointermove', onPointerMove);
+      host.removeEventListener('wheel', onWheel);
+      loadedRoots.forEach(disposeObject);
+      labelDisposers.forEach((fn) => fn());
+      roadTexture.dispose();
+      renderer.dispose();
+      if (renderer.domElement.parentNode === host) {
+        host.removeChild(renderer.domElement);
+      }
     };
-  }, [shouldStart]);
-  
-  const handleSliderWheel = useCallback(
-    (e) => {
-      if (Math.abs(e.deltaY) < 4) return;
-      e.preventDefault();
-      selectIndex(activeIndex + (e.deltaY > 0 ? 1 : -1));
-    },
-    [activeIndex, selectIndex]
-  );
+  }, [shouldStart, triggerStopChange]);
   
   return (
-    <>
-      <style
-        dangerouslySetInnerHTML={{
-          __html: `
-            @import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700;900&family=Inter:wght@400;500;600&display=swap');
-
-            .stack-serif {
-              font-family: 'Cinzel', Georgia, serif;
-              letter-spacing: 0.03em;
-            }
-
-            .stack-mono-meta {
-              font-family: 'Inter', sans-serif;
-              letter-spacing: 0.14em;
-            }
-
-            .card-hover-underline {
-              position: relative;
-              display: inline-block;
-            }
-
-            .card-hover-underline::after {
-              content: '';
-              position: absolute;
-              left: 0;
-              bottom: -0.08em;
-              width: 100%;
-              height: 2px;
-              background-color: currentColor;
-              transform: scaleX(0);
-              transform-origin: left center;
-              transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
-            }
-
-            .group:hover .card-hover-underline::after,
-            .group:focus-visible .card-hover-underline::after,
-            .card-hover-underline:hover::after {
-              transform: scaleX(1);
-            }
-          `,
-        }}
-      />
+    <section
+      ref={sectionRef}
+      className="relative min-h-screen w-full overflow-hidden bg-slate-950 text-slate-100"
+    >
+      <div className="absolute inset-0 z-10 pointer-events-none">
+        {shouldStart && <SnowParticlesLayer />}
+      </div>
       
-      <section
-        ref={sectionRef}
-        className="min-h-screen w-full flex flex-col"
-        style={{ background: 'rgb(255 255 255 / 0.58)' }}
-      >
-        <div className="w-full flex flex-col flex-1 justify-center items-center bg-white">
-          <div
-            className="card-fade-text text-black stack-serif w-full flex flex-row flex-[0.1] bg-transparent justify-center items-end px-6 font-semibold uppercase text-l sm:text-l md:text-l lg:text-l"
-            style={{ textShadow: '0 0 50px #000000' }}
-          >
-            <button
-              type="button"
-              title="Technologies Professional Skills"
-              onClick={onOpenSkills}
-              className="border-2 border-black rounded-none bg-transparent text-black px-4 py-0 cursor-pointer card-hover-underline hover:bg-black"
-            >
-              Technologies
-            </button>
-            <button
-              type="button"
-              title="Industries of Experience"
-              onClick={onOpenIndustries}
-              className="border-2 border-black rounded-none bg-transparent text-black px-4 py-0 cursor-pointer card-hover-underline hover:bg-black"
-            >
-              Industries Experience
-            </button>
-            <button
-              type="button"
-              title="Professional Credentials"
-              onClick={onOpenCredentials}
-              className="border-2 border-black rounded-none bg-transparent text-black px-4 py-0 cursor-pointer card-hover-underline hover:bg-black"
-            >
-              Professional Credentials
-            </button>
-          </div>
-          
-          <div className="relative overflow-hidden w-full flex flex-col flex-[0.9] bg-transparent justify-center items-center px-8 md:px-16 py-10">
-            <div className="relative z-10 w-full max-w-6xl flex-1 grid grid-cols-1 md:grid-cols-2 gap-8 items-stretch border border-black/20 p-0 md:p-10">
-              <div className="absolute inset-0 z-0 pointer-events-none">
-                {shouldStart && <SnowParticlesLayer />}
-              </div>
-              <div
-                onWheel={handleSliderWheel}
-                className="flex flex-col justify-between gap-8"
-              >
-                <div
-                  className="card-fade-text text-black stack-serif font-semibold uppercase text-3xl sm:text-4xl"
-                  style={{ textShadow: '0 0 100px #ffffff' }}
-                >
-                  Background
-                </div>
-                
-                <div className="flex flex-col items-start w-full p-2 rounded gap-2 select-none my-auto bg-white/70">
-                  <button
-                    type="button"
-                    aria-label="Previous category"
-                    onClick={() => selectIndex(activeIndex - 1)}
-                    className="text-xs text-black/70 hover:text-black cursor-pointer px-1"
-                  >
-                    ▲
-                  </button>
-                  
-                  <div
-                    role="listbox"
-                    aria-label="Stack categories"
-                    tabIndex={0}
-                    onClick={() => onSelectStack?.(activeItem.id)}
-                    onKeyDown={(e) => {
-                      if (e.key === 'ArrowUp') {
-                        e.preventDefault();
-                        selectIndex(activeIndex - 1);
-                      } else if (e.key === 'ArrowDown') {
-                        e.preventDefault();
-                        selectIndex(activeIndex + 1);
-                      } else if (e.key === 'Enter' || e.key === ' ') {
-                        e.preventDefault();
-                        onSelectStack?.(activeItem.id);
-                      }
-                    }}
-                    className="card-fade-text stack-mono-meta text-sm md:text-base font-medium uppercase text-black flex items-center gap-2 cursor-pointer"
-                  >
-                    <span>-</span>
-                    <span>{activeItem.categoryTag || activeItem.title}</span>
-                  </div>
-                  
-                  <button
-                    type="button"
-                    aria-label="Next category"
-                    onClick={() => selectIndex(activeIndex + 1)}
-                    className="text-xs text-black/70 hover:text-black cursor-pointer px-1"
-                  >
-                    ▼
-                  </button>
-                </div>
-                
-                <div
-                  className="w-full h-[1px]"
-                  style={{ backgroundColor: '#000000', opacity: dividerOpacity }}
-                />
-              </div>
-              
-              <div className="flex flex-col justify-between py-4">
-                <div className="flex items-center justify-end">
-                  <TypewriterIndexLabel
-                    text={activeItem.indexLabel}
-                    active={typewriterActive}
-                    className="card-fade-text typewriter-label stack-mono-meta text-[11px] md:text-xs font-medium uppercase"
-                    style={{ opacity: 0, color: activeItem.metaColor || '#000000' }}
-                  />
-                </div>
-                
-                <div className="group flex flex-col items-end justify-end pt-12">
-                  <button
-                    type="button"
-                    onClick={() => onSelectStack?.(activeItem.id)}
-                    className="cursor-pointer bg-transparent border-0 p-0 text-right"
-                  >
-                    <h2
-                      className="card-fade-text card-hover-underline stack-serif text-2xl sm:text-3xl md:text-4xl font-semibold uppercase leading-none transition-transform duration-300 ease-out group-hover:-translate-x-2"
-                      style={{ opacity: 0, color: activeItem.textColor || '#000000' }}
-                    >
-                      {activeItem.title}
-                    </h2>
-                  </button>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-    </>
+      <div ref={canvasHostRef} className="relative z-0 w-full h-screen" />
+      
+      <div className="pointer-events-none fixed bottom-5 left-1/2 -translate-x-1/2 z-20 px-4 py-1.5 rounded-full bg-slate-950/80 border border-white/15 text-xs font-mono uppercase tracking-widest">
+        {String(stopIndex + 1).padStart(2, '0')} / {String(TOUR_STOPS.length).padStart(2, '0')} ·{' '}
+        {TOUR_STOPS[stopIndex]?.id}
+      </div>
+    </section>
   );
 }
 
