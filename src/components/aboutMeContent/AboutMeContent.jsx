@@ -1,6 +1,7 @@
 // src/components/aboutMeContent/AboutMeContent.jsx
 import React, { useEffect, useRef, useState } from 'react';
 import { Z_INDEX_ABOUT_ME_CONTENT } from "../../constants/zIndexComponents";
+import BackButton from "../BackButton";
 
 export const ABOUT_ME_CONTENT_FADE_DURATION_MS = 3000;
 
@@ -56,21 +57,16 @@ function AboutMeContent({
         transitionDuration: `${ABOUT_ME_CONTENT_FADE_DURATION_MS}ms`,
         zIndex: Z_INDEX_ABOUT_ME_CONTENT,
       }}
-      className={`inset-0 w-screen h-screen px-6 md:px-12 py-10 flex flex-col justify-between bg-white/60 text-black pointer-events-none transition-opacity ease-out ${
+      className={`inset-0 w-screen h-screen px-6 md:px-12 py-10 flex flex-col justify-between bg-white/70 text-black pointer-events-none transition-opacity ease-out ${
         isVisible ? 'opacity-100' : 'opacity-0'
       }`}
     >
       <div className="flex flex-col flex-1 gap-6">
         <div className="card-fade-text stack-serif w-full flex flex-col flex-[0.1] bg-transparent justify-center items-end px-6">
-          <button
-            type="button"
+          <BackButton
             title="Professional Credentials"
             onClick={onBack}
-            className="border-2 border-black rounded-none bg-transparent text-black px-4 py-0 cursor-pointer font-bold uppercase text-l sm:text-l md:text-l lg:text-l pointer-events-auto hover:bg-white"
-            style={{textShadow: "0 0 50px #000000"}}
-          >
-            Back
-          </button>
+          />
         </div>
         
         <div className="w-full flex flex-col flex-[0.3] gap-2 justify-center items-start">

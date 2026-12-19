@@ -1,6 +1,6 @@
 // src/AppContent.jsx
 import "./App.css";
-import React, { Component, Suspense, useCallback, useRef, useState } from "react";
+import React, { Suspense, useCallback, useRef, useState } from "react";
 import { gsap } from "gsap";
 import { ScrollToPlugin } from "gsap/ScrollToPlugin";
 import { useAnimationContext } from "./context/AnimationContext";
@@ -8,9 +8,7 @@ import {
   Z_INDEX_MOB_SECTION,
   Z_INDEX_HERO,
   Z_INDEX_WEB_SECTION,
-  Z_INDEX_INTRO,
   Z_INDEX_BASE,
-  Z_INDEX_MOBILE_WORK,
   Z_INDEX_STACK_SELECTOR,
   Z_INDEX_CREATION_OF_ADAM,
   Z_INDEX_ABOUT_ME,
@@ -21,8 +19,8 @@ import StackSelector from "./components/stackSelector/StackSelector";
 import AboutMe from "./components/aboutMe/AboutMe";
 import { Hero } from "./components";
 import AboutMeContent from "./components/aboutMeContent/AboutMeContent";
-import {SectionErrorBoundary} from "./components/sectionBoundary/SectionErrorBoundary";
-import {MusicPlayerProvider} from "./components/musicPlayer/MusicPlayer";
+import { SectionErrorBoundary } from "./components/sectionBoundary/SectionErrorBoundary";
+import { MusicPlayerProvider } from "./components/musicPlayer/MusicPlayer";
 
 gsap.registerPlugin(ScrollToPlugin);
 
@@ -32,10 +30,6 @@ const CreationOfAdam = React.lazy(() =>
 const MobileDevelopmentSection = React.lazy(() =>
   import("./components/mobileDevelopment/MobileDevelopmentSection")
 );
-const WebDevelopmentSection = React.lazy(() =>
-  import("./components/developmentSections/WebDevelopmentSection")
-);
-const MobileWork = React.lazy(() => import("./components/MobileWork"));
 
 const LayerFallback = () => <div className="w-full h-full bg-black" />;
 
@@ -47,7 +41,6 @@ function resolveDynamicHeight(ref) {
 }
 
 function AppContent() {
-  const externalRef = useRef(null);
   const techRef = useRef(null);
   const topRef = useRef(null);
   const upRef = useRef(null);
@@ -56,14 +49,13 @@ function AppContent() {
   const CreationOfAdamRef = useRef(null);
   const stackSelectorRef = useRef(null);
   const mobileDevRef = useRef(null);
-  const mobileWorkRef = useRef(null);
-  const webDevRef = useRef(null);
   
   const { setHeroYPosition, setIntroYPosition } = useAnimationContext();
   
   const [yPositionAboutMe, setYPositionAboutMe] = useState(100);
-  
   const aboutMeTweenRef = useRef(null);
+  
+  const [showAboutMeContent, setShowAboutMeContent] = useState(false);
   
   const handleOpenCredentials = useCallback(() => {
     aboutMeTweenRef.current?.kill();
@@ -102,7 +94,6 @@ function AppContent() {
     });
   }, [yPositionAboutMe]);
   
-  const [showAboutMeContent, setShowAboutMeContent] = useState(false);
   const handleShowAboutMeCompleted = useCallback(() => {
     setShowAboutMeContent(true);
   }, []);
@@ -146,47 +137,6 @@ function AppContent() {
     [setIntroYPosition]
   );
   
-  const moveToWebDevSection = useCallback((showComponentRef, hideComponentRef) => {
-    if (!showComponentRef.current || !hideComponentRef.current) return;
-    const tl = gsap.timeline();
-    
-    tl.fromTo(
-      showComponentRef.current,
-      {
-        opacity: 0,
-        zIndex: Z_INDEX_WEB_SECTION,
-      },
-      {
-        opacity: 1,
-        duration: 2.5,
-        ease: "power2.inOut",
-      },
-      0
-    );
-    
-    tl.to(
-      hideComponentRef.current,
-      {
-        opacity: 0,
-        duration: 2.5,
-        ease: "power2.inOut",
-        onComplete: () => {
-          gsap.set(hideComponentRef.current, { zIndex: 0 });
-        },
-      },
-      0
-    );
-  }, []);
-  
-  const scrollToSection3 = useCallback(() => {
-    if (techRef.current) {
-      window.scrollTo({
-        top: techRef.current.offsetTop - 0,
-        behavior: "smooth",
-      });
-    }
-  }, []);
-  
   const handleHeroScroll = useCallback(() => {
     scrollDown(topRef, 4, resolveDynamicHeight(topRef));
   }, [scrollDown]);
@@ -195,12 +145,15 @@ function AppContent() {
     scrollUp(upRef, 4, resolveDynamicHeight(upRef), SEPIA_VIEW_HOLD_SEC);
   }, [scrollUp]);
   
-  
   const [xPositionMobileDev, setXPositionMobileDev] = useState(100);
+  const [isMobileDevOpen, setIsMobileDevOpen] = useState(false);
+  const [mobileDevSessionKey, setMobileDevSessionKey] = useState(0);
   const mobileDevTweenRef = useRef(null);
   
   const handleOpenMobileDev = useCallback(() => {
     mobileDevTweenRef.current?.kill();
+    setIsMobileDevOpen(true);
+    setMobileDevSessionKey((prev) => prev + 1);
     
     const proxy = { x: xPositionMobileDev };
     
@@ -213,6 +166,25 @@ function AppContent() {
       },
       onComplete: () => {
         setXPositionMobileDev(0);
+      },
+    });
+  }, [xPositionMobileDev]);
+  
+  const handleCloseMobileDev = useCallback(() => {
+    mobileDevTweenRef.current?.kill();
+    setIsMobileDevOpen(false);
+    
+    const proxy = { x: xPositionMobileDev };
+    
+    mobileDevTweenRef.current = gsap.to(proxy, {
+      x: 100,
+      duration: 4.2,
+      ease: "power3.inOut",
+      onUpdate: () => {
+        setXPositionMobileDev(proxy.x);
+      },
+      onComplete: () => {
+        setXPositionMobileDev(100);
       },
     });
   }, [xPositionMobileDev]);
@@ -247,11 +219,10 @@ function AppContent() {
         >
           <SectionErrorBoundary>
             <Suspense fallback={<LayerFallback />}>
-              <CreationOfAdam onZoomOutComplete={handleZoomOutComplete}/>
+              <CreationOfAdam onZoomOutComplete={handleZoomOutComplete} />
             </Suspense>
           </SectionErrorBoundary>
         </div>
-        
         
         {showStackSelector && (
           <div
@@ -309,7 +280,11 @@ function AppContent() {
         >
           <SectionErrorBoundary>
             <Suspense fallback={<LayerFallback />}>
-              <MobileDevelopmentSection externalRef={mobileDevRef} />
+              <MobileDevelopmentSection
+                isOpen={isMobileDevOpen}
+                sessionKey={mobileDevSessionKey}
+                onBack={handleCloseMobileDev}
+              />
             </Suspense>
           </SectionErrorBoundary>
         </div>

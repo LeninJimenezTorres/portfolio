@@ -1,7 +1,8 @@
-import React, { useEffect, useRef, useState } from 'react';
+// StackSelector.jsx
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { gsap } from 'gsap';
 import { useIsExposed } from './useIsExposed';
-import {STACK_ITEMS} from "./StackItemsData";
+import { STACK_ITEMS } from './StackItemsData';
 
 export const STACK_REVEAL_DURATION = 3;
 
@@ -80,10 +81,20 @@ function TypewriterIndexLabel({ text, active, className, style }) {
 
 function StackSelector({ onSelectStack, onOpenCredentials, onOpenIndustries, onOpenSkills, forceStart = false }) {
   const sectionRef = useRef(null);
+  
   const isExposed = useIsExposed(sectionRef);
   const shouldStart = forceStart || isExposed;
   const [typewriterActive, setTypewriterActive] = useState(false);
   const [dividerOpacity, setDividerOpacity] = useState(0);
+  const [activeIndex, setActiveIndex] = useState(0);
+  
+  const activeItem = STACK_ITEMS[activeIndex] ?? STACK_ITEMS[0];
+  
+  const selectIndex = useCallback((nextIdx) => {
+    const total = STACK_ITEMS.length;
+    if (!total) return;
+    setActiveIndex(((nextIdx % total) + total) % total);
+  }, []);
   
   useEffect(() => {
     if (!shouldStart || !sectionRef.current) return;
@@ -135,8 +146,8 @@ function StackSelector({ onSelectStack, onOpenCredentials, onOpenIndustries, onO
     }
     
     const step = Math.max(0.01, Math.min(1, SEPARATOR_OPACITY_STEP));
-    const totalSteps = Math.round(1 / step); // 10 pasos exactos
-    const stepDurationMs = (SEPARATOR_FADE_DURATION * 1000) / totalSteps; // 5600ms por paso
+    const totalSteps = Math.round(1 / step);
+    const stepDurationMs = (SEPARATOR_FADE_DURATION * 1000) / totalSteps;
     const startAt = performance.now() + SEPARATOR_FADE_DELAY * 1000;
     
     let rafId = null;
@@ -172,6 +183,15 @@ function StackSelector({ onSelectStack, onOpenCredentials, onOpenIndustries, onO
       if (rafId !== null) cancelAnimationFrame(rafId);
     };
   }, [shouldStart]);
+  
+  const handleSliderWheel = useCallback(
+    (e) => {
+      if (Math.abs(e.deltaY) < 4) return;
+      e.preventDefault();
+      selectIndex(activeIndex + (e.deltaY > 0 ? 1 : -1));
+    },
+    [activeIndex, selectIndex]
+  );
   
   return (
     <>
@@ -222,8 +242,11 @@ function StackSelector({ onSelectStack, onOpenCredentials, onOpenIndustries, onO
         className="min-h-screen w-full flex flex-col"
         style={{ background: 'rgb(255 255 255 / 0.58)' }}
       >
-        <div className="w-full flex flex-col flex-1 justify-center items-center">
-          <div className="card-fade-text text-black stack-serif w-full flex flex-row flex-[0.1] bg-transparent justify-center items-end px-6 font-semibold uppercase text-l sm:text-l md:text-l lg:text-l" style={{ textShadow: "0 0 50px #000000" }}>
+        <div className="w-full flex flex-col flex-1 justify-center items-center bg-white">
+          <div
+            className="card-fade-text text-black stack-serif w-full flex flex-row flex-[0.1] bg-transparent justify-center items-end px-6 font-semibold uppercase text-l sm:text-l md:text-l lg:text-l"
+            style={{ textShadow: '0 0 50px #000000' }}
+          >
             <button
               type="button"
               title="Technologies Professional Skills"
@@ -249,65 +272,94 @@ function StackSelector({ onSelectStack, onOpenCredentials, onOpenIndustries, onO
               Professional Credentials
             </button>
           </div>
-          <div className="w-full flex flex-col flex-[0.9] bg-transparent justify-center items-center ">
-            <div className="w-3/5 flex flex-col flex-1 justify-center items-center ">
-              <div className="card-fade-text text-black stack-serif w-full flex flex-col flex-[0.6] bg-transparent justify-center items-center px-6 font-semibold uppercase text-3xl sm:text-4xl md:text-3xl lg:text-3xl" style={{ textShadow: "0 0 100px #ffffff" }}>
-                Background
+          
+          <div className="w-full flex flex-col flex-[0.9] bg-transparent justify-center items-center px-8 md:px-16 py-10">
+            <div className="w-full max-w-6xl flex-1 grid grid-cols-1 md:grid-cols-2 gap-8 items-stretch border border-black/20 p-6 md:p-10">
+              {/* Columna izquierda: BACKGROUND + selector vertical de categorías */}
+              <div
+                onWheel={handleSliderWheel}
+                className="flex flex-col justify-between gap-8"
+              >
+                <div
+                  className="card-fade-text text-black stack-serif font-semibold uppercase text-3xl sm:text-4xl"
+                  style={{ textShadow: '0 0 100px #ffffff' }}
+                >
+                  Background
+                </div>
+                
+                <div className="flex flex-col items-start gap-2 select-none my-auto">
+                  <button
+                    type="button"
+                    aria-label="Previous category"
+                    onClick={() => selectIndex(activeIndex - 1)}
+                    className="text-xs text-black/70 hover:text-black cursor-pointer px-1"
+                  >
+                    ▲
+                  </button>
+                  
+                  <div
+                    role="listbox"
+                    aria-label="Stack categories"
+                    tabIndex={0}
+                    onKeyDown={(e) => {
+                      if (e.key === 'ArrowUp') {
+                        e.preventDefault();
+                        selectIndex(activeIndex - 1);
+                      } else if (e.key === 'ArrowDown') {
+                        e.preventDefault();
+                        selectIndex(activeIndex + 1);
+                      } else if (e.key === 'Enter' || e.key === ' ') {
+                        e.preventDefault();
+                        onSelectStack?.(activeItem.id);
+                      }
+                    }}
+                    className="card-fade-text stack-mono-meta text-sm md:text-base font-medium uppercase text-black flex items-center gap-2 cursor-pointer"
+                  >
+                    <span>-</span>
+                    <span>{activeItem.categoryTag || activeItem.title}</span>
+                  </div>
+                  
+                  <button
+                    type="button"
+                    aria-label="Next category"
+                    onClick={() => selectIndex(activeIndex + 1)}
+                    className="text-xs text-black/70 hover:text-black cursor-pointer px-1"
+                  >
+                    ▼
+                  </button>
+                </div>
+                
+                <div
+                  className="w-full h-[1px]"
+                  style={{ backgroundColor: '#000000', opacity: dividerOpacity }}
+                />
               </div>
-              <div className="w-full flex flex-col flex-[0.3] p-4 bg-black/80 rounded-2xl">
-                {STACK_ITEMS.map((item, idx) => (
-                  <React.Fragment key={item.id}>
-                    <div
-                      role="button"
-                      tabIndex={0}
-                      onClick={() => onSelectStack?.(item.id)}
-                      onKeyDown={(e) => {
-                        if (e.key === 'Enter' || e.key === ' ') {
-                          e.preventDefault();
-                          onSelectStack?.(item.id);
-                        }
-                      }}
-                      className="group relative flex-1 py-2 self-stretch w-full min-h-[100px] md:min-h-[100px] overflow-hidden cursor-pointer select-none flex flex-col justify-between"
-                      style={{ background: 'transparent' }}
+              
+              {/* Columna derecha: meta arriba y h2 abajo */}
+              <div className="flex flex-col justify-between py-4">
+                <div className="flex items-center justify-end">
+                  <TypewriterIndexLabel
+                    text={activeItem.indexLabel}
+                    active={typewriterActive}
+                    className="card-fade-text typewriter-label stack-mono-meta text-[11px] md:text-xs font-medium uppercase"
+                    style={{ opacity: 0, color: activeItem.metaColor || '#000000' }}
+                  />
+                </div>
+                
+                <div className="group flex flex-col items-end justify-end pt-12">
+                  <button
+                    type="button"
+                    onClick={() => onSelectStack?.(activeItem.id)}
+                    className="cursor-pointer bg-transparent border-0 p-0 text-right"
+                  >
+                    <h2
+                      className="card-fade-text card-hover-underline stack-serif text-2xl sm:text-3xl md:text-4xl font-semibold uppercase leading-none transition-transform duration-300 ease-out group-hover:-translate-x-2"
+                      style={{ opacity: 0, color: activeItem.textColor || '#000000' }}
                     >
-                      <div className="relative z-10 w-full h-full flex-1 px-6 md:px-12 flex flex-col justify-between">
-                        <div className="flex flex-[0.2] items-center justify-between gap-4">
-                          <TypewriterIndexLabel
-                            text={item.indexLabel}
-                            active={typewriterActive}
-                            className="card-fade-text typewriter-label stack-mono-meta text-[11px] md:text-xs font-medium uppercase"
-                            style={{ opacity: 0, color: item.metaColor }}
-                          />
-                        </div>
-                        
-                        <div className="pt-4 flex-[0.6]">
-                          <h2
-                            className="card-fade-text card-hover-underline stack-serif text-xl sm:text-2xl md:text-xl lg:text-xl font-semibold uppercase leading-none transition-transform duration-300 ease-out group-hover:translate-x-2"
-                            style={{ opacity: 0, color: item.textColor }}
-                          >
-                            {item.title}
-                          </h2>
-                        </div>
-                        
-                        <div className="flex flex-[0.2] items-center justify-end gap-4">
-                      <span
-                        className="card-fade-text category-marquee-text stack-mono-meta text-[11px] md:text-xs font-medium uppercase hidden sm:inline"
-                        style={{ opacity: 0, color: item.metaColor }}
-                      >
-                        {item.categoryTag}
-                      </span>
-                        </div>
-                        
-                        {idx < STACK_ITEMS.length - 1 && (
-                          <div
-                            className="w-full h-[1px] shrink-0"
-                            style={{ backgroundColor: '#ffffff', opacity: dividerOpacity }}
-                          />
-                        )}
-                      </div>
-                    </div>
-                  </React.Fragment>
-                ))}
+                      {activeItem.title}
+                    </h2>
+                  </button>
+                </div>
               </div>
             </div>
           </div>

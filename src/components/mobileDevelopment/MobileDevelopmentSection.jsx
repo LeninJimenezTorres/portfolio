@@ -5,7 +5,8 @@ import { useAnimationContext } from '../../context/AnimationContext'
 import CircleSlider from '../developmentSections/components/CircleSlider'
 import { IntegrationCard } from './integrationCard/IntegrationCard'
 import { integrations } from './integrationCard/IntegrationsData'
-import {useIsExposed} from "../stackSelector/useIsExposed";
+import { useIsExposed } from '../stackSelector/useIsExposed'
+import BackButton from "../BackButton";
 
 export const MOBILE_HEADER_HEIGHT_VH = 30
 export const INTEGRATIONS_SECTION_HEIGHT_VH = 70
@@ -26,7 +27,14 @@ const HEADER_TEXT_FADE_DELAY_MS = 2500
 const HEADER_TEXT_FADE_DURATION_MS = 300
 const getIntegrationKey = (item) => item.id
 
-const MobileDevelopmentSection = ({ externalRef, scrollFunc, scrollFuncExit }) => {
+const MobileDevelopmentSection = ({
+                                    externalRef,
+                                    scrollFunc,
+                                    scrollFuncExit,
+                                    onBack,
+                                    isOpen = false,
+                                    sessionKey = 0,
+                                  }) => {
   const { setShowWebSection } = useAnimationContext()
   const [clickedOnce, setClickedOnce] = useState(false)
   const [isSettled, setIsSettled] = useState(true)
@@ -45,6 +53,7 @@ const MobileDevelopmentSection = ({ externalRef, scrollFunc, scrollFuncExit }) =
   const scrollLockTimerRef = useRef(null)
   const wheelAccumulatorRef = useRef(0)
   const wheelTweenRef = useRef(null)
+  const headerFadeTimerRef = useRef(null)
   
   const registerImageRef = useCallback((index, el) => {
     imageRefs.current[index] = el
@@ -169,17 +178,40 @@ const MobileDevelopmentSection = ({ externalRef, scrollFunc, scrollFuncExit }) =
   }, [clearTimers])
   
   useEffect(() => {
-    if (!isExposed) {
-      setHeaderTextVisible(false)
-      return
+    if (headerFadeTimerRef.current !== null) {
+      window.clearTimeout(headerFadeTimerRef.current)
+      headerFadeTimerRef.current = null
     }
     
-    const timer = window.setTimeout(() => {
-      setHeaderTextVisible(true)
-    }, HEADER_TEXT_FADE_DELAY_MS)
+    setHeaderTextVisible(false)
     
-    return () => window.clearTimeout(timer)
-  }, [isExposed])
+    if (!isOpen && !isExposed) return
+    
+    let rafId = null
+    rafId = window.requestAnimationFrame(() => {
+      headerFadeTimerRef.current = window.setTimeout(() => {
+        setHeaderTextVisible(true)
+        headerFadeTimerRef.current = null
+      }, HEADER_TEXT_FADE_DELAY_MS)
+    })
+    
+    return () => {
+      if (rafId !== null) window.cancelAnimationFrame(rafId)
+      if (headerFadeTimerRef.current !== null) {
+        window.clearTimeout(headerFadeTimerRef.current)
+        headerFadeTimerRef.current = null
+      }
+    }
+  }, [isOpen, isExposed, sessionKey])
+  
+  const handleBack = useCallback(() => {
+    if (headerFadeTimerRef.current !== null) {
+      window.clearTimeout(headerFadeTimerRef.current)
+      headerFadeTimerRef.current = null
+    }
+    setHeaderTextVisible(false)
+    onBack?.()
+  }, [onBack])
   
   const handleScroll = useCallback(() => {
     if (clickedOnce) return
@@ -209,23 +241,25 @@ const MobileDevelopmentSection = ({ externalRef, scrollFunc, scrollFuncExit }) =
         className='w-full px-8 md:px-14 py-6 flex flex-row items-center justify-between border-b border-black/15 shrink-0'
         style={{ height: `${MOBILE_HEADER_HEIGHT_VH}vh`, width: '100%' }}
       >
-        <div
-          className='flex flex-col gap-2 flex-1 min-w-0 transition-opacity'
-          style={{
-            opacity: headerTextVisible ? 1 : 0,
-            transitionDuration: `${HEADER_TEXT_FADE_DURATION_MS}ms`,
-          }}
-        >
-          <span className='text-xs font-mono uppercase tracking-widest text-black/60'>
-            Mobile Engineering
-          </span>
-          <h2 className='text-2xl md:text-4xl font-semibold tracking-tight'>
-            Native Kotlin-Java &amp; Swift for iOS · React Native &amp; Flutter
-          </h2>
-          <p className='text-sm md:text-base text-black/80 leading-relaxed'>
-            Native mobile programming with Kotlin and Java on Android, Swift on iOS, <br />
-            and cross-platform delivery in React Native and Flutter.
-          </p>
+        <div className='flex flex-col items-start gap-4 flex-1 min-w-0'>
+          <div className="w-full flex flex-col flex-[0.1] bg-transparent justify-center items-start px-6">
+            <BackButton title='Back' onClick={handleBack} />
+          </div>
+          
+          <div
+            className='flex flex-col gap-2 flex-[0.9] w-full min-w-0 transition-opacity'
+          >
+            <span className='text-xs font-mono uppercase tracking-widest text-black/60'>
+              Mobile Engineering
+            </span>
+            <h2 className='text-2xl md:text-4xl font-semibold tracking-tight'>
+              Native Kotlin-Java &amp; Swift for iOS · React Native &amp; Flutter
+            </h2>
+            <p className='text-sm md:text-base text-black/80 leading-relaxed'>
+              Native mobile programming with Kotlin and Java on Android, Swift on iOS, <br />
+              and cross-platform delivery in React Native and Flutter.
+            </p>
+          </div>
         </div>
         
         <div className='flex items-center gap-3 shrink-0'>
@@ -277,4 +311,4 @@ const MobileDevelopmentSection = ({ externalRef, scrollFunc, scrollFuncExit }) =
   )
 }
 
-export default MobileDevelopmentSection;
+export default MobileDevelopmentSection

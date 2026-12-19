@@ -28,7 +28,7 @@ export const integrations = [
     technology: 'RevenueCat',
     description: 'Cross-platform paywalls, entitlements, and server-side receipt validation.',
     image: INTEGRATION_REVENUECAT_IMG,
-    style: { background: '#F2545B' },
+    style: { background: '#fd7ea0' },
   },
   {
     id: 'int-applepay-checkout',
@@ -36,7 +36,7 @@ export const integrations = [
     technology: 'Apple Pay',
     description: 'Native mobile checkout with 3D Secure authentication and error recovery.',
     image: INTEGRATION_APPLE_PAY_IMG,
-    style: { background: '#1C1C1E' },
+    style: { background: '#fff1c3' },
   },
   {
     id: 'int-admob-ads',
@@ -52,7 +52,7 @@ export const integrations = [
     technology: 'Google Auth',
     description: 'OAuth-based sign-in and session management for mobile and web clients.',
     image: INTEGRATION_AUTH_IMG,
-    style: { background: '#0F9D58' },
+    style: { background: '#a3cc70' },
   },
   {
     id: 'int-maps-location',
@@ -92,7 +92,7 @@ export const integrations = [
     technology: 'Bitrise',
     description: 'Automated build pipelines, artifact tracking, and log diagnostics.',
     image: INTEGRATION_BITRISE_IMG,
-    style: { background: '#432874' },
+    style: { background: '#67499e' },
   },
   {
     id: 'int-opencv-vision',
@@ -108,6 +108,6 @@ export const integrations = [
     technology: 'Three.js',
     description: 'Interactive 3D scenes, payload optimization, and responsive WebGL views.',
     image: INTEGRATION_THREEJS_IMG,
-    style: { background: '#0F172A' },
+    style: { background: '#05b0d6' },
   },
 ]

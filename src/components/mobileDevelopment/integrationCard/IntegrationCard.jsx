@@ -33,68 +33,75 @@ export const IntegrationCard = React.memo(function IntegrationCard({
   )
   
   return (
-    <article
-      className='w-full flex flex-row shrink-0 snap-center px-4 md:px-6 py-2 gap-4'
+    <div
+      className='w-full shrink-0 snap-center px-4 md:px-6 py-2'
       style={{ height: `${INTEGRATION_CARD_HEIGHT_VH}vh`, backgroundColor: '#ffffff' }}
     >
-      <div
-        className='relative w-1/2 h-full px-8 md:px-14 flex flex-col justify-center gap-3 text-black overflow-hidden'
+      <article
+        className='relative w-full h-full flex flex-row overflow-hidden'
         style={{
           borderRadius: `${INTEGRATION_CARD_RADIUS_PX}px`,
-          backgroundColor: 'rgba(255, 255, 255, 0.58)',
-          backgroundImage: LIQUID_GLASS_SURFACE,
-          backdropFilter: LIQUID_GLASS_BACKDROP_FILTER,
-          WebkitBackdropFilter: LIQUID_GLASS_BACKDROP_FILTER,
-          boxShadow: LIQUID_GLASS_VOLUME_SHADOW,
-          border: '1px solid rgba(255, 255, 255, 0.9)',
+          boxShadow: '0 20px 45px rgba(0, 0, 0, 0.16), 0 2px 6px rgba(0, 0, 0, 0.08)',
+          border: '1px solid rgba(255, 255, 255, 0.85)',
         }}
       >
         <div
-          aria-hidden='true'
-          className='pointer-events-none absolute -top-24 -right-24 w-80 h-80 rounded-full opacity-35 blur-2xl'
-          style={{ background: accentColor }}
-        />
-        <div
-          aria-hidden='true'
-          className='pointer-events-none absolute inset-0'
-          style={{ background: LIQUID_GLASS_SPECULAR_SHEEN }}
-        />
-        <span className='relative z-10 text-xs font-mono tracking-widest text-black/55 uppercase'>
-          {String(index + 1).padStart(2, '0')} / {String(totalCount).padStart(2, '0')}
-        </span>
-        <h3 className='relative z-10 text-2xl md:text-4xl font-semibold tracking-tight'>
-          {item.feature}
-        </h3>
-        <p className='relative z-10 text-sm md:text-base font-mono text-black/75'>
-          {item.technology}
-        </p>
-        <p
-          className='relative z-10 text-sm md:text-base leading-relaxed text-black/90 max-w-xl transition-opacity'
+          className='relative w-1/2 h-full px-8 md:px-14 flex flex-col items-center justify-center text-center gap-3 text-black overflow-hidden'
           style={{
-            transitionDuration: `${INTEGRATION_DESC_FADE_DURATION_MS}ms`,
+            backgroundColor: 'rgba(255, 255, 255, 0.58)',
+            backgroundImage: LIQUID_GLASS_SURFACE,
+            backdropFilter: LIQUID_GLASS_BACKDROP_FILTER,
+            WebkitBackdropFilter: LIQUID_GLASS_BACKDROP_FILTER,
+            boxShadow: LIQUID_GLASS_VOLUME_SHADOW,
           }}
         >
-          {item.description}
-        </p>
-      </div>
-      
-      <div
-        className='w-1/2 h-full flex items-center justify-center overflow-hidden'
-        style={{
-          ...item.style,
-          borderRadius: `${INTEGRATION_CARD_RADIUS_PX}px`,
-          boxShadow: 'inset 0 1px 0 rgba(255, 255, 255, 0.35), 0 16px 36px rgba(0, 0, 0, 0.14)',
-        }}
-      >
-        <img
-          ref={setRef}
-          src={item.image}
-          alt={`${item.feature} - ${item.technology}`}
-          className='w-full h-full object-contain will-change-transform'
-          style={{ transform: `scale(${INTEGRATION_REST_SCALE})` }}
-          loading='lazy'
-        />
-      </div>
-    </article>
+          <div
+            aria-hidden='true'
+            className='pointer-events-none absolute -top-24 w-80 h-80 rounded-full opacity-35 blur-2xl'
+            style={{ background: accentColor }}
+          />
+          <div
+            aria-hidden='true'
+            className='pointer-events-none absolute inset-0'
+            style={{ background: LIQUID_GLASS_SPECULAR_SHEEN }}
+          />
+          <span className='relative z-10 text-xs font-mono tracking-widest text-black/55 uppercase'>
+            {String(index + 1).padStart(2, '0')} / {String(totalCount).padStart(2, '0')}
+          </span>
+          <h3 className='relative z-10 text-2xl md:text-4xl font-semibold tracking-tight'>
+            {item.feature}
+          </h3>
+          <p className='relative z-10 text-sm md:text-base font-mono text-black/75'>
+            {item.technology}
+          </p>
+          <p
+            className='relative z-10 text-sm md:text-base leading-relaxed text-black/90 max-w-xl transition-opacity'
+            style={{
+              opacity: isSettled ? 1 : 0,
+              transitionDuration: `${INTEGRATION_DESC_FADE_DURATION_MS}ms`,
+            }}
+          >
+            {item.description}
+          </p>
+        </div>
+        
+        <div
+          className='w-1/2 h-full flex items-center justify-center overflow-hidden'
+          style={{
+            ...item.style,
+            boxShadow: 'inset 0 1px 0 rgba(255, 255, 255, 0.35)',
+          }}
+        >
+          <img
+            ref={setRef}
+            src={item.image}
+            alt={`${item.feature} - ${item.technology}`}
+            className='w-full h-full object-contain will-change-transform'
+            style={{ transform: `scale(${INTEGRATION_REST_SCALE})` }}
+            loading='lazy'
+          />
+        </div>
+      </article>
+    </div>
   )
 })
