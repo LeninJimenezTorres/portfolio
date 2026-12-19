@@ -105,7 +105,15 @@ function AppContent() {
   }, []);
   
   const [showStackSelector, setShowStackSelector] = useState(false);
+  const [hasCompletedInitialZoom, setHasCompletedInitialZoom] = useState(false);
   const handleZoomOutComplete = useCallback(() => {
+    setHasCompletedInitialZoom(true);
+    setShowStackSelector(true);
+  }, []);
+  const handleSeeIntro = useCallback(() => {
+    setShowStackSelector(false);
+  }, []);
+  const handleReturnToScene = useCallback(() => {
     setShowStackSelector(true);
   }, []);
   
@@ -229,7 +237,11 @@ function AppContent() {
         >
           <SectionErrorBoundary>
             <Suspense fallback={<LayerFallback />}>
-              <CreationOfAdam onZoomOutComplete={handleZoomOutComplete} />
+              <CreationOfAdam
+                onZoomOutComplete={handleZoomOutComplete}
+                onReturnToScene={handleReturnToScene}
+                showReturnToScene={hasCompletedInitialZoom && !showStackSelector}
+              />
             </Suspense>
           </SectionErrorBoundary>
         </div>
@@ -245,6 +257,7 @@ function AppContent() {
                 <StackSelector
                   forceStart={showStackSelector}
                   onOpenCredentials={handleOpenCredentials}
+                  onSeeIntro={handleSeeIntro}
                   onSelectStack={(id) => {
                     if (id === "mobile") handleOpenMobileDev();
                   }}

@@ -107,7 +107,7 @@ function disposeObject(root) {
   });
 }
 
-function StackSelector({ forceStart = false, onOpenCredentials }) {
+function StackSelector({ forceStart = false, onOpenCredentials, onSeeIntro }) {
   const sectionRef = useRef(null);
   const canvasHostRef = useRef(null);
   const isExposed = useIsExposed(sectionRef);
@@ -529,14 +529,26 @@ function StackSelector({ forceStart = false, onOpenCredentials }) {
         </button>
       </div>
       
-      {/* Flechas Prev / Next solo en mobile, cerca del bottom */}
+      {/* Toggle See Intro en esquina superior derecha */}
+      {onSeeIntro && (
+        <button
+          type="button"
+          aria-pressed={!shouldStart}
+          onClick={onSeeIntro}
+          className="absolute top-4 right-4 z-20 px-3 py-1.5 rounded bg-slate-950/80 border border-white/20 text-xs font-mono uppercase tracking-wider hover:bg-slate-900 cursor-pointer"
+        >
+          See Intro
+        </button>
+      )}
+      
+      {/* Flechas Prev / Next cerca del bottom */}
       <div className="absolute bottom-16 left-1/2 -translate-x-1/2 z-20 flex items-center gap-3">
         <button
           type="button"
           aria-label="Previous stop"
           disabled={stopIndex === 0}
           onClick={() => triggerStopChange(stopIndexRef.current - 1)}
-          className="px-3.5 py-2 rounded-full bg-slate-950/85 border border-white/20 text-xs font-mono disabled:opacity-40"
+          className="px-3.5 py-2 rounded-full bg-slate-950/85 border border-white/20 text-xs font-mono disabled:opacity-40 cursor-pointer"
         >
           ←
         </button>
@@ -545,7 +557,7 @@ function StackSelector({ forceStart = false, onOpenCredentials }) {
           aria-label="Next stop"
           disabled={stopIndex >= TOUR_STOPS.length - 1}
           onClick={() => triggerStopChange(stopIndexRef.current + 1)}
-          className="px-3.5 py-2 rounded-full bg-slate-950/85 border border-white/20 text-xs font-mono disabled:opacity-40"
+          className="px-3.5 py-2 rounded-full bg-slate-950/85 border border-white/20 text-xs font-mono disabled:opacity-40 cursor-pointer"
         >
           →
         </button>
