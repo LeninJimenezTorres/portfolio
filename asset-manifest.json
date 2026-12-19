@@ -1,10 +1,18 @@
 {
   "files": {
-    "main.css": "/portfolio/static/css/main.d81fe89d.css",
-    "main.js": "/portfolio/static/js/main.3e3a6a69.js",
+    "main.css": "/portfolio/static/css/main.697554ad.css",
+    "main.js": "/portfolio/static/js/main.c090ef3a.js",
     "static/js/163.a1fba7cb.chunk.js": "/portfolio/static/js/163.a1fba7cb.chunk.js",
+    "static/media/7_cloud_service.glb": "/portfolio/static/media/7_cloud_service.76f593f858563fae8d25.glb",
+    "static/media/street.glb": "/portfolio/static/media/street.c78d3be32ceeb48963c1.glb",
+    "static/media/10_ai_systems.glb": "/portfolio/static/media/10_ai_systems.997c8a1ae9ce6f3a8746.glb",
     "static/media/sky.mp4": "/portfolio/static/media/sky.983e2711d506ed5810ca.mp4",
+    "static/media/9_ai_agent.glb": "/portfolio/static/media/9_ai_agent.78c5ba2ef82c5a4565c7.glb",
+    "static/media/6_server_rack.glb": "/portfolio/static/media/6_server_rack.d9bdcc96e525cdac81b7.glb",
+    "static/media/2_developing.glb": "/portfolio/static/media/2_developing.f240a500316d7a784217.glb",
     "static/media/DreamOfLove-Franz-Liszt.mp3": "/portfolio/static/media/DreamOfLove-Franz-Liszt.ba00df2ce61e4002202f.mp3",
+    "static/media/8_bots.glb": "/portfolio/static/media/8_bots.c767a63ee146aeddc539.glb",
+    "static/media/3_products.glb": "/portfolio/static/media/3_products.1cf1f4043a5b7c734ec6.glb",
     "static/media/intro_small.mp4": "/portfolio/static/media/intro_small.125a95ab77317e54c8bb.mp4",
     "static/media/dogworld.png": "/portfolio/static/media/dogworld.0b5a45e864de2146c80e.png",
     "static/media/twitterdownloader.png": "/portfolio/static/media/twitterdownloader.a5080bd8071ff7eae426.png",
@@ -31,8 +39,11 @@
     "static/media/God_Background.png": "/portfolio/static/media/God_Background.6299c42583295f5bda1d.png",
     "static/media/BackgroundScene.jpeg": "/portfolio/static/media/BackgroundScene.338cd82981941f4a1add.jpeg",
     "static/media/gandalf.png": "/portfolio/static/media/gandalf.0d5e926a1531eb84048b.png",
+    "static/media/road.jpeg": "/portfolio/static/media/road.386073c93cafe61cefbb.jpeg",
+    "static/media/4_mathematics.glb": "/portfolio/static/media/4_mathematics.eb3eeb89834102654dd3.glb",
     "static/media/apple_logo.glb": "/portfolio/static/media/apple_logo.e80c9395336db84db2ed.glb",
     "static/media/Adam_Body.png": "/portfolio/static/media/Adam_Body.ef43bffb99fed17cd9af.png",
+    "static/media/5_lego_blocks.glb": "/portfolio/static/media/5_lego_blocks.025edbc3c4af3cf17d5f.glb",
     "static/media/God_Body.png": "/portfolio/static/media/God_Body.28e35af52de6478d5940.png",
     "static/media/AboutMe_Code.png": "/portfolio/static/media/AboutMe_Code.4b5ed4eb6d7b9e2fc05a.png",
     "static/media/Adam_Chest.png": "/portfolio/static/media/Adam_Chest.f99170f072ddc3217cd7.png",
@@ -43,6 +54,7 @@
     "static/media/AboutMe_Head.png": "/portfolio/static/media/AboutMe_Head.20688bb4391a99fa5bcf.png",
     "static/media/God_SupportArm.png": "/portfolio/static/media/God_SupportArm.48a5e3b72f5ef51b0758.png",
     "static/media/Adam_Head.png": "/portfolio/static/media/Adam_Head.e65c7ce38018895cd6bb.png",
+    "static/media/1_me.glb": "/portfolio/static/media/1_me.d66b79fd30f2bb07d132.glb",
     "static/media/Adam_Arm.png": "/portfolio/static/media/Adam_Arm.9f6d8b25809592a607e3.png",
     "static/media/Adam_Forearm.png": "/portfolio/static/media/Adam_Forearm.779041439aa0683ca5e5.png",
     "static/media/God_Head.png": "/portfolio/static/media/God_Head.7a7321682804160498b1.png",
@@ -73,12 +85,12 @@
     "static/media/tailwind.png": "/portfolio/static/media/tailwind.3a8d1dafe2392b3003a9.png",
     "static/media/photoshop.png": "/portfolio/static/media/photoshop.96724cf288e7fd077164.png",
     "index.html": "/portfolio/index.html",
-    "main.d81fe89d.css.map": "/portfolio/static/css/main.d81fe89d.css.map",
-    "main.3e3a6a69.js.map": "/portfolio/static/js/main.3e3a6a69.js.map",
+    "main.697554ad.css.map": "/portfolio/static/css/main.697554ad.css.map",
+    "main.c090ef3a.js.map": "/portfolio/static/js/main.c090ef3a.js.map",
     "163.a1fba7cb.chunk.js.map": "/portfolio/static/js/163.a1fba7cb.chunk.js.map"
   },
   "entrypoints": [
-    "static/css/main.d81fe89d.css",
-    "static/js/main.3e3a6a69.js"
+    "static/css/main.697554ad.css",
+    "static/js/main.c090ef3a.js"
   ]
 }
