@@ -8,6 +8,6 @@ export const PRODUCTS_MODEL_CONFIG = {
   label: {
     title: 'Mobile & Frontend',
     subtitle: 'Digital products · Native apps (Kotlin/Swift), React Native, Flutter, and modern web.',
-    offset: [-4, 3.2,-3],
+    offset: [-4, 3.0,-3],
   },
 };

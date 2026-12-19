@@ -34,7 +34,7 @@ export const TOUR_STOPS = [
   {
     id: 'developing',
     modelKey: 'developing',
-    cameraPos: [4.5, 1.6, -6.5],
+    cameraPos: [24.5, 1.6, -16.5],
     lookAt: [4.5, 0.9, -13],
     durationSec: 0.95,
   },
@@ -48,22 +48,22 @@ export const TOUR_STOPS = [
   {
     id: 'backend',
     modelKey: 'backend',
-    cameraPos: [2.5, 2.0, -34.5],
+    cameraPos: [20.5, 1.0, -45.5],
     lookAt: [2.5, 1.2, -41],
     durationSec: 1.15,
   },
   {
     id: 'server_rack',
     modelKey: 'server_rack',
-    cameraPos: [-4.0, 1.8, -51.5],
-    lookAt: [-4.0, 1.0, -58],
+    cameraPos: [-4.0, 0, -49.5],
+    lookAt: [-4.0, 0.1, -50],
     durationSec: 1.05,
   },
   {
     id: 'cloud_service',
     modelKey: 'cloud_service',
-    cameraPos: [4.2, 2.2, -67.5],
-    lookAt: [4.2, 1.2, -74],
+    cameraPos: [14.2, 1.2, -69.5],
+    lookAt: [17.2, 1.0, -74],
     durationSec: 1.05,
   },
   {
@@ -76,15 +76,15 @@ export const TOUR_STOPS = [
   {
     id: 'ai_agent',
     modelKey: 'ai_agent',
-    cameraPos: [3.6, 1.8, -99.5],
-    lookAt: [3.6, 1.0, -106],
+    cameraPos: [13.6, 0.0, -99.5],
+    lookAt: [13.6, 1.6, -108.6],
     durationSec: 1.0,
   },
   {
     id: 'ai_systems',
     modelKey: 'ai_systems',
-    cameraPos: [0, 2.0, -115.5],
-    lookAt: [0, 1.1, -122],
+    cameraPos: [-1, 2.0, -140.5],
+    lookAt: [0, 1.0, -152],
     durationSec: 1.1,
   },
 ];
