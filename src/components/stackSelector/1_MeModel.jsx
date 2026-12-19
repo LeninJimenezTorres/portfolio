@@ -8,6 +8,6 @@ export const ME_MODEL_CONFIG = {
   label: {
     title: 'About me',
     subtitle: 'Technical and professional background, credentials, and experience in software engineering and AI.',
-    offset: [-4, 2.5, -2.6],
+    offset: [-4, 2.5, -0.0],
   },
 };

@@ -69,6 +69,10 @@ const MOBILE_ASPECT_BREAKPOINT = 0.85;
 const MOBILE_MAX_FOV = 68;
 const MOBILE_PULLBACK_FACTOR = 1.35; // >1 aleja la cámara respecto al lookAt en vertical
 
+const ZOOM_STEP_FOV = 6;
+const ZOOM_MIN_FOV = 22;
+const ZOOM_MAX_FOV = 95;
+
 function getResponsiveFraming(width, height) {
   const aspect = width / Math.max(1, height);
   if (aspect >= MOBILE_ASPECT_BREAKPOINT) {
@@ -117,6 +121,23 @@ function StackSelector({ forceStart = false, onOpenCredentials }) {
   const moveStateRef = useRef(null);
   const lockUntilRef = useRef(0);
   const framingRef = useRef({ fov: CAMERA_FOV, pullBack: 1, spriteScale: 1 });
+  const zoomOffsetRef = useRef(0);
+  const cameraRef = useRef(null);
+  
+  const applyZoomOffset = useCallback((deltaFov) => {
+    const baseFov = framingRef.current.fov;
+    const nextOffset = Math.max(
+      ZOOM_MIN_FOV - baseFov,
+      Math.min(ZOOM_MAX_FOV - baseFov, zoomOffsetRef.current + deltaFov)
+    );
+    zoomOffsetRef.current = nextOffset;
+    
+    const cam = cameraRef.current;
+    if (cam) {
+      cam.fov = Math.max(ZOOM_MIN_FOV, Math.min(ZOOM_MAX_FOV, baseFov + nextOffset));
+      cam.updateProjectionMatrix();
+    }
+  }, []);
   
   const triggerStopChange = useCallback((nextIdx) => {
     const clamped = Math.max(0, Math.min(TOUR_STOPS.length - 1, nextIdx));
@@ -167,12 +188,17 @@ function StackSelector({ forceStart = false, onOpenCredentials }) {
     scene.background = roadTexture;
     
     const initialStop = TOUR_STOPS[stopIndexRef.current] || TOUR_STOPS[0];
+    const initialFov = Math.max(
+      ZOOM_MIN_FOV,
+      Math.min(ZOOM_MAX_FOV, framingRef.current.fov + zoomOffsetRef.current)
+    );
     const camera = new THREE.PerspectiveCamera(
-      framingRef.current.fov,
+      initialFov,
       width / height,
       CAMERA_NEAR,
       CAMERA_FAR
     );
+    cameraRef.current = camera;
     camera.position.copy(
       applyPullBack(initialStop.cameraPos, initialStop.lookAt, framingRef.current.pullBack)
     );
@@ -381,7 +407,10 @@ function StackSelector({ forceStart = false, onOpenCredentials }) {
         
         const nextFraming = getResponsiveFraming(nextW, nextH);
         framingRef.current = nextFraming;
-        camera.fov = nextFraming.fov;
+        camera.fov = Math.max(
+          ZOOM_MIN_FOV,
+          Math.min(ZOOM_MAX_FOV, nextFraming.fov + zoomOffsetRef.current)
+        );
         camera.aspect = nextW / nextH;
         camera.updateProjectionMatrix();
         renderer.setSize(nextW, nextH, false);
@@ -448,6 +477,7 @@ function StackSelector({ forceStart = false, onOpenCredentials }) {
     
     return () => {
       disposed = true;
+      cameraRef.current = null;
       if (rafId !== null) cancelAnimationFrame(rafId);
       if (resizeRafId !== null) cancelAnimationFrame(resizeRafId);
       resizeObserver.disconnect();
@@ -478,6 +508,48 @@ function StackSelector({ forceStart = false, onOpenCredentials }) {
       </div>
       
       <div ref={canvasHostRef} className="relative z-0 w-full h-full" />
+      
+      {/* Zoom +/- permanente en esquina superior izquierda */}
+      <div className="absolute top-4 left-4 z-20 flex items-center gap-1">
+        <button
+          type="button"
+          aria-label="Zoom in"
+          onClick={() => applyZoomOffset(-ZOOM_STEP_FOV)}
+          className="w-8 h-8 rounded bg-slate-950/80 border border-white/20 text-xs font-mono leading-none flex items-center justify-center hover:bg-slate-900 cursor-pointer"
+        >
+          +
+        </button>
+        <button
+          type="button"
+          aria-label="Zoom out"
+          onClick={() => applyZoomOffset(ZOOM_STEP_FOV)}
+          className="w-8 h-8 rounded bg-slate-950/80 border border-white/20 text-xs font-mono leading-none flex items-center justify-center hover:bg-slate-900 cursor-pointer"
+        >
+          -
+        </button>
+      </div>
+      
+      {/* Flechas Prev / Next solo en mobile, cerca del bottom */}
+      <div className="md:hidden absolute bottom-16 left-1/2 -translate-x-1/2 z-20 flex items-center gap-3">
+        <button
+          type="button"
+          aria-label="Previous stop"
+          disabled={stopIndex === 0}
+          onClick={() => triggerStopChange(stopIndexRef.current - 1)}
+          className="px-3.5 py-2 rounded-full bg-slate-950/85 border border-white/20 text-xs font-mono disabled:opacity-40"
+        >
+          ←
+        </button>
+        <button
+          type="button"
+          aria-label="Next stop"
+          disabled={stopIndex >= TOUR_STOPS.length - 1}
+          onClick={() => triggerStopChange(stopIndexRef.current + 1)}
+          className="px-3.5 py-2 rounded-full bg-slate-950/85 border border-white/20 text-xs font-mono disabled:opacity-40"
+        >
+          →
+        </button>
+      </div>
       
       <div className="pointer-events-none fixed bottom-5 left-1/2 -translate-x-1/2 z-20 px-4 py-1.5 rounded-full bg-slate-950/80 border border-white/15 text-xs font-mono uppercase tracking-widest whitespace-nowrap">
         {String(stopIndex + 1).padStart(2, '0')} / {String(TOUR_STOPS.length).padStart(2, '0')} ·{' '}

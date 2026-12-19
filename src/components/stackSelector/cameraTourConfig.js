@@ -28,7 +28,7 @@ export const TOUR_STOPS = [
     id: 'me',
     modelKey: 'me',
     cameraPos: [0, 1.4, 7.5],
-    lookAt: [0, 0.8, 0],
+    lookAt: [-1, 0.8, 0],
     durationSec: 1.0,
   },
   {
@@ -42,7 +42,7 @@ export const TOUR_STOPS = [
     id: 'products',
     modelKey: 'products',
     cameraPos: [-3.5, 1.5, -19.5],
-    lookAt: [-3.5, 0.9, -26],
+    lookAt: [-4, 0.9, -26],
     durationSec: 0.95,
   },
   {
@@ -84,7 +84,7 @@ export const TOUR_STOPS = [
     id: 'ai_systems',
     modelKey: 'ai_systems',
     cameraPos: [-1, 2.0, -140.5],
-    lookAt: [0, 1.0, -152],
+    lookAt: [-1, 1.0, -152],
     durationSec: 1.1,
   },
 ];
