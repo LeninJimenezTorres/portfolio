@@ -64,6 +64,31 @@ const SPOTLIGHT_LERP_SPEED = 0.08;
 const SCENE_FOG_COLOR = 0x05070d;
 const SCENE_FOG_DENSITY = 0.012;
 
+// Ajuste responsive (solo afecta encuadre en pantallas estrechas)
+const MOBILE_ASPECT_BREAKPOINT = 0.85;
+const MOBILE_MAX_FOV = 68;
+const MOBILE_PULLBACK_FACTOR = 1.35; // >1 aleja la cámara respecto al lookAt en vertical
+
+function getResponsiveFraming(width, height) {
+  const aspect = width / Math.max(1, height);
+  if (aspect >= MOBILE_ASPECT_BREAKPOINT) {
+    return { fov: CAMERA_FOV, pullBack: 1, spriteScale: 1 };
+  }
+  const t = Math.min(1, (MOBILE_ASPECT_BREAKPOINT - aspect) / 0.45);
+  return {
+    fov: CAMERA_FOV + (MOBILE_MAX_FOV - CAMERA_FOV) * t,
+    pullBack: 1 + (MOBILE_PULLBACK_FACTOR - 1) * t,
+    spriteScale: 0.78,
+  };
+}
+
+function applyPullBack(cameraPos, lookAt, pullBack) {
+  if (pullBack === 1) return new THREE.Vector3(...cameraPos);
+  const camV = new THREE.Vector3(...cameraPos);
+  const lookV = new THREE.Vector3(...lookAt);
+  return lookV.clone().addScaledVector(camV.sub(lookV), pullBack);
+}
+
 function disposeObject(root) {
   if (!root) return;
   root.traverse((obj) => {
@@ -91,6 +116,7 @@ function StackSelector({ forceStart = false, onOpenCredentials }) {
   const scrollAccRef = useRef(0);
   const moveStateRef = useRef(null);
   const lockUntilRef = useRef(0);
+  const framingRef = useRef({ fov: CAMERA_FOV, pullBack: 1, spriteScale: 1 });
   
   const triggerStopChange = useCallback((nextIdx) => {
     const clamped = Math.max(0, Math.min(TOUR_STOPS.length - 1, nextIdx));
@@ -106,7 +132,7 @@ function StackSelector({ forceStart = false, onOpenCredentials }) {
       startTime: now,
       durationMs: targetStop.durationSec * 1000,
       fromPos: null,
-      toPos: new THREE.Vector3(...targetStop.cameraPos),
+      toPos: applyPullBack(targetStop.cameraPos, targetStop.lookAt, framingRef.current.pullBack),
       fromLook: null,
       toLook: new THREE.Vector3(...targetStop.lookAt),
     };
@@ -119,9 +145,11 @@ function StackSelector({ forceStart = false, onOpenCredentials }) {
     
     let disposed = false;
     let rafId = null;
+    let resizeRafId = null;
     
     const width = Math.max(1, host.clientWidth);
     const height = Math.max(1, host.clientHeight);
+    framingRef.current = getResponsiveFraming(width, height);
     
     const scene = new THREE.Scene();
     scene.fog = new THREE.FogExp2(SCENE_FOG_COLOR, SCENE_FOG_DENSITY);
@@ -139,8 +167,15 @@ function StackSelector({ forceStart = false, onOpenCredentials }) {
     scene.background = roadTexture;
     
     const initialStop = TOUR_STOPS[stopIndexRef.current] || TOUR_STOPS[0];
-    const camera = new THREE.PerspectiveCamera(CAMERA_FOV, width / height, CAMERA_NEAR, CAMERA_FAR);
-    camera.position.set(...initialStop.cameraPos);
+    const camera = new THREE.PerspectiveCamera(
+      framingRef.current.fov,
+      width / height,
+      CAMERA_NEAR,
+      CAMERA_FAR
+    );
+    camera.position.copy(
+      applyPullBack(initialStop.cameraPos, initialStop.lookAt, framingRef.current.pullBack)
+    );
     
     const cameraLight = new THREE.PointLight(
       CAMERA_LIGHT_COLOR,
@@ -187,6 +222,7 @@ function StackSelector({ forceStart = false, onOpenCredentials }) {
     const loadedRoots = [];
     const labelDisposers = [];
     const clickableSprites = [];
+    const spriteBaseScales = [];
     let aboutMeSprite = null;
     const loader = new GLTFLoader();
     
@@ -219,6 +255,9 @@ function StackSelector({ forceStart = false, onOpenCredentials }) {
             cfg.position[2] + cfg.label.offset[2],
           ],
         });
+        const baseScale = sprite.scale.clone();
+        sprite.scale.multiplyScalar(framingRef.current.spriteScale);
+        spriteBaseScales.push({ sprite, baseScale });
         scene.add(sprite);
         labelDisposers.push(dispose);
         
@@ -301,18 +340,63 @@ function StackSelector({ forceStart = false, onOpenCredentials }) {
       }
     };
     
+    let lastTouchY = null;
+    const onTouchStart = (e) => {
+      if (e.touches.length === 1) lastTouchY = e.touches[0].clientY;
+    };
+    const onTouchMove = (e) => {
+      if (lastTouchY === null || e.touches.length !== 1) return;
+      const dy = lastTouchY - e.touches[0].clientY;
+      lastTouchY = e.touches[0].clientY;
+      if (performance.now() < lockUntilRef.current) return;
+      scrollAccRef.current = scrollAccRef.current * SCROLL_ACCUMULATOR_DECAY + dy * 2.2;
+      if (Math.abs(scrollAccRef.current) >= SCROLL_TRIGGER_THRESHOLD) {
+        const dir = scrollAccRef.current > 0 ? 1 : -1;
+        scrollAccRef.current = 0;
+        triggerStopChange(stopIndexRef.current + dir);
+      }
+    };
+    
     host.addEventListener('pointerdown', onPointerDown);
     host.addEventListener('click', onClick);
     host.addEventListener('pointermove', onPointerMove);
     host.addEventListener('wheel', onWheel, { passive: false });
+    host.addEventListener('touchstart', onTouchStart, { passive: true });
+    host.addEventListener('touchmove', onTouchMove, { passive: true });
+    
+    let lastW = width;
+    let lastH = height;
     
     const resizeObserver = new ResizeObserver((entries) => {
-      const entry = entries[0];
-      const nextW = Math.max(1, Math.round(entry?.contentRect?.width ?? host.clientWidth));
-      const nextH = Math.max(1, Math.round(entry?.contentRect?.height ?? host.clientHeight));
-      camera.aspect = nextW / nextH;
-      camera.updateProjectionMatrix();
-      renderer.setSize(nextW, nextH, false);
+      if (resizeRafId !== null) cancelAnimationFrame(resizeRafId);
+      resizeRafId = requestAnimationFrame(() => {
+        resizeRafId = null;
+        if (disposed) return;
+        const entry = entries[0];
+        const nextW = Math.max(1, Math.round(entry?.contentRect?.width ?? host.clientWidth));
+        const nextH = Math.max(1, Math.round(entry?.contentRect?.height ?? host.clientHeight));
+        if (nextW === lastW && nextH === lastH) return;
+        lastW = nextW;
+        lastH = nextH;
+        
+        const nextFraming = getResponsiveFraming(nextW, nextH);
+        framingRef.current = nextFraming;
+        camera.fov = nextFraming.fov;
+        camera.aspect = nextW / nextH;
+        camera.updateProjectionMatrix();
+        renderer.setSize(nextW, nextH, false);
+        
+        spriteBaseScales.forEach(({ sprite, baseScale }) => {
+          sprite.scale.copy(baseScale).multiplyScalar(nextFraming.spriteScale);
+        });
+        
+        if (!moveStateRef.current) {
+          const activeStop = TOUR_STOPS[stopIndexRef.current] || TOUR_STOPS[0];
+          camera.position.copy(
+            applyPullBack(activeStop.cameraPos, activeStop.lookAt, nextFraming.pullBack)
+          );
+        }
+      });
     });
     resizeObserver.observe(host);
     
@@ -365,12 +449,15 @@ function StackSelector({ forceStart = false, onOpenCredentials }) {
     return () => {
       disposed = true;
       if (rafId !== null) cancelAnimationFrame(rafId);
+      if (resizeRafId !== null) cancelAnimationFrame(resizeRafId);
       resizeObserver.disconnect();
       host.style.cursor = 'default';
       host.removeEventListener('pointerdown', onPointerDown);
       host.removeEventListener('click', onClick);
       host.removeEventListener('pointermove', onPointerMove);
       host.removeEventListener('wheel', onWheel);
+      host.removeEventListener('touchstart', onTouchStart);
+      host.removeEventListener('touchmove', onTouchMove);
       loadedRoots.forEach(disposeObject);
       labelDisposers.forEach((fn) => fn());
       roadTexture.dispose();
@@ -384,15 +471,15 @@ function StackSelector({ forceStart = false, onOpenCredentials }) {
   return (
     <section
       ref={sectionRef}
-      className="relative min-h-screen w-full overflow-hidden bg-slate-950 text-slate-100"
+      className="relative h-[100dvh] w-full overflow-hidden bg-slate-950 text-slate-100"
     >
       <div className="absolute inset-0 z-10 pointer-events-none">
         {shouldStart && <SnowParticlesLayer />}
       </div>
       
-      <div ref={canvasHostRef} className="relative z-0 w-full h-screen" />
+      <div ref={canvasHostRef} className="relative z-0 w-full h-full" />
       
-      <div className="pointer-events-none fixed bottom-5 left-1/2 -translate-x-1/2 z-20 px-4 py-1.5 rounded-full bg-slate-950/80 border border-white/15 text-xs font-mono uppercase tracking-widest">
+      <div className="pointer-events-none fixed bottom-5 left-1/2 -translate-x-1/2 z-20 px-4 py-1.5 rounded-full bg-slate-950/80 border border-white/15 text-xs font-mono uppercase tracking-widest whitespace-nowrap">
         {String(stopIndex + 1).padStart(2, '0')} / {String(TOUR_STOPS.length).padStart(2, '0')} ·{' '}
         {TOUR_STOPS[stopIndex]?.id}
       </div>
