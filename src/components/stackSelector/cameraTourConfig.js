@@ -17,18 +17,12 @@ export const MOUSE_LOOK_MAX_YAW_RAD = 0.16;
 export const MOUSE_LOOK_MAX_PITCH_RAD = 0.1;
 export const MOUSE_LOOK_SMOOTHING = 0.08;
 
-// Camino / guía visual en el fondo
-export const PATH_LINE_COLOR = 0x111827;
-export const PATH_LINE_OPACITY = 0.22;
-export const GRID_COLOR_MAIN = 0x94a3b8;
-export const GRID_COLOR_SUB = 0xe2e8f0;
-
 export const TOUR_STOPS = [
   {
     id: 'me',
     modelKey: 'me',
     cameraPos: [0, 1.4, 7.5],
-    lookAt: [-1, 0.8, 0],
+    lookAt: [-1, 0.9, 0],
     durationSec: 1.0,
   },
   {

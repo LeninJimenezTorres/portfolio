@@ -3,7 +3,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { Z_INDEX_ABOUT_ME_CONTENT } from "../../constants/zIndexComponents";
 import BackButton from "../BackButton";
 
-export const ABOUT_ME_CONTENT_FADE_DURATION_MS = 3000;
+export const ABOUT_ME_CONTENT_FADE_DURATION_MS = 6000;
 
 const CREDENTIAL_ITEMS = Object.freeze([
   { id: 'studies', label: 'Studies', indexTag: '[ 01 ]' },

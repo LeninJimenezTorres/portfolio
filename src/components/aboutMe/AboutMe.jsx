@@ -67,7 +67,7 @@ export const SCENE_CONFIG = {
 };
 
 const BASE_ASPECT_RATIO = 16 / 9;
-const TIME_SHOW_COMPONENT = 3000;
+const TIME_SHOW_COMPONENT = 1500;
 
 const calculateOscillation = (elapsedSeconds, { min, max, duration, phaseOffset = 0 }) => {
   if (duration <= 0) return (min + max) / 2;

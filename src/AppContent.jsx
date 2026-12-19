@@ -61,12 +61,15 @@ function AppContent() {
   const handleOpenCredentials = useCallback(() => {
     aboutMeTweenRef.current?.kill();
     
-    const proxy = { y: yPositionAboutMe };
+    const startY = yPositionAboutMe > 0 ? yPositionAboutMe : 100;
+    const proxy = { y: startY };
+    setYPositionAboutMe(startY);
     
     aboutMeTweenRef.current = gsap.to(proxy, {
       y: 0,
-      duration: 4.2,
+      duration: 1.1,
       ease: "power3.inOut",
+      overwrite: "auto",
       onUpdate: () => {
         setYPositionAboutMe(proxy.y);
       },
@@ -80,12 +83,14 @@ function AppContent() {
     aboutMeTweenRef.current?.kill();
     setShowAboutMeContent(false);
     
-    const proxy = { y: yPositionAboutMe };
+    const startY = yPositionAboutMe < 100 ? yPositionAboutMe : 0;
+    const proxy = { y: startY };
     
     aboutMeTweenRef.current = gsap.to(proxy, {
       y: 100,
-      duration: 4.2,
+      duration: 1.0,
       ease: "power3.inOut",
+      overwrite: "auto",
       onUpdate: () => {
         setYPositionAboutMe(proxy.y);
       },
