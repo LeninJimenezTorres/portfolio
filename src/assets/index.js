@@ -78,6 +78,10 @@ import integrationTerra from './integrations/integration_terra.png';
 import integrationThreeJs from './integrations/integration_threejs.png';
 import integrationWallet from './integrations/integration_wallet.png';
 
+import GoldenRatio from './GoldenRatio.png';
+
+export const GOLDEN_RATIO = GoldenRatio;
+
 export const INTEGRATION_ADS_IMG = integrationAds;
 export const INTEGRATION_APPLE_PAY_IMG = integrationApplePay;
 export const INTEGRATION_AUTH_IMG = integrationAuth;
@@ -90,6 +94,7 @@ export const INTEGRATION_STRIPE_IMG = integrationStripe;
 export const INTEGRATION_TERRA_IMG = integrationTerra;
 export const INTEGRATION_THREEJS_IMG = integrationThreeJs;
 export const INTEGRATION_WALLET_IMG = integrationWallet;
+
 
 export {
   github,

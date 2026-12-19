@@ -1,18 +1,22 @@
-// MobileDevelopmentSection.jsx
+// src/components/mobileDevelopment/MobileDevelopmentSection.jsx
 import React, { useCallback, useEffect, useRef, useState } from 'react'
 import { gsap } from 'gsap'
 import { useAnimationContext } from '../../context/AnimationContext'
-import CircleSlider from '../developmentSections/components/CircleSlider'
 import { IntegrationCard } from './integrationCard/IntegrationCard'
 import { integrations } from './integrationCard/IntegrationsData'
 import { useIsExposed } from '../stackSelector/useIsExposed'
-import BackButton from "../BackButton";
+import MobileContents from './MobileContents'
 
-export const MOBILE_HEADER_HEIGHT_VH = 30
-export const INTEGRATIONS_SECTION_HEIGHT_VH = 70
-export const INTEGRATION_PEEK_HEIGHT_VH = 7
+export const MOBILE_HEADER_HEIGHT_VH = 100
+export const INTEGRATIONS_SECTION_HEIGHT_VH = 100
+export const INTEGRATION_PEEK_HEIGHT_VH = 4
 export const INTEGRATION_CARD_HEIGHT_VH =
   INTEGRATIONS_SECTION_HEIGHT_VH - INTEGRATION_PEEK_HEIGHT_VH * 2
+
+export const MOBILE_SCROLL_TO_INTEGRATIONS_THRESHOLD = 180
+export const MOBILE_SECTION_TRANSITION_SEC = 0.75
+export const MOBILE_SECTION_RETURN_THRESHOLD = -12
+
 export const INTEGRATION_SCROLL_SCALE = 0.7
 export const INTEGRATION_REST_SCALE = 1
 export const INTEGRATION_SCALE_DURATION_SEC = 2
@@ -23,8 +27,6 @@ export const INTEGRATION_SCROLL_SPEED_SEC = 0.65
 export const INTEGRATION_WHEEL_DELTA_THRESHOLD = 1
 export const INTEGRATION_EASE = 'power2.out'
 
-const HEADER_TEXT_FADE_DELAY_MS = 2500
-const HEADER_TEXT_FADE_DURATION_MS = 300
 const getIntegrationKey = (item) => item.id
 
 const MobileDevelopmentSection = ({
@@ -38,11 +40,16 @@ const MobileDevelopmentSection = ({
   const { setShowWebSection } = useAnimationContext()
   const [clickedOnce, setClickedOnce] = useState(false)
   const [isSettled, setIsSettled] = useState(true)
-  const [headerTextVisible, setHeaderTextVisible] = useState(false)
   
   const internalSectionRef = useRef(null)
   const sectionRef = externalRef ?? internalSectionRef
   const isExposed = useIsExposed(sectionRef)
+  
+  const outerScrollRef = useRef(null)
+  const outerAccumulatorRef = useRef(0)
+  const outerTweenRef = useRef(null)
+  const sectionTransitionLockRef = useRef(false)
+  const sectionLockTimerRef = useRef(null)
   
   const scrollContainerRef = useRef(null)
   const imageRefs = useRef([])
@@ -53,7 +60,6 @@ const MobileDevelopmentSection = ({
   const scrollLockTimerRef = useRef(null)
   const wheelAccumulatorRef = useRef(0)
   const wheelTweenRef = useRef(null)
-  const headerFadeTimerRef = useRef(null)
   
   const registerImageRef = useCallback((index, el) => {
     imageRefs.current[index] = el
@@ -81,6 +87,70 @@ const MobileDevelopmentSection = ({
       overwrite: 'auto',
     })
   }, [])
+  
+  const scrollToSection = useCallback((sectionIndex) => {
+    const outer = outerScrollRef.current
+    if (!outer) return
+    
+    const targetTop = sectionIndex * window.innerHeight
+    sectionTransitionLockRef.current = true
+    outerAccumulatorRef.current = 0
+    
+    outerTweenRef.current?.kill()
+    outerTweenRef.current = gsap.to(outer, {
+      scrollTop: targetTop,
+      duration: MOBILE_SECTION_TRANSITION_SEC,
+      ease: INTEGRATION_EASE,
+      overwrite: 'auto',
+      onComplete: () => {
+        if (sectionLockTimerRef.current !== null) {
+          window.clearTimeout(sectionLockTimerRef.current)
+        }
+        sectionLockTimerRef.current = window.setTimeout(() => {
+          sectionTransitionLockRef.current = false
+        }, 250)
+      },
+    })
+  }, [])
+  
+  useEffect(() => {
+    if (!isOpen && !isExposed) return
+    const outer = outerScrollRef.current
+    if (outer) {
+      outer.scrollTop = 0
+      outerAccumulatorRef.current = 0
+    }
+    if (scrollContainerRef.current) {
+      scrollContainerRef.current.scrollTop = 0
+      activeIndexRef.current = 0
+    }
+  }, [isOpen, isExposed, sessionKey])
+  
+  useEffect(() => {
+    const outer = outerScrollRef.current
+    if (!outer) return
+    
+    const onOuterWheel = (e) => {
+      e.preventDefault()
+      if (sectionTransitionLockRef.current || Math.abs(e.deltaY) < 2) return
+      
+      const prevAcc = outerAccumulatorRef.current
+      if ((prevAcc > 0 && e.deltaY < 0) || (prevAcc < 0 && e.deltaY > 0)) {
+        outerAccumulatorRef.current = 0
+      }
+      outerAccumulatorRef.current += e.deltaY
+      
+      if (outerAccumulatorRef.current >= MOBILE_SCROLL_TO_INTEGRATIONS_THRESHOLD) {
+        scrollToSection(1)
+      }
+    }
+    
+    outer.addEventListener('wheel', onOuterWheel, { passive: false })
+    return () => {
+      outer.removeEventListener('wheel', onOuterWheel)
+      outerTweenRef.current?.kill()
+    }
+  }, [scrollToSection])
   
   const handleIntegrationsScroll = useCallback(() => {
     const container = scrollContainerRef.current
@@ -114,7 +184,14 @@ const MobileDevelopmentSection = ({
     const onWheel = (e) => {
       e.preventDefault()
       
-      if (scrollLockRef.current || Math.abs(e.deltaY) < 2) return
+      if (sectionTransitionLockRef.current || scrollLockRef.current || Math.abs(e.deltaY) < 2) {
+        return
+      }
+      
+      if (container.scrollTop <= 1 && e.deltaY < MOBILE_SECTION_RETURN_THRESHOLD) {
+        scrollToSection(0)
+        return
+      }
       
       const prevAcc = wheelAccumulatorRef.current
       if ((prevAcc > 0 && e.deltaY < 0) || (prevAcc < 0 && e.deltaY > 0)) {
@@ -162,7 +239,7 @@ const MobileDevelopmentSection = ({
       container.removeEventListener('wheel', onWheel)
       wheelTweenRef.current?.kill()
     }
-  }, [])
+  }, [scrollToSection])
   
   useEffect(() => {
     revealTimerRef.current = window.setTimeout(() => {
@@ -174,44 +251,11 @@ const MobileDevelopmentSection = ({
       if (scrollLockTimerRef.current !== null) {
         window.clearTimeout(scrollLockTimerRef.current)
       }
-    }
-  }, [clearTimers])
-  
-  useEffect(() => {
-    if (headerFadeTimerRef.current !== null) {
-      window.clearTimeout(headerFadeTimerRef.current)
-      headerFadeTimerRef.current = null
-    }
-    
-    setHeaderTextVisible(false)
-    
-    if (!isOpen && !isExposed) return
-    
-    let rafId = null
-    rafId = window.requestAnimationFrame(() => {
-      headerFadeTimerRef.current = window.setTimeout(() => {
-        setHeaderTextVisible(true)
-        headerFadeTimerRef.current = null
-      }, HEADER_TEXT_FADE_DELAY_MS)
-    })
-    
-    return () => {
-      if (rafId !== null) window.cancelAnimationFrame(rafId)
-      if (headerFadeTimerRef.current !== null) {
-        window.clearTimeout(headerFadeTimerRef.current)
-        headerFadeTimerRef.current = null
+      if (sectionLockTimerRef.current !== null) {
+        window.clearTimeout(sectionLockTimerRef.current)
       }
     }
-  }, [isOpen, isExposed, sessionKey])
-  
-  const handleBack = useCallback(() => {
-    if (headerFadeTimerRef.current !== null) {
-      window.clearTimeout(headerFadeTimerRef.current)
-      headerFadeTimerRef.current = null
-    }
-    setHeaderTextVisible(false)
-    onBack?.()
-  }, [onBack])
+  }, [clearTimers])
   
   const handleScroll = useCallback(() => {
     if (clickedOnce) return
@@ -234,78 +278,42 @@ const MobileDevelopmentSection = ({
   return (
     <div
       ref={sectionRef}
-      className='h-screen w-full flex flex-col overflow-hidden text-black'
+      className='h-screen w-full overflow-hidden text-black'
       style={{ backgroundColor: '#ffffff' }}
     >
       <div
-        className='w-full px-8 md:px-14 py-6 flex flex-row items-center justify-between border-b border-black/15 shrink-0'
-        style={{ height: `${MOBILE_HEADER_HEIGHT_VH}vh`, width: '100%' }}
+        ref={outerScrollRef}
+        className='w-full h-screen overflow-y-hidden flex flex-col'
       >
-        <div className='flex flex-col items-start gap-4 flex-1 min-w-0'>
-          <div className="w-full flex flex-col flex-[0.1] bg-transparent justify-center items-start px-6">
-            <BackButton title='Back' onClick={handleBack} />
-          </div>
-          
-          <div
-            className='flex flex-col gap-2 flex-[0.9] w-full min-w-0 transition-opacity'
-          >
-            <span className='text-xs font-mono uppercase tracking-widest text-black/60'>
-              Mobile Engineering
-            </span>
-            <h2 className='text-2xl md:text-4xl font-semibold tracking-tight'>
-              Native Kotlin-Java &amp; Swift for iOS · React Native &amp; Flutter
-            </h2>
-            <p className='text-sm md:text-base text-black/80 leading-relaxed'>
-              Native mobile programming with Kotlin and Java on Android, Swift on iOS, <br />
-              and cross-platform delivery in React Native and Flutter.
-            </p>
-          </div>
-        </div>
+        <MobileContents
+          onBack={onBack}
+          scrollFunc={scrollFunc}
+          scrollFuncExit={scrollFuncExit}
+          onNextSection={() => scrollToSection(1)}
+          clickedOnce={clickedOnce}
+        />
         
-        <div className='flex items-center gap-3 shrink-0'>
-          {scrollFuncExit && (
-            <button
-              type='button'
-              onClick={scrollFuncExit}
-              className='p-2 cursor-pointer'
-              aria-label='Back'
-            >
-              <CircleSlider />
-            </button>
-          )}
-          {scrollFunc && (
-            <button
-              type='button'
-              onClick={handleScroll}
-              className='p-2 cursor-pointer'
-              aria-label='Next section'
-            >
-              <CircleSlider />
-            </button>
-          )}
+        <div
+          ref={scrollContainerRef}
+          onScroll={handleIntegrationsScroll}
+          className='w-full h-screen shrink-0 overflow-y-auto snap-y snap-proximity flex flex-col'
+          style={{
+            height: `${INTEGRATIONS_SECTION_HEIGHT_VH}vh`,
+            paddingTop: `${INTEGRATION_PEEK_HEIGHT_VH}vh`,
+            paddingBottom: `${INTEGRATION_PEEK_HEIGHT_VH}vh`,
+          }}
+        >
+          {integrations.map((item, index) => (
+            <IntegrationCard
+              key={getIntegrationKey(item)}
+              item={item}
+              index={index}
+              totalCount={integrations.length}
+              isSettled={isSettled}
+              registerImageRef={registerImageRef}
+            />
+          ))}
         </div>
-      </div>
-      
-      <div
-        ref={scrollContainerRef}
-        onScroll={handleIntegrationsScroll}
-        className='w-full overflow-y-auto snap-y snap-proximity flex flex-col'
-        style={{
-          height: `${INTEGRATIONS_SECTION_HEIGHT_VH}vh`,
-          paddingTop: `${INTEGRATION_PEEK_HEIGHT_VH}vh`,
-          paddingBottom: `${INTEGRATION_PEEK_HEIGHT_VH}vh`,
-        }}
-      >
-        {integrations.map((item, index) => (
-          <IntegrationCard
-            key={getIntegrationKey(item)}
-            item={item}
-            index={index}
-            totalCount={integrations.length}
-            isSettled={isSettled}
-            registerImageRef={registerImageRef}
-          />
-        ))}
       </div>
     </div>
   )

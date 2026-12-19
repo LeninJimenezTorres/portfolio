@@ -7,7 +7,6 @@ import { useAnimationContext } from "./context/AnimationContext";
 import {
   Z_INDEX_MOB_SECTION,
   Z_INDEX_HERO,
-  Z_INDEX_WEB_SECTION,
   Z_INDEX_BASE,
   Z_INDEX_STACK_SELECTOR,
   Z_INDEX_CREATION_OF_ADAM,
@@ -21,6 +20,7 @@ import { Hero } from "./components";
 import AboutMeContent from "./components/aboutMeContent/AboutMeContent";
 import { SectionErrorBoundary } from "./components/sectionBoundary/SectionErrorBoundary";
 import { MusicPlayerProvider } from "./components/musicPlayer/MusicPlayer";
+import { MusicStartupDialog } from "./components/musicPlayer/MusicStartupDialog";
 
 gsap.registerPlugin(ScrollToPlugin);
 
@@ -41,7 +41,6 @@ function resolveDynamicHeight(ref) {
 }
 
 function AppContent() {
-  const techRef = useRef(null);
   const topRef = useRef(null);
   const upRef = useRef(null);
   const aboutMeRef = useRef(null);
@@ -51,6 +50,8 @@ function AppContent() {
   const mobileDevRef = useRef(null);
   
   const { setHeroYPosition, setIntroYPosition } = useAnimationContext();
+  
+  const [showMusicPrompt, setShowMusicPrompt] = useState(true);
   
   const [yPositionAboutMe, setYPositionAboutMe] = useState(100);
   const aboutMeTweenRef = useRef(null);
@@ -191,6 +192,10 @@ function AppContent() {
   
   return (
     <MusicPlayerProvider>
+      <MusicStartupDialog
+        open={showMusicPrompt}
+        onClose={() => setShowMusicPrompt(false)}
+      />
       <div
         className="App w-full h-full flex"
         style={{

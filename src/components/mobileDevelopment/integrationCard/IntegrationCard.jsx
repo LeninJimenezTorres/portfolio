@@ -76,10 +76,6 @@ export const IntegrationCard = React.memo(function IntegrationCard({
           </p>
           <p
             className='relative z-10 text-sm md:text-base leading-relaxed text-black/90 max-w-xl transition-opacity'
-            style={{
-              opacity: isSettled ? 1 : 0,
-              transitionDuration: `${INTEGRATION_DESC_FADE_DURATION_MS}ms`,
-            }}
           >
             {item.description}
           </p>

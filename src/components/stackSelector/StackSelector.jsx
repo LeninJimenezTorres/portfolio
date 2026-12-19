@@ -1,8 +1,9 @@
-// StackSelector.jsx
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { gsap } from 'gsap';
 import { useIsExposed } from './useIsExposed';
 import { STACK_ITEMS } from './StackItemsData';
+import {SnowParticlesLayer} from "../scenes/frontend/SnowParticlesLayer";
+import TypewriterIndexLabel from "./TypewriterIndexLabel";
 
 export const STACK_REVEAL_DURATION = 3;
 
@@ -14,70 +15,6 @@ const TEXT_FADE_DELAY = 0.2;
 
 const CATEGORY_MARQUEE_DURATION = 5;
 const CATEGORY_MARQUEE_DISTANCE = 36;
-
-const TYPEWRITER_CHAR_MIN_MS = 75;
-const TYPEWRITER_CHAR_MAX_MS = 150;
-const TYPEWRITER_LOOP_PAUSE_MS = 3000;
-const TYPEWRITER_START_DELAY_MS = 120;
-
-function TypewriterIndexLabel({ text, active, className, style }) {
-  const [displayedText, setDisplayedText] = useState(text);
-  
-  useEffect(() => {
-    if (!active) {
-      setDisplayedText('');
-      return;
-    }
-    
-    let cancelled = false;
-    let timeoutId = null;
-    const spanMs = Math.max(1, TYPEWRITER_CHAR_MAX_MS - TYPEWRITER_CHAR_MIN_MS);
-    
-    const runLoop = () => {
-      let index = 0;
-      setDisplayedText('');
-      
-      const typeNextChar = () => {
-        if (cancelled) return;
-        
-        if (index < text.length) {
-          index += 1;
-          setDisplayedText(text.slice(0, index));
-          const jitter = ((index * 37) % spanMs) + TYPEWRITER_CHAR_MIN_MS;
-          timeoutId = setTimeout(typeNextChar, jitter);
-        } else {
-          timeoutId = setTimeout(runLoop, TYPEWRITER_LOOP_PAUSE_MS);
-        }
-      };
-      
-      timeoutId = setTimeout(typeNextChar, TYPEWRITER_START_DELAY_MS);
-    };
-    
-    runLoop();
-    
-    return () => {
-      cancelled = true;
-      if (timeoutId !== null) clearTimeout(timeoutId);
-    };
-  }, [active, text]);
-  
-  return (
-    <span className={className} style={style}>
-      {displayedText}
-      <span
-        aria-hidden="true"
-        style={{
-          display: 'inline-block',
-          width: '0.55ch',
-          marginLeft: '1px',
-          opacity: active ? 0.85 : 0,
-        }}
-      >
-        _
-      </span>
-    </span>
-  );
-}
 
 function StackSelector({ onSelectStack, onOpenCredentials, onOpenIndustries, onOpenSkills, forceStart = false }) {
   const sectionRef = useRef(null);
@@ -273,9 +210,11 @@ function StackSelector({ onSelectStack, onOpenCredentials, onOpenIndustries, onO
             </button>
           </div>
           
-          <div className="w-full flex flex-col flex-[0.9] bg-transparent justify-center items-center px-8 md:px-16 py-10">
-            <div className="w-full max-w-6xl flex-1 grid grid-cols-1 md:grid-cols-2 gap-8 items-stretch border border-black/20 p-6 md:p-10">
-              {/* Columna izquierda: BACKGROUND + selector vertical de categorías */}
+          <div className="relative overflow-hidden w-full flex flex-col flex-[0.9] bg-transparent justify-center items-center px-8 md:px-16 py-10">
+            <div className="relative z-10 w-full max-w-6xl flex-1 grid grid-cols-1 md:grid-cols-2 gap-8 items-stretch border border-black/20 p-0 md:p-10">
+              <div className="absolute inset-0 z-0 pointer-events-none">
+                {shouldStart && <SnowParticlesLayer />}
+              </div>
               <div
                 onWheel={handleSliderWheel}
                 className="flex flex-col justify-between gap-8"
@@ -287,7 +226,7 @@ function StackSelector({ onSelectStack, onOpenCredentials, onOpenIndustries, onO
                   Background
                 </div>
                 
-                <div className="flex flex-col items-start gap-2 select-none my-auto">
+                <div className="flex flex-col items-start w-full p-2 rounded gap-2 select-none my-auto bg-white/70">
                   <button
                     type="button"
                     aria-label="Previous category"
@@ -301,6 +240,7 @@ function StackSelector({ onSelectStack, onOpenCredentials, onOpenIndustries, onO
                     role="listbox"
                     aria-label="Stack categories"
                     tabIndex={0}
+                    onClick={() => onSelectStack?.(activeItem.id)}
                     onKeyDown={(e) => {
                       if (e.key === 'ArrowUp') {
                         e.preventDefault();
@@ -335,7 +275,6 @@ function StackSelector({ onSelectStack, onOpenCredentials, onOpenIndustries, onO
                 />
               </div>
               
-              {/* Columna derecha: meta arriba y h2 abajo */}
               <div className="flex flex-col justify-between py-4">
                 <div className="flex items-center justify-end">
                   <TypewriterIndexLabel

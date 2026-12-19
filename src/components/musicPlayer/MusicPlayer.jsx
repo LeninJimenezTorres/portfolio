@@ -1,4 +1,3 @@
-// src/components/musicPlayer/MusicPlayer.jsx
 import React, { createContext, useContext, useEffect, useRef, useState, useCallback } from 'react';
 import dreamOfLoveAudio from '../../assets/sounds/DreamOfLove-Franz-Liszt.mp3';
 
@@ -46,8 +45,12 @@ export const MusicPlayerProvider = ({ children }) => {
     setIsPlaying((prev) => !prev);
   }, []);
   
+  const setMusicEnabled = useCallback((enabled) => {
+    setIsPlaying(Boolean(enabled));
+  }, []);
+  
   return (
-    <MusicPlayerContext.Provider value={{ isPlaying, toggleMusic }}>
+    <MusicPlayerContext.Provider value={{ isPlaying, toggleMusic, setMusicEnabled }}>
       {children}
     </MusicPlayerContext.Provider>
   );
