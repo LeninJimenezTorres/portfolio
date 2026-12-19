@@ -8,13 +8,11 @@ export const SCROLL_ACCUMULATOR_DECAY = 0.85;
 export const TOUR_LOCK_BUFFER_MS = 180;
 
 // Curva de movimiento controlado: arranca suave y acelera hacia el final
-export const TOUR_MOVE_DURATION_SEC = 1.05;
-export const TOUR_MOVE_EASE = 'power3.inOut';
 export const TOUR_ACCEL_CURVE = (t) => t * t * (0.35 + 0.65 * t);
 
 // Micro-rotación con mouse en el punto donde se detiene la cámara
-export const MOUSE_LOOK_MAX_YAW_RAD = 0.16;
-export const MOUSE_LOOK_MAX_PITCH_RAD = 0.1;
+export const MOUSE_LOOK_MAX_YAW_RAD = 0.56;
+export const MOUSE_LOOK_MAX_PITCH_RAD = 0.51;
 export const MOUSE_LOOK_SMOOTHING = 0.08;
 
 export const TOUR_STOPS = [
