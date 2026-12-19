@@ -1,8 +1,8 @@
 {
   "files": {
-    "main.css": "/portfolio/static/css/main.f9a110bd.css",
-    "main.js": "/portfolio/static/js/main.e24d3925.js",
-    "static/js/152.a1606fd9.chunk.js": "/portfolio/static/js/152.a1606fd9.chunk.js",
+    "main.css": "/portfolio/static/css/main.d81fe89d.css",
+    "main.js": "/portfolio/static/js/main.3e3a6a69.js",
+    "static/js/163.a1fba7cb.chunk.js": "/portfolio/static/js/163.a1fba7cb.chunk.js",
     "static/media/sky.mp4": "/portfolio/static/media/sky.983e2711d506ed5810ca.mp4",
     "static/media/DreamOfLove-Franz-Liszt.mp3": "/portfolio/static/media/DreamOfLove-Franz-Liszt.ba00df2ce61e4002202f.mp3",
     "static/media/intro_small.mp4": "/portfolio/static/media/intro_small.125a95ab77317e54c8bb.mp4",
@@ -24,12 +24,14 @@
     "static/media/integration_terra.png": "/portfolio/static/media/integration_terra.31673b5b57b2b80a249f.png",
     "static/media/integration_auth.png": "/portfolio/static/media/integration_auth.3e70234fc60ea267e45f.png",
     "static/media/integration_stripe.png": "/portfolio/static/media/integration_stripe.17d9e398c56766626a90.png",
+    "static/media/android_logo.glb": "/portfolio/static/media/android_logo.ff1d54d01d971fbb00f3.glb",
     "static/media/survey.png": "/portfolio/static/media/survey.ceffe1e8472169b652a7.png",
     "static/media/scol.png": "/portfolio/static/media/scol.3965469d66db238ea5d7.png",
     "static/media/start.mp4": "/portfolio/static/media/start.7d6aa5331648f39ebd69.mp4",
     "static/media/God_Background.png": "/portfolio/static/media/God_Background.6299c42583295f5bda1d.png",
     "static/media/BackgroundScene.jpeg": "/portfolio/static/media/BackgroundScene.338cd82981941f4a1add.jpeg",
     "static/media/gandalf.png": "/portfolio/static/media/gandalf.0d5e926a1531eb84048b.png",
+    "static/media/apple_logo.glb": "/portfolio/static/media/apple_logo.e80c9395336db84db2ed.glb",
     "static/media/Adam_Body.png": "/portfolio/static/media/Adam_Body.ef43bffb99fed17cd9af.png",
     "static/media/God_Body.png": "/portfolio/static/media/God_Body.28e35af52de6478d5940.png",
     "static/media/AboutMe_Code.png": "/portfolio/static/media/AboutMe_Code.4b5ed4eb6d7b9e2fc05a.png",
@@ -45,10 +47,10 @@
     "static/media/Adam_Forearm.png": "/portfolio/static/media/Adam_Forearm.779041439aa0683ca5e5.png",
     "static/media/God_Head.png": "/portfolio/static/media/God_Head.7a7321682804160498b1.png",
     "static/media/linux.png": "/portfolio/static/media/linux.5b081bb3dbd4b42646fb.png",
-    "static/media/player.png": "/portfolio/static/media/player.afe3d457b795d4514d51.png",
     "static/media/God_Hand_Forearm.png": "/portfolio/static/media/God_Hand_Forearm.5fd676f8ca12e5abbd04.png",
     "static/media/wordpress.png": "/portfolio/static/media/wordpress.d2cdcea709a8fc42f23a.png",
     "static/media/postman.png": "/portfolio/static/media/postman.73784122f34c69527466.png",
+    "static/media/GoldenRatio.png": "/portfolio/static/media/GoldenRatio.a73e8ac35e0b209d7266.png",
     "static/media/Adam_Hand.png": "/portfolio/static/media/Adam_Hand.b3917936289aec06dc44.png",
     "static/media/God_Arm.png": "/portfolio/static/media/God_Arm.0d5d5ac5faf80c792ea0.png",
     "static/media/AboutMe_Hand.png": "/portfolio/static/media/AboutMe_Hand.e9128bd164792366eb5d.png",
@@ -71,12 +73,12 @@
     "static/media/tailwind.png": "/portfolio/static/media/tailwind.3a8d1dafe2392b3003a9.png",
     "static/media/photoshop.png": "/portfolio/static/media/photoshop.96724cf288e7fd077164.png",
     "index.html": "/portfolio/index.html",
-    "main.f9a110bd.css.map": "/portfolio/static/css/main.f9a110bd.css.map",
-    "main.e24d3925.js.map": "/portfolio/static/js/main.e24d3925.js.map",
-    "152.a1606fd9.chunk.js.map": "/portfolio/static/js/152.a1606fd9.chunk.js.map"
+    "main.d81fe89d.css.map": "/portfolio/static/css/main.d81fe89d.css.map",
+    "main.3e3a6a69.js.map": "/portfolio/static/js/main.3e3a6a69.js.map",
+    "163.a1fba7cb.chunk.js.map": "/portfolio/static/js/163.a1fba7cb.chunk.js.map"
   },
   "entrypoints": [
-    "static/css/main.f9a110bd.css",
-    "static/js/main.e24d3925.js"
+    "static/css/main.d81fe89d.css",
+    "static/js/main.3e3a6a69.js"
   ]
 }
