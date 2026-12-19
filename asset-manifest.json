@@ -1,8 +1,8 @@
 {
   "files": {
-    "main.css": "/portfolio/static/css/main.66fa093f.css",
-    "main.js": "/portfolio/static/js/main.8a85fc59.js",
-    "static/js/163.a1fba7cb.chunk.js": "/portfolio/static/js/163.a1fba7cb.chunk.js",
+    "main.css": "/portfolio/static/css/main.a9b987c5.css",
+    "main.js": "/portfolio/static/js/main.b876c359.js",
+    "static/js/163.cbeb81c7.chunk.js": "/portfolio/static/js/163.cbeb81c7.chunk.js",
     "static/media/7_cloud_service.glb": "/portfolio/static/media/7_cloud_service.76f593f858563fae8d25.glb",
     "static/media/street.glb": "/portfolio/static/media/street.c78d3be32ceeb48963c1.glb",
     "static/media/10_ai_systems.glb": "/portfolio/static/media/10_ai_systems.997c8a1ae9ce6f3a8746.glb",
@@ -21,6 +21,7 @@
     "static/media/integration_wallet.png": "/portfolio/static/media/integration_wallet.1fa6b71c06ee2dcdb92b.png",
     "static/media/integration_revenuecat.png": "/portfolio/static/media/integration_revenuecat.a6160007c62304d9f96e.png",
     "static/media/integration_bitrise.png": "/portfolio/static/media/integration_bitrise.c316196ddf6a97ea6dd2.png",
+    "static/media/Adam_Hand.png": "/portfolio/static/media/Adam_Hand.2240a159ee7b6b37c4d8.png",
     "static/media/integration_location.png": "/portfolio/static/media/integration_location.48b646a7d6626c1c1d98.png",
     "static/media/integration_imageProcessing.png": "/portfolio/static/media/integration_imageProcessing.f7278989ded6b332a01e.png",
     "static/media/integration_firebase.png": "/portfolio/static/media/integration_firebase.2b5692fa0e2ec68525a5.png",
@@ -29,6 +30,7 @@
     "static/media/integration_ApplePay.png": "/portfolio/static/media/integration_ApplePay.57e1360b8c62b8b34eac.png",
     "static/media/integration_threejs.png": "/portfolio/static/media/integration_threejs.b23bd027dee1eb671ac7.png",
     "static/media/AboutMe_StaticScene.png": "/portfolio/static/media/AboutMe_StaticScene.92772b3975b490823b75.png",
+    "static/media/Adam_Body.png": "/portfolio/static/media/Adam_Body.fdaad9432d4e38bd18c7.png",
     "static/media/integration_terra.png": "/portfolio/static/media/integration_terra.31673b5b57b2b80a249f.png",
     "static/media/integration_auth.png": "/portfolio/static/media/integration_auth.3e70234fc60ea267e45f.png",
     "static/media/integration_stripe.png": "/portfolio/static/media/integration_stripe.17d9e398c56766626a90.png",
@@ -42,7 +44,6 @@
     "static/media/road.jpeg": "/portfolio/static/media/road.386073c93cafe61cefbb.jpeg",
     "static/media/4_mathematics.glb": "/portfolio/static/media/4_mathematics.eb3eeb89834102654dd3.glb",
     "static/media/apple_logo.glb": "/portfolio/static/media/apple_logo.e80c9395336db84db2ed.glb",
-    "static/media/Adam_Body.png": "/portfolio/static/media/Adam_Body.ef43bffb99fed17cd9af.png",
     "static/media/5_lego_blocks.glb": "/portfolio/static/media/5_lego_blocks.025edbc3c4af3cf17d5f.glb",
     "static/media/God_Body.png": "/portfolio/static/media/God_Body.28e35af52de6478d5940.png",
     "static/media/AboutMe_Code.png": "/portfolio/static/media/AboutMe_Code.4b5ed4eb6d7b9e2fc05a.png",
@@ -63,7 +64,6 @@
     "static/media/wordpress.png": "/portfolio/static/media/wordpress.d2cdcea709a8fc42f23a.png",
     "static/media/postman.png": "/portfolio/static/media/postman.73784122f34c69527466.png",
     "static/media/GoldenRatio.png": "/portfolio/static/media/GoldenRatio.a73e8ac35e0b209d7266.png",
-    "static/media/Adam_Hand.png": "/portfolio/static/media/Adam_Hand.b3917936289aec06dc44.png",
     "static/media/God_Arm.png": "/portfolio/static/media/God_Arm.0d5d5ac5faf80c792ea0.png",
     "static/media/AboutMe_Hand.png": "/portfolio/static/media/AboutMe_Hand.e9128bd164792366eb5d.png",
     "static/media/flask.png": "/portfolio/static/media/flask.8d810581a0634ad173cb.png",
@@ -85,12 +85,12 @@
     "static/media/tailwind.png": "/portfolio/static/media/tailwind.3a8d1dafe2392b3003a9.png",
     "static/media/photoshop.png": "/portfolio/static/media/photoshop.96724cf288e7fd077164.png",
     "index.html": "/portfolio/index.html",
-    "main.66fa093f.css.map": "/portfolio/static/css/main.66fa093f.css.map",
-    "main.8a85fc59.js.map": "/portfolio/static/js/main.8a85fc59.js.map",
-    "163.a1fba7cb.chunk.js.map": "/portfolio/static/js/163.a1fba7cb.chunk.js.map"
+    "main.a9b987c5.css.map": "/portfolio/static/css/main.a9b987c5.css.map",
+    "main.b876c359.js.map": "/portfolio/static/js/main.b876c359.js.map",
+    "163.cbeb81c7.chunk.js.map": "/portfolio/static/js/163.cbeb81c7.chunk.js.map"
   },
   "entrypoints": [
-    "static/css/main.66fa093f.css",
-    "static/js/main.8a85fc59.js"
+    "static/css/main.a9b987c5.css",
+    "static/js/main.b876c359.js"
   ]
 }
