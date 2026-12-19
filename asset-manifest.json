@@ -1,14 +1,11 @@
 {
   "files": {
-    "main.css": "/portfolio/static/css/main.7cfed3f8.css",
-    "main.js": "/portfolio/static/js/main.377664b2.js",
+    "main.css": "/portfolio/static/css/main.f9a110bd.css",
+    "main.js": "/portfolio/static/js/main.e24d3925.js",
     "static/js/152.a1606fd9.chunk.js": "/portfolio/static/js/152.a1606fd9.chunk.js",
-    "static/js/208.ea143766.chunk.js": "/portfolio/static/js/208.ea143766.chunk.js",
-    "static/js/422.7173b1c4.chunk.js": "/portfolio/static/js/422.7173b1c4.chunk.js",
     "static/media/sky.mp4": "/portfolio/static/media/sky.983e2711d506ed5810ca.mp4",
     "static/media/DreamOfLove-Franz-Liszt.mp3": "/portfolio/static/media/DreamOfLove-Franz-Liszt.ba00df2ce61e4002202f.mp3",
     "static/media/intro_small.mp4": "/portfolio/static/media/intro_small.125a95ab77317e54c8bb.mp4",
-    "static/media/web_intro.mp4": "/portfolio/static/media/web_intro.d89863e8b63187d27799.mp4",
     "static/media/dogworld.png": "/portfolio/static/media/dogworld.0b5a45e864de2146c80e.png",
     "static/media/twitterdownloader.png": "/portfolio/static/media/twitterdownloader.a5080bd8071ff7eae426.png",
     "static/media/ledfashion.png": "/portfolio/static/media/ledfashion.ccc22bb82d5e22b9d2dd.png",
@@ -74,14 +71,12 @@
     "static/media/tailwind.png": "/portfolio/static/media/tailwind.3a8d1dafe2392b3003a9.png",
     "static/media/photoshop.png": "/portfolio/static/media/photoshop.96724cf288e7fd077164.png",
     "index.html": "/portfolio/index.html",
-    "main.7cfed3f8.css.map": "/portfolio/static/css/main.7cfed3f8.css.map",
-    "main.377664b2.js.map": "/portfolio/static/js/main.377664b2.js.map",
-    "152.a1606fd9.chunk.js.map": "/portfolio/static/js/152.a1606fd9.chunk.js.map",
-    "208.ea143766.chunk.js.map": "/portfolio/static/js/208.ea143766.chunk.js.map",
-    "422.7173b1c4.chunk.js.map": "/portfolio/static/js/422.7173b1c4.chunk.js.map"
+    "main.f9a110bd.css.map": "/portfolio/static/css/main.f9a110bd.css.map",
+    "main.e24d3925.js.map": "/portfolio/static/js/main.e24d3925.js.map",
+    "152.a1606fd9.chunk.js.map": "/portfolio/static/js/152.a1606fd9.chunk.js.map"
   },
   "entrypoints": [
-    "static/css/main.7cfed3f8.css",
-    "static/js/main.377664b2.js"
+    "static/css/main.f9a110bd.css",
+    "static/js/main.e24d3925.js"
   ]
 }
