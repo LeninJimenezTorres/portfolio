@@ -7,7 +7,7 @@ export const DEVELOPING_MODEL_CONFIG = {
   scale: 0.17,
   label: {
     title: 'Developing · Frontend',
-    subtitle: 'Frontend development, interactive interfaces, animations, and web/mobile architecture.',
+    subtitle: 'Frontend development, interactive interfaces, animations, and web/mobile architecture. \n [CLICK]',
     offset: [3, 2.5, -1],
   },
 };

@@ -7,7 +7,7 @@ export const LEGO_BLOCKS_MODEL_CONFIG = {
   scale: 0.30,
   label: {
     title: 'Backend',
-    subtitle: 'Backend and business logic, APIs, data modeling, and modular services.',
+    subtitle: 'Backend and business logic, APIs, data modeling, and modular services. \n [CLICK]',
     offset: [0, 3.1, 0],
   },
 };

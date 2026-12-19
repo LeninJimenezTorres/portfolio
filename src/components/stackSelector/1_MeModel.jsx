@@ -7,7 +7,7 @@ export const ME_MODEL_CONFIG = {
   scale: 0.013,
   label: {
     title: 'About me',
-    subtitle: 'Technical and professional background, credentials, and experience in software engineering and AI.',
-    offset: [-4, 2.5, -0.0],
+    subtitle: 'Technical and professional background, credentials, and experience in software engineering and AI. \n [CLICK]',
+    offset: [-4, 2.0, -0.0],
   },
 };

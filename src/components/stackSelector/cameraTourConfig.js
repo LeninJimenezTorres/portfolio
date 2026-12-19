@@ -11,8 +11,8 @@ export const TOUR_LOCK_BUFFER_MS = 180;
 export const TOUR_ACCEL_CURVE = (t) => t * t * (0.35 + 0.65 * t);
 
 // Micro-rotación con mouse en el punto donde se detiene la cámara
-export const MOUSE_LOOK_MAX_YAW_RAD = 0.56;
-export const MOUSE_LOOK_MAX_PITCH_RAD = 0.51;
+export const MOUSE_LOOK_MAX_YAW_RAD = 0.16;
+export const MOUSE_LOOK_MAX_PITCH_RAD = 0.1;
 export const MOUSE_LOOK_SMOOTHING = 0.08;
 
 export const TOUR_STOPS = [

@@ -7,7 +7,7 @@ export const AI_AGENT_MODEL_CONFIG = {
   scale: 1.6,
   label: {
     title: 'AI Agents',
-    subtitle: 'More complex systems with an architecture comprising tools, memory, routing, and validation.',
+    subtitle: 'More complex systems with an architecture comprising tools, memory, routing, and validation. \n [CLICK]',
     offset: [-5, 2.0, -3],
   },
 };

@@ -7,7 +7,7 @@ export const AI_SYSTEMS_MODEL_CONFIG = {
   scale: 1.5,
   label: {
     title: 'AI Systems',
-    subtitle: 'Multi-model orchestration, data pipelines, and AI systems in production.',
+    subtitle: 'Multi-model orchestration, data pipelines, and AI systems in production. \n [CLICK]',
     offset: [-6, 2.6, -5],
   },
 };

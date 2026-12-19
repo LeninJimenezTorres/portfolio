@@ -7,7 +7,7 @@ export const BOTS_MODEL_CONFIG = {
   scale: 1.9,
   label: {
     title: 'AI Bots · Bots Integration',
-    subtitle: 'Conversational automation, webhooks, and bots integrated into operational workflows.',
+    subtitle: 'Conversational automation, webhooks, and bots integrated into operational workflows. \n [CLICK]',
     offset: [-3, 2.5, -2],
   },
 };

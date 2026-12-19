@@ -7,7 +7,7 @@ export const CLOUD_SERVICE_MODEL_CONFIG = {
   scale: 1.9,
   label: {
     title: 'Cloud Services',
-    subtitle: 'Cloud architecture based on AWS, Google Cloud, and Azure DevOps (CI/CD and deployments, microservices, deployments).',
+    subtitle: 'Cloud architecture based on AWS, Google Cloud, and Azure DevOps (CI/CD and deployments, microservices, deployments). \n [CLICK]',
     offset: [5, 0.0, 10],
   },
 };

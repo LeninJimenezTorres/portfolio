@@ -7,7 +7,7 @@ export const SERVER_RACK_MODEL_CONFIG = {
   scale: 2.7,
   label: {
     title: 'Backend Infrastructure',
-    subtitle: 'Databases & Server management, scalability, queues, and resource optimization for the backend.',
+    subtitle: 'Databases & Server management, scalability, queues, and resource optimization for the backend. \n [CLICK]',
     offset: [-4, 2.2, -2],
   },
 };
