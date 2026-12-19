@@ -78,11 +78,13 @@ function disposeObject(root) {
   });
 }
 
-function StackSelector({ forceStart = false }) {
+function StackSelector({ forceStart = false, onOpenCredentials }) {
   const sectionRef = useRef(null);
   const canvasHostRef = useRef(null);
   const isExposed = useIsExposed(sectionRef);
   const shouldStart = forceStart || isExposed;
+  const openCredentialsRef = useRef(onOpenCredentials);
+  openCredentialsRef.current = onOpenCredentials;
   
   const [stopIndex, setStopIndex] = useState(0);
   const stopIndexRef = useRef(0);
@@ -184,6 +186,8 @@ function StackSelector({ forceStart = false }) {
     
     const loadedRoots = [];
     const labelDisposers = [];
+    const clickableSprites = [];
+    let aboutMeSprite = null;
     const loader = new GLTFLoader();
     
     loader.load(
@@ -217,6 +221,11 @@ function StackSelector({ forceStart = false }) {
         });
         scene.add(sprite);
         labelDisposers.push(dispose);
+        
+        if (cfg === ME_MODEL_CONFIG) {
+          aboutMeSprite = sprite;
+          clickableSprites.push(sprite);
+        }
       }
       
       loader.load(
@@ -238,6 +247,31 @@ function StackSelector({ forceStart = false }) {
       );
     });
     
+    const raycaster = new THREE.Raycaster();
+    const pointerNdc = new THREE.Vector2();
+    let downPos = null;
+    
+    const onPointerDown = (e) => {
+      downPos = { x: e.clientX, y: e.clientY };
+    };
+    
+    const onClick = (e) => {
+      if (!clickableSprites.length) return;
+      if (downPos && Math.hypot(e.clientX - downPos.x, e.clientY - downPos.y) > 8) {
+        return;
+      }
+      
+      const rect = host.getBoundingClientRect();
+      pointerNdc.x = ((e.clientX - rect.left) / Math.max(1, rect.width)) * 2 - 1;
+      pointerNdc.y = -((e.clientY - rect.top) / Math.max(1, rect.height)) * 2 + 1;
+      
+      raycaster.setFromCamera(pointerNdc, camera);
+      const hits = raycaster.intersectObjects(clickableSprites, false);
+      if (hits.some((h) => h.object === aboutMeSprite)) {
+        openCredentialsRef.current?.();
+      }
+    };
+    
     const pointerNorm = { x: 0, y: 0 };
     const lookOffset = { yaw: 0, pitch: 0 };
     
@@ -245,6 +279,14 @@ function StackSelector({ forceStart = false }) {
       const rect = host.getBoundingClientRect();
       pointerNorm.x = ((e.clientX - rect.left) / Math.max(1, rect.width)) * 2 - 1;
       pointerNorm.y = ((e.clientY - rect.top) / Math.max(1, rect.height)) * 2 - 1;
+      
+      if (clickableSprites.length) {
+        pointerNdc.x = pointerNorm.x;
+        pointerNdc.y = -pointerNorm.y;
+        raycaster.setFromCamera(pointerNdc, camera);
+        const hits = raycaster.intersectObjects(clickableSprites, false);
+        host.style.cursor = hits.length ? 'pointer' : 'default';
+      }
     };
     
     const onWheel = (e) => {
@@ -259,6 +301,8 @@ function StackSelector({ forceStart = false }) {
       }
     };
     
+    host.addEventListener('pointerdown', onPointerDown);
+    host.addEventListener('click', onClick);
     host.addEventListener('pointermove', onPointerMove);
     host.addEventListener('wheel', onWheel, { passive: false });
     
@@ -322,6 +366,9 @@ function StackSelector({ forceStart = false }) {
       disposed = true;
       if (rafId !== null) cancelAnimationFrame(rafId);
       resizeObserver.disconnect();
+      host.style.cursor = 'default';
+      host.removeEventListener('pointerdown', onPointerDown);
+      host.removeEventListener('click', onClick);
       host.removeEventListener('pointermove', onPointerMove);
       host.removeEventListener('wheel', onWheel);
       loadedRoots.forEach(disposeObject);
