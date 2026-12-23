@@ -1,7 +1,7 @@
 {
   "files": {
     "main.css": "/portfolio/static/css/main.1b27f6e5.css",
-    "main.js": "/portfolio/static/js/main.3d83b55c.js",
+    "main.js": "/portfolio/static/js/main.2ec7f97e.js",
     "static/js/946.f1a837db.chunk.js": "/portfolio/static/js/946.f1a837db.chunk.js",
     "static/media/7_cloud_service.glb": "/portfolio/static/media/7_cloud_service.76f593f858563fae8d25.glb",
     "static/media/street.glb": "/portfolio/static/media/street.c78d3be32ceeb48963c1.glb",
@@ -41,7 +41,6 @@
     "static/media/God_Background.png": "/portfolio/static/media/God_Background.6299c42583295f5bda1d.png",
     "static/media/BackgroundScene.jpeg": "/portfolio/static/media/BackgroundScene.338cd82981941f4a1add.jpeg",
     "static/media/gandalf.png": "/portfolio/static/media/gandalf.0d5e926a1531eb84048b.png",
-    "static/media/road.jpeg": "/portfolio/static/media/road.386073c93cafe61cefbb.jpeg",
     "static/media/4_mathematics.glb": "/portfolio/static/media/4_mathematics.eb3eeb89834102654dd3.glb",
     "static/media/apple_logo.glb": "/portfolio/static/media/apple_logo.e80c9395336db84db2ed.glb",
     "static/media/5_lego_blocks.glb": "/portfolio/static/media/5_lego_blocks.025edbc3c4af3cf17d5f.glb",
@@ -58,6 +57,7 @@
     "static/media/1_me.glb": "/portfolio/static/media/1_me.d66b79fd30f2bb07d132.glb",
     "static/media/Adam_Arm.png": "/portfolio/static/media/Adam_Arm.9f6d8b25809592a607e3.png",
     "static/media/Adam_Forearm.png": "/portfolio/static/media/Adam_Forearm.779041439aa0683ca5e5.png",
+    "static/media/road.jpeg": "/portfolio/static/media/road.55cdd3fdb37cd97ba4a7.jpeg",
     "static/media/God_Head.png": "/portfolio/static/media/God_Head.7a7321682804160498b1.png",
     "static/media/linux.png": "/portfolio/static/media/linux.5b081bb3dbd4b42646fb.png",
     "static/media/God_Hand_Forearm.png": "/portfolio/static/media/God_Hand_Forearm.5fd676f8ca12e5abbd04.png",
@@ -86,11 +86,11 @@
     "static/media/photoshop.png": "/portfolio/static/media/photoshop.96724cf288e7fd077164.png",
     "index.html": "/portfolio/index.html",
     "main.1b27f6e5.css.map": "/portfolio/static/css/main.1b27f6e5.css.map",
-    "main.3d83b55c.js.map": "/portfolio/static/js/main.3d83b55c.js.map",
+    "main.2ec7f97e.js.map": "/portfolio/static/js/main.2ec7f97e.js.map",
     "946.f1a837db.chunk.js.map": "/portfolio/static/js/946.f1a837db.chunk.js.map"
   },
   "entrypoints": [
     "static/css/main.1b27f6e5.css",
-    "static/js/main.3d83b55c.js"
+    "static/js/main.2ec7f97e.js"
   ]
 }
