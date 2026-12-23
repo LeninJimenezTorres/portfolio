@@ -330,6 +330,7 @@ function CreationOfAdam({
                           onZoomOutComplete,
                           onReturnToScene,
                           showReturnToScene = false,
+                          canReturnToScene = true,
                           onLoadProgress,
                           stackLoadProgress = 0,
                           showStackProgress = false,
@@ -674,20 +675,22 @@ function CreationOfAdam({
             ))}
           </div>
           
-          <button
-            type="button"
-            aria-pressed={showReturnToScene}
-            onClick={onReturnToScene}
-            style={{
-              position: "fixed",
-              top: "16px",
-              right: "16px",
-              zIndex: 999,
-            }}
-            className="px-3 py-1.5 rounded bg-slate-950/85 text-slate-100 border border-white/20 text-xs font-mono uppercase tracking-wider hover:bg-slate-900 cursor-pointer"
-          >
-            Return to Scene
-          </button>
+          {canReturnToScene && (
+            <button
+              type="button"
+              aria-pressed={showReturnToScene}
+              onClick={onReturnToScene}
+              style={{
+                position: "fixed",
+                top: "16px",
+                right: "16px",
+                zIndex: 999,
+              }}
+              className="px-3 py-1.5 rounded bg-slate-950/85 text-slate-100 border border-white/20 text-xs font-mono uppercase tracking-wider hover:bg-slate-900 cursor-pointer"
+            >
+              Return to Scene
+            </button>
+          )}
           
           <div
             className="creation-of-adam-group creation-of-adam-group--god"

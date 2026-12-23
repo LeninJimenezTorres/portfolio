@@ -303,6 +303,7 @@ function AppContent() {
                 onLoadProgress={setAdamLoadProgress}
                 stackLoadProgress={stackLoadProgress}
                 showStackProgress={stackRequested && !hasLoadedStackOnce}
+                canReturnToScene={hasLoadedStackOnce || stackLoadProgress >= 100}
               />
             </Suspense>
           </SectionErrorBoundary>
