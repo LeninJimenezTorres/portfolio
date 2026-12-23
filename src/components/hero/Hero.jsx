@@ -58,9 +58,24 @@ const Hero = ({ scrollFunc, loadProgress = 0 }) => {
             type="button"
             onClick={handleGo}
             disabled={launched}
-            className="mt-3 mb-3 px-8 py-3 rounded-full bg-black text-white font-mono text-lg uppercase tracking-widest border border-white/30 hover:bg-neutral-900 cursor-pointer disabled:opacity-60"
+            className="relative overflow-hidden mt-3 mb-3 px-10 py-3.5 rounded-md text-black font-mono text-lg font-medium uppercase tracking-widest border border-white/80 cursor-pointer transition-all duration-200 hover:brightness-105 active:scale-[0.98] disabled:opacity-60"
+            style={{
+              background:
+                "linear-gradient(135deg, rgba(255, 255, 255, 0.72) 0%, rgba(255, 255, 255, 0.42) 100%)",
+              backdropFilter: "blur(14px) saturate(160%)",
+              WebkitBackdropFilter: "blur(14px) saturate(160%)",
+              boxShadow:
+                "0 8px 32px rgba(0, 0, 0, 0.14), inset 0 1px 0 rgba(255, 255, 255, 0.9), inset 0 -1px 0 rgba(255, 255, 255, 0.35)",
+            }}
           >
-            Go
+            <span
+              className="pointer-events-none absolute inset-x-1.5 top-0 h-[48%] rounded-t-sm"
+              style={{
+                background:
+                  "linear-gradient(180deg, rgba(255, 255, 255, 0.65) 0%, rgba(255, 255, 255, 0) 100%)",
+              }}
+            />
+            <span className="relative z-10">Let's go</span>
           </button>
         )}
       </div>
