@@ -2,6 +2,7 @@
 import React, { useEffect, useState } from "react";
 import BackButton from "../BackButton";
 import CredentialSlider from "../shared/CredentialSlider";
+import LiquidGlassLinkButton from "../shared/LiquidGlassLinkButton";
 import { getCachedCredentialsData, warmupCredentialsData } from "../../data/credentialsData";
 
 function Courses({ isOpen, onBack, zIndex }) {
@@ -43,19 +44,14 @@ function Courses({ isOpen, onBack, zIndex }) {
         <CredentialSlider
           items={items}
           renderMeta={(item) => (
-            <div className="flex flex-col gap-1.5">
+            <div className="flex flex-col gap-2.5">
               <h3 className="stack-mono-meta text-base md:text-xl font-semibold">{item.title}</h3>
               <p className="stack-mono-meta text-xs md:text-sm text-black/80">{item.date}</p>
-              {item.url && (
-                <a
-                  href={item.url}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="stack-mono-meta text-xs underline text-black break-all pt-1"
-                >
-                  {item.url}
-                </a>
-              )}
+              <LiquidGlassLinkButton
+                href={item.url}
+                label="Verify Course"
+                className="mt-1"
+              />
             </div>
           )}
         />

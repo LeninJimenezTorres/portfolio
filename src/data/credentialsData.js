@@ -75,6 +75,7 @@ const RAW_COURSES = [
   { name: "SQL: Creating Tables, Selecting, Inserting, and Deleting Data (Interactive)", date: "Aug 23, 2026", url: "https://app.pluralsight.com/profile/lenin-jimenez", image: coursePdfs.sqlOps },
   { name: "Kotlin: The Big Picture", date: "6 May, 2026", url: "https://app.pluralsight.com/profile/lenin-jimenez", image: coursePdfs.kotlinBigPic },
   { name: "Docker for Software Development: Docker Foundations", date: "16 May, 2026", url: "https://app.pluralsight.com/profile/lenin-jimenez", image: coursePdfs.dockerFoundations },
+  { name: "Docker Basic Concepts and Configuration", date: "2026", url: "", image: coursePdfs.dockerBasic },
   { name: "Getting Started with the Linux Command Line", date: "29 April, 2021", url: "https://app.pluralsight.com/profile/lenin-jimenez", image: coursePdfs.linuxCli },
   { name: "Getting Started with Shell Scripting for Bash and Z Shell", date: "17 April, 2021", url: "https://app.pluralsight.com/profile/lenin-jimenez", image: coursePdfs.shellScripting },
   { name: "CCNA: Enterprise Networking, Security, and Automation", date: "September 06, 2020", url: "https://www.credly.com/badges/3e4e8545-ac79-4a12-97da-a91edaa9458f", image: coursePdfs.ccnaEnterprise },
@@ -87,6 +88,9 @@ const RAW_COURSES = [
   { name: "Write your first code using C# (Get Started with C#, Part 1)", date: "March 8, 2026", url: "https://learn.microsoft.com/api/achievements/share/en-us/LeninJimnezTorres-8845/DUVPF69J?sharingId=AAFBF8CAA9A329B6", image: coursePdfs.csharpFirstP1 },
   { name: "Create and run simple C# console applications (Get started with C#, Part 2)", date: "March 9, 2026", url: "https://learn.microsoft.com/api/achievements/share/en-us/LeninJimnezTorres-8845/YPUWWLKR?sharingId=AAFBF8CAA9A329B6", image: coursePdfs.csharpSimpleP2 },
   { name: "Add logic to C# console applications (Get started with C#, Part 3)", date: "March 10, 2026", url: "https://learn.microsoft.com/api/achievements/share/en-us/LeninJimnezTorres-8845/7BWVRTTZ?sharingId=AAFBF8CAA9A329B6", image: coursePdfs.csharpLogicP3 },
+  { name: "Work with variable data in C# console applications (Get started with C#, Part 4)", date: "March 2026", url: "", image: coursePdfs.csharpVarsP4 },
+  { name: "Create methods in C# console applications (Get started with C#, Part 5)", date: "March 2026", url: "", image: coursePdfs.csharpMethodsP5 },
+  { name: "Debug C# console applications (Get started with C#, Part 6)", date: "March 2026", url: "", image: coursePdfs.csharpDebugP6 },
 ];
 
 let cachedPayload = null;
@@ -135,11 +139,7 @@ export function warmupCredentialsData() {
     }));
   
   const uniqueImages = Array.from(
-    new Set(
-      [...credentials, ...courses]
-        .map((x) => x.image)
-        .filter(Boolean)
-    )
+    new Set([...credentials, ...courses].map((x) => x.image).filter(Boolean))
   );
   
   warmupPromise = Promise.all(uniqueImages.map(preloadImage)).then(() => {
