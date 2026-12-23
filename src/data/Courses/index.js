@@ -1,6 +1,6 @@
 // src/data/Courses/index.js
 
-import csharpLogicP3 from "./Add logic to C# console applications (Get started with C#, Part 3).png";
+import csharpLogicP3 from "./Add logic to C sharp console applications (Get started with C sharp, Part 3).png";
 import agenticStrategy from "./Agentic Strategy.jpeg";
 import androidStudio from "./Android Studio Essential Training.png";
 import betterCommunicator from "./Being a Better Communicator- Grammar, De-jargoning, and Articulation.png";
@@ -8,12 +8,12 @@ import githubCareer from "./Career Essentials in GitHub Professional Certificate
 import ccnaEnterprise from "./CCNA - Enterprise Networking, Security, and Automation.jpeg";
 import ccnaIntro from "./CCNA - Introduction to Networks.jpeg";
 import ccnaSwitching from "./CCNA - Switching, Routing, and Wireless Essentials.jpeg";
-import csharpSimpleP2 from "./Create and run simple C# console applications (Get started with C#, Part 2).png";
-import csharpMethodsP5 from "./Create methods in C# console applications (Get started with C#, Part 5).png";
-import csharpDebugP6 from "./Debug C# console applications (Get started with C#, Part 6).png";
+import csharpSimpleP2 from "./Create and run simple C sharp console applications (Get started with C sharp, Part 2).png";
+import csharpMethodsP5 from "./Create methods in C sharp console applications (Get started with C sharp, Part 5).png";
+import csharpDebugP6 from "./Debug C sharp console applications (Get started with C sharp, Part 6).png";
 import dockerBasic from "./Docker Basic Concepts and Configuration.png";
 import dockerFoundations from "./Docker for Software Development - Docker Foundations.png";
-import csharpFoundational from "./Foundational C# with Microsoft.png";
+import csharpFoundational from "./Foundational C sharp with Microsoft.png";
 import shellScripting from "./Getting Started with Shell Scripting for Bash and Z Shell.png";
 import sqlServerAdmin from "./Getting Started with SQL Server Administration.png";
 import linuxCli from "./Getting Started with the Linux Command Line.png";
@@ -26,8 +26,8 @@ import ghCopilot from "./Practical GitHub Copilot.png";
 import ghProjectMgmt from "./Practical GitHub Project Management and Collaboration.png";
 import responsiveWeb from "./Responsive Web Design.png";
 import sqlOps from "./SQL Operations Interactive Course.png";
-import csharpVarsP4 from "./Work with variable data in C# console applications (Get started with C#, Part 4).png";
-import csharpFirstP1 from "./Write your first code using C# (Get started with C#, Part 1).png";
+import csharpVarsP4 from "./Work with variable data in C sharp console applications (Get started with C sharp, Part 4).png";
+import csharpFirstP1 from "./Write your first code using C sharp (Get started with C sharp, Part 1).png";
 
 export const coursePdfs = {
   csharpLogicP3,
