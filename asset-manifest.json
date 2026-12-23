@@ -1,7 +1,7 @@
 {
   "files": {
     "main.css": "/portfolio/static/css/main.5d880985.css",
-    "main.js": "/portfolio/static/js/main.89481adc.js",
+    "main.js": "/portfolio/static/js/main.4e759e53.js",
     "static/js/946.f1a837db.chunk.js": "/portfolio/static/js/946.f1a837db.chunk.js",
     "static/media/7_cloud_service.glb": "/portfolio/static/media/7_cloud_service.76f593f858563fae8d25.glb",
     "static/media/street.glb": "/portfolio/static/media/street.c78d3be32ceeb48963c1.glb",
@@ -48,14 +48,14 @@
     "static/media/Agentic Strategy.jpeg": "/portfolio/static/media/Agentic Strategy.63acbe5fb2e9bbfd2eea.jpeg",
     "static/media/apple_logo.glb": "/portfolio/static/media/apple_logo.e80c9395336db84db2ed.glb",
     "static/media/5_lego_blocks.glb": "/portfolio/static/media/5_lego_blocks.025edbc3c4af3cf17d5f.glb",
-    "static/media/Write your first code using C\u0000# (Get started with C\u0000#, Part 1).png": "/portfolio/static/media/Write your first code using C# (Get started with C#, Part 1).64ce62caa8377576186b.png",
-    "static/media/Create methods in C\u0000# console applications (Get started with C\u0000#, Part 5).png": "/portfolio/static/media/Create methods in C# console applications (Get started with C#, Part 5).5d1759d70d0c0e2a4fb6.png",
-    "static/media/Create and run simple C\u0000# console applications (Get started with C\u0000#, Part 2).png": "/portfolio/static/media/Create and run simple C# console applications (Get started with C#, Part 2).1b5d5812850d0f4c0044.png",
-    "static/media/Work with variable data in C\u0000# console applications (Get started with C\u0000#, Part 4).png": "/portfolio/static/media/Work with variable data in C# console applications (Get started with C#, Part 4).39d67386d17e5edf474e.png",
-    "static/media/Add logic to C\u0000# console applications (Get started with C\u0000#, Part 3).png": "/portfolio/static/media/Add logic to C# console applications (Get started with C#, Part 3).6de83e8a14574704f64d.png",
-    "static/media/Debug C\u0000# console applications (Get started with C\u0000#, Part 6).png": "/portfolio/static/media/Debug C# console applications (Get started with C#, Part 6).4db76147cd9b8dc4ffd1.png",
+    "static/media/Write your first code using C sharp (Get started with C sharp, Part 1).png": "/portfolio/static/media/Write your first code using C sharp (Get started with C sharp, Part 1).64ce62caa8377576186b.png",
+    "static/media/Create methods in C sharp console applications (Get started with C sharp, Part 5).png": "/portfolio/static/media/Create methods in C sharp console applications (Get started with C sharp, Part 5).5d1759d70d0c0e2a4fb6.png",
+    "static/media/Create and run simple C sharp console applications (Get started with C sharp, Part 2).png": "/portfolio/static/media/Create and run simple C sharp console applications (Get started with C sharp, Part 2).1b5d5812850d0f4c0044.png",
+    "static/media/Work with variable data in C sharp console applications (Get started with C sharp, Part 4).png": "/portfolio/static/media/Work with variable data in C sharp console applications (Get started with C sharp, Part 4).39d67386d17e5edf474e.png",
+    "static/media/Add logic to C sharp console applications (Get started with C sharp, Part 3).png": "/portfolio/static/media/Add logic to C sharp console applications (Get started with C sharp, Part 3).6de83e8a14574704f64d.png",
+    "static/media/Debug C sharp console applications (Get started with C sharp, Part 6).png": "/portfolio/static/media/Debug C sharp console applications (Get started with C sharp, Part 6).4db76147cd9b8dc4ffd1.png",
     "static/media/Responsive Web Design.png": "/portfolio/static/media/Responsive Web Design.399c80a3000aa03793d4.png",
-    "static/media/Foundational C\u0000# with Microsoft.png": "/portfolio/static/media/Foundational C# with Microsoft.ff65bafb169c26e48c40.png",
+    "static/media/Foundational C sharp with Microsoft.png": "/portfolio/static/media/Foundational C sharp with Microsoft.ff65bafb169c26e48c40.png",
     "static/media/God_Body.png": "/portfolio/static/media/God_Body.28e35af52de6478d5940.png",
     "static/media/AboutMe_Code.png": "/portfolio/static/media/AboutMe_Code.4b5ed4eb6d7b9e2fc05a.png",
     "static/media/Adam_Chest.png": "/portfolio/static/media/Adam_Chest.f99170f072ddc3217cd7.png",
@@ -114,11 +114,11 @@
     "static/media/photoshop.png": "/portfolio/static/media/photoshop.96724cf288e7fd077164.png",
     "index.html": "/portfolio/index.html",
     "main.5d880985.css.map": "/portfolio/static/css/main.5d880985.css.map",
-    "main.89481adc.js.map": "/portfolio/static/js/main.89481adc.js.map",
+    "main.4e759e53.js.map": "/portfolio/static/js/main.4e759e53.js.map",
     "946.f1a837db.chunk.js.map": "/portfolio/static/js/946.f1a837db.chunk.js.map"
   },
   "entrypoints": [
     "static/css/main.5d880985.css",
-    "static/js/main.89481adc.js"
+    "static/js/main.4e759e53.js"
   ]
 }
