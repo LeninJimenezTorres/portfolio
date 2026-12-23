@@ -2,6 +2,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Z_INDEX_ABOUT_ME_CONTENT } from "../../constants/zIndexComponents";
 import BackButton from "../BackButton";
+import { warmupCredentialsData } from "../../data/credentialsData";
 
 export const ABOUT_ME_CONTENT_FADE_DURATION_MS = 6000;
 
@@ -18,10 +19,11 @@ function CredentialButton({ item, isActive, onSelect }) {
     <button
       type="button"
       aria-pressed={isActive}
+      aria-expanded={isActive}
       onClick={() => onSelect?.(item.id)}
       className={`${TAG_CLASS} text-[11px] md:text-xs font-medium px-4 py-2.5 border transition-colors duration-200 cursor-pointer select-none inline-flex items-center gap-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-black ${
         isActive
-          ? 'bg-black text-black border-black'
+          ? 'bg-black text-white border-black'
           : 'bg-white/60 text-black/85 border-black hover:text-white hover:border-white hover:bg-black'
       }`}
     >
@@ -34,14 +36,20 @@ function CredentialButton({ item, isActive, onSelect }) {
 function AboutMeContent({
                           activeItemId = null,
                           onSelectCredential,
-                          onBack
+                          onBack,
                         }) {
   const containerRef = useRef(null);
   const [isVisible, setIsVisible] = useState(false);
+  const hasWarmedRef = useRef(false);
   
   useEffect(() => {
     const rafId = window.requestAnimationFrame(() => {
       setIsVisible(true);
+      
+      if (!hasWarmedRef.current) {
+        hasWarmedRef.current = true;
+        warmupCredentialsData();
+      }
     });
     
     return () => window.cancelAnimationFrame(rafId);
@@ -62,7 +70,7 @@ function AboutMeContent({
       }`}
     >
       <div className="flex flex-col flex-1 gap-6">
-        <div className="card-fade-text stack-serif w-full flex flex-col flex-[0.1] bg-transparent justify-center items-end px-6">
+        <div className="card-fade-text stack-serif w-full flex flex-col flex-[0.1] bg-transparent justify-center items-end px-6 pointer-events-auto">
           <BackButton
             title="Professional Credentials"
             onClick={onBack}
@@ -90,10 +98,8 @@ function AboutMeContent({
         </div>
         
         <nav
-          aria-label="Profesional credentials"
-          className={`flex flex-wrap flex-[0.5] items-center gap-3 md:gap-4 justify-between px-20 ${
-            isVisible ? 'pointer-events-auto' : 'pointer-events-none'
-          }`}
+          aria-label="Professional credentials"
+          className="flex flex-wrap flex-[0.5] items-center gap-3 md:gap-4 justify-between px-20 pointer-events-auto"
         >
           {CREDENTIAL_ITEMS.map((item) => (
             <CredentialButton

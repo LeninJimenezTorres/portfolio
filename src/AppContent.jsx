@@ -11,6 +11,7 @@ import {
   Z_INDEX_STACK_SELECTOR,
   Z_INDEX_CREATION_OF_ADAM,
   Z_INDEX_ABOUT_ME,
+  Z_INDEX_ABOUT_ME_CONTENT,
 } from "./constants/zIndexComponents";
 import { DISPLAY_HEIGHT, DISPLAY_WIDTH } from "./constants/Metrics";
 import { SEPIA_VIEW_HOLD_SEC } from "./components/introduction/Intro";
@@ -18,6 +19,10 @@ import StackSelector from "./components/stackSelector/StackSelector";
 import AboutMe from "./components/aboutMe/AboutMe";
 import { Hero } from "./components";
 import AboutMeContent from "./components/aboutMeContent/AboutMeContent";
+import Studies from "./components/studies/Studies";
+import Credentials from "./components/credentials/Credentials";
+import Courses from "./components/courses/Courses";
+import { warmupCredentialsData } from "./data/credentialsData";
 import { SectionErrorBoundary } from "./components/sectionBoundary/SectionErrorBoundary";
 import { MusicPlayerProvider } from "./components/musicPlayer/MusicPlayer";
 import { MusicStartupDialog } from "./components/musicPlayer/MusicStartupDialog";
@@ -25,6 +30,7 @@ import { MusicStartupDialog } from "./components/musicPlayer/MusicStartupDialog"
 gsap.registerPlugin(ScrollToPlugin);
 
 const STACK_REVEAL_DELAY_MS = 2000;
+const CREDENTIAL_VIEW_Z_INDEX = Z_INDEX_ABOUT_ME_CONTENT + 1;
 
 const CreationOfAdam = React.lazy(() =>
   import("./components/creationOfAdam/CreationOfAdam")
@@ -67,6 +73,31 @@ function AppContent() {
   const aboutMeTweenRef = useRef(null);
   
   const [showAboutMeContent, setShowAboutMeContent] = useState(false);
+  const [activeCredentialView, setActiveCredentialView] = useState(null);
+  const [visitedCredentialViews, setVisitedCredentialViews] = useState(
+    () => new Set()
+  );
+  
+  // Calienta y memoriza datos + imágenes solo cuando AboutMeContent ya está visible
+  useEffect(() => {
+    if (!showAboutMeContent) return undefined;
+    warmupCredentialsData();
+    return undefined;
+  }, [showAboutMeContent]);
+  
+  const handleSelectCredential = useCallback((id) => {
+    setActiveCredentialView(id);
+    setVisitedCredentialViews((prev) => {
+      if (prev.has(id)) return prev;
+      const next = new Set(prev);
+      next.add(id);
+      return next;
+    });
+  }, []);
+  
+  const handleBackFromCredentialView = useCallback(() => {
+    setActiveCredentialView(null);
+  }, []);
   
   const handleOpenCredentials = useCallback(() => {
     aboutMeTweenRef.current?.kill();
@@ -91,6 +122,7 @@ function AppContent() {
   
   const handleCloseCredentials = useCallback(() => {
     aboutMeTweenRef.current?.kill();
+    setActiveCredentialView(null);
     setShowAboutMeContent(false);
     
     const startY = yPositionAboutMe < 100 ? yPositionAboutMe : 0;
@@ -133,7 +165,6 @@ function AppContent() {
     }
   }, [hasLoadedStackOnce]);
   
-  // Espera 2s después de que CreationOfAdam termine su animación
   useEffect(() => {
     if (!adamAnimationFinished || delayAfterAdamFinished) {
       return undefined;
@@ -149,14 +180,12 @@ function AppContent() {
     };
   }, [adamAnimationFinished, delayAfterAdamFinished]);
   
-  // Marca la primera carga completa cuando los modelos GLTF terminan
   useEffect(() => {
     if (stackRequested && stackLoadProgress >= 100 && !hasLoadedStackOnce) {
       setHasLoadedStackOnce(true);
     }
   }, [stackRequested, stackLoadProgress, hasLoadedStackOnce]);
   
-  // Muestra StackSelector solo cuando la animación de CreationOfAdam + 2s terminó Y los modelos están listos
   useEffect(() => {
     if (!stackRequested || !delayAfterAdamFinished) {
       return undefined;
@@ -258,6 +287,8 @@ function AppContent() {
   const stackLayerZIndex = showStackSelector
     ? Z_INDEX_STACK_SELECTOR
     : Z_INDEX_BASE;
+  const shouldKeepAboutMeContentMounted =
+    showAboutMeContent || activeCredentialView !== null;
   
   return (
     <MusicPlayerProvider>
@@ -351,10 +382,35 @@ function AppContent() {
           </SectionErrorBoundary>
         </div>
         
-        {showAboutMeContent && (
+        {shouldKeepAboutMeContentMounted && (
           <AboutMeContent
-            onSelectCredential={(id) => console.log(id)}
+            activeItemId={activeCredentialView}
+            onSelectCredential={handleSelectCredential}
             onBack={handleCloseCredentials}
+          />
+        )}
+        
+        {visitedCredentialViews.has("studies") && (
+          <Studies
+            isOpen={activeCredentialView === "studies"}
+            onBack={handleBackFromCredentialView}
+            zIndex={CREDENTIAL_VIEW_Z_INDEX}
+          />
+        )}
+        
+        {visitedCredentialViews.has("certifications") && (
+          <Credentials
+            isOpen={activeCredentialView === "certifications"}
+            onBack={handleBackFromCredentialView}
+            zIndex={CREDENTIAL_VIEW_Z_INDEX}
+          />
+        )}
+        
+        {visitedCredentialViews.has("courses") && (
+          <Courses
+            isOpen={activeCredentialView === "courses"}
+            onBack={handleBackFromCredentialView}
+            zIndex={CREDENTIAL_VIEW_Z_INDEX}
           />
         )}
         

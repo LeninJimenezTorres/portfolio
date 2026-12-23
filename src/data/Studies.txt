@@ -1,0 +1,8 @@
+{
+    {
+        title: "Mechatronic Engineer",
+        period: "2014-2019",
+        status: ""graduated,
+        university: "Army Forced University ESPE",
+    }
+}
