@@ -16,30 +16,20 @@ import godArm from "../../assets/CreationOfAdam/God_Arm.png";
 import godHandForearm from "../../assets/CreationOfAdam/God_Hand_Forearm.png";
 import { useIsExposed } from "../stackSelector/useIsExposed";
 import useContainerMetrics from "../../hooks/useContainerMetrics";
+import { useProgressiveLayerKeys } from "./useProgressiveLayerKeys";
 
-/**
- * ============================================================================
- * VARIABLES GLOBALES DE ZOOM INICIAL
- * ============================================================================
- */
 export const ZOOM_ENABLED = true;
-export const ZOOM_START_SCALE = 5; // 500%
-export const ZOOM_END_SCALE = 1; // 100% (tamaño original)
-export const ZOOM_DELAY_SEC = 1; // Tiempo de lanzamiento (segundos)
-export const ZOOM_DURATION_SEC = 7; // Duración de la reducción (segundos)
-export const ZOOM_ORIGIN = "50% 36%"; // Punto central del componente
+export const ZOOM_START_SCALE = 5;
+export const ZOOM_END_SCALE = 1;
+export const ZOOM_DELAY_SEC = 1;
+export const ZOOM_DURATION_SEC = 7;
+export const ZOOM_ORIGIN = "50% 36%";
 
-/**
- * ============================================================================
- * CONFIGURACIÓN DECLARATIVA DE LA ESCENA
- * ============================================================================
- */
 export const SCENE_CONFIG = {
   aspectRatio: "21 / 10",
   
   progressiveLoading: {
     enabled: true,
-    // Orden por prioridad de red para no saturar conexiones iniciales en móvil/GH Pages
     priorityOrder: [
       "background",
       "adamBody",
@@ -109,8 +99,6 @@ export const SCENE_CONFIG = {
       phase: 0,
       parent: null,
     },
-    
-    // --- BLOQUE IZQUIERDO: ADAM ---
     adamBody: {
       src: adamBody,
       alt: "Cuerpo y piernas de Adam",
@@ -190,13 +178,11 @@ export const SCENE_CONFIG = {
       pivot: [47.5, 15.5],
       baseOffset: [0, 0],
       rotRange: 3.6,
-      moveRange: [0.13, 0.10],
+      moveRange: [0.13, 0.1],
       periodSec: 8.5,
       phase: 3.3,
       parent: "adamForearm",
     },
-    
-    // --- BLOQUE DERECHO: MANTO, ÁNGELES Y DIOS ---
     godBackground: {
       src: godBackground,
       alt: "Manto y ángeles",
@@ -309,33 +295,6 @@ function usePrefersReducedMotion() {
   return reduced;
 }
 
-function useProgressiveLayerKeys(enabled, isVisible) {
-  const priorityList = SCENE_CONFIG.progressiveLoading.priorityOrder;
-  const [unlockedCount, setUnlockedCount] = useState(() =>
-    enabled ? Math.min(3, priorityList.length) : priorityList.length
-  );
-  
-  useEffect(() => {
-    if (!enabled) {
-      setUnlockedCount(priorityList.length);
-      return undefined;
-    }
-    if (!isVisible) return undefined;
-    if (unlockedCount >= priorityList.length) return undefined;
-    
-    const timer = window.setTimeout(() => {
-      setUnlockedCount((c) => Math.min(c + 2, priorityList.length));
-    }, SCENE_CONFIG.progressiveLoading.staggerMs);
-    
-    return () => window.clearTimeout(timer);
-  }, [enabled, isVisible, unlockedCount, priorityList.length]);
-  
-  return useMemo(() => {
-    const activeSet = new Set(priorityList.slice(0, unlockedCount));
-    return ALL_LAYER_KEYS.filter((key) => activeSet.has(key));
-  }, [priorityList, unlockedCount]);
-}
-
 const SceneLayer = React.memo(function SceneLayer({ layerKey, registerRef }) {
   const cfg = SCENE_CONFIG.layers[layerKey];
   const objectFit = cfg.fit ?? (layerKey === "background" ? "cover" : "contain");
@@ -370,6 +329,7 @@ function CreationOfAdam({
                           onZoomOutComplete,
                           onReturnToScene,
                           showReturnToScene = false,
+                          onLoadProgress,
                         }) {
   const rootRef = useRef(null);
   const layerRefs = useRef({});
@@ -388,13 +348,75 @@ function CreationOfAdam({
   const prefersReducedMotion = usePrefersReducedMotion();
   const visibleLayerKeys = useProgressiveLayerKeys(
     SCENE_CONFIG.progressiveLoading.enabled,
-    isVisible
+    isVisible,
+    SCENE_CONFIG.progressiveLoading.priorityOrder,
+    ALL_LAYER_KEYS,
+    SCENE_CONFIG.progressiveLoading.staggerMs
   );
   
   const activeLayerSet = useMemo(
     () => new Set(visibleLayerKeys),
     [visibleLayerKeys]
   );
+  
+  // Precarga automática de todas las capas al montar y reporta progreso (0-100)
+  useEffect(() => {
+    let cancelled = false;
+    const keys = SCENE_CONFIG.progressiveLoading.priorityOrder;
+    const total = keys.length;
+    if (total === 0) {
+      onLoadProgress?.(100);
+      return undefined;
+    }
+    
+    let settled = 0;
+    const imgs = [];
+    
+    const markSettled = () => {
+      settled += 1;
+      if (!cancelled) {
+        onLoadProgress?.(Math.min(100, Math.round((settled / total) * 100)));
+      }
+    };
+    
+    onLoadProgress?.(0);
+    
+    keys.forEach((key) => {
+      const src = SCENE_CONFIG.layers[key]?.src;
+      if (!src) {
+        markSettled();
+        return;
+      }
+      
+      const img = new Image();
+      img.decoding = "async";
+      let done = false;
+      const finish = () => {
+        if (done) return;
+        done = true;
+        markSettled();
+      };
+      
+      img.onload = () => {
+        if (typeof img.decode === "function") {
+          img.decode().then(finish, finish);
+        } else {
+          finish();
+        }
+      };
+      img.onerror = finish;
+      img.src = src;
+      imgs.push(img);
+    });
+    
+    return () => {
+      cancelled = true;
+      imgs.forEach((img) => {
+        img.onload = null;
+        img.onerror = null;
+      });
+    };
+  }, [onLoadProgress]);
   
   const shouldAnimate =
     SCENE_CONFIG.master.enabled &&
@@ -407,7 +429,6 @@ function CreationOfAdam({
     onZoomOutComplete?.();
   }, [onZoomOutComplete]);
   
-  // Lanza el zoom-out únicamente cuando el componente está enfocado/expuesto
   useEffect(() => {
     if (!ZOOM_ENABLED || zoomStarted) return undefined;
     if (SCENE_CONFIG.master.respectReducedMotion && prefersReducedMotion) {
@@ -423,7 +444,6 @@ function CreationOfAdam({
     return () => window.clearTimeout(timer);
   }, [isExposed, zoomStarted, prefersReducedMotion]);
   
-  // Respaldo por si prefers-reduced-motion está activo o el navegador omite transitionend
   useEffect(() => {
     if (!zoomStarted || zoomCompletedRef.current) return undefined;
     
@@ -538,7 +558,6 @@ function CreationOfAdam({
         : SCENE_CONFIG.responsive.rotateOnPortrait && isPortrait;
     const angleDeg = rotate ? SCENE_CONFIG.responsive.portraitAngleDeg : 0;
     
-    // En contenedores cuadrados/verticales sin rotación forzada, evitamos mezclar height:100% con aspect-ratio
     if (rotate && SCENE_CONFIG.responsive.fillPortraitScreen && width > 0) {
       return {
         position: "absolute",
@@ -653,20 +672,20 @@ function CreationOfAdam({
             ))}
           </div>
           
-            <button
-              type="button"
-              aria-pressed={showReturnToScene}
-              onClick={onReturnToScene}
-              style={{
-                position: "fixed",
-                top: "16px",
-                right: "16px",
-                zIndex: 999,
-              }}
-              className="px-3 py-1.5 rounded bg-slate-950/85 text-slate-100 border border-white/20 text-xs font-mono uppercase tracking-wider hover:bg-slate-900 cursor-pointer"
-            >
-              Return to Scene
-            </button>
+          <button
+            type="button"
+            aria-pressed={showReturnToScene}
+            onClick={onReturnToScene}
+            style={{
+              position: "fixed",
+              top: "16px",
+              right: "16px",
+              zIndex: 999,
+            }}
+            className="px-3 py-1.5 rounded bg-slate-950/85 text-slate-100 border border-white/20 text-xs font-mono uppercase tracking-wider hover:bg-slate-900 cursor-pointer"
+          >
+            Return to Scene
+          </button>
           
           <div
             className="creation-of-adam-group creation-of-adam-group--god"

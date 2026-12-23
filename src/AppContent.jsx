@@ -52,6 +52,7 @@ function AppContent() {
   const { setHeroYPosition, setIntroYPosition } = useAnimationContext();
   
   const [showMusicPrompt, setShowMusicPrompt] = useState(true);
+  const [adamLoadProgress, setAdamLoadProgress] = useState(0);
   
   const [yPositionAboutMe, setYPositionAboutMe] = useState(100);
   const aboutMeTweenRef = useRef(null);
@@ -225,7 +226,10 @@ function AppContent() {
         >
           <SectionErrorBoundary>
             <Suspense fallback={<LayerFallback />}>
-              <Hero scrollFunc={handleHeroScroll} />
+              <Hero
+                scrollFunc={handleHeroScroll}
+                loadProgress={adamLoadProgress}
+              />
             </Suspense>
           </SectionErrorBoundary>
         </div>
@@ -241,6 +245,7 @@ function AppContent() {
                 onZoomOutComplete={handleZoomOutComplete}
                 onReturnToScene={handleReturnToScene}
                 showReturnToScene={hasCompletedInitialZoom && !showStackSelector}
+                onLoadProgress={setAdamLoadProgress}
               />
             </Suspense>
           </SectionErrorBoundary>

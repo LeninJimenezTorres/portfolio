@@ -1,75 +1,21 @@
-import React, { useState, useRef, useEffect } from 'react';
-import { stylesVariable } from '../../menustyles';
-import { Z_INDEX_HERO } from '../../constants/zIndexComponents';
+// src/components/hero/Hero.jsx
+
+import React, { useState } from "react";
+import { stylesVariable } from "../../menustyles";
+import { Z_INDEX_HERO } from "../../constants/zIndexComponents";
 import SliderButton from "./components/SliderButton";
 import VideoHero from "./components/VideoHero";
 
-const MIN_VIDEO_OPACITY = 15;
-
-const Hero = ({ scrollFunc }) => {
-  const [clickedOnce, setClickedOnce] = useState(false);
-  const [progress, setProgress] = useState(MIN_VIDEO_OPACITY);
-  const intervalRef = useRef(null);
-  const decayRef = useRef(null);
+const Hero = ({ scrollFunc, loadProgress = 0 }) => {
+  const [launched, setLaunched] = useState(false);
+  const clampedProgress = Math.max(0, Math.min(100, loadProgress));
+  const isReady = clampedProgress >= 100;
   
-  const handleScroll = () => {
-    if (clickedOnce) return;
-    setClickedOnce(true);
-    scrollFunc();
+  const handleGo = () => {
+    if (!isReady || launched) return;
+    setLaunched(true);
+    scrollFunc?.();
   };
-  
-  const startPress = () => {
-    if (intervalRef.current || clickedOnce) return;
-    
-    if (decayRef.current) {
-      clearInterval(decayRef.current);
-      decayRef.current = null;
-    }
-    
-    intervalRef.current = setInterval(() => {
-      setProgress((prev) => {
-        if (prev >= 100) {
-          clearInterval(intervalRef.current);
-          intervalRef.current = null;
-          handleScroll();
-          
-          return 100;
-        }
-        return prev + 4;
-      });
-    }, 100);
-  };
-  
-  const cancelPress = () => {
-    if (intervalRef.current) {
-      clearInterval(intervalRef.current);
-      intervalRef.current = null;
-    }
-    
-    if (!decayRef.current) {
-      decayRef.current = setInterval(() => {
-        setProgress((prev) => {
-          if (prev <= MIN_VIDEO_OPACITY) {
-            clearInterval(decayRef.current);
-            decayRef.current = null;
-            return MIN_VIDEO_OPACITY;
-          }
-          if (prev < 100) {
-            return prev - 3;
-          } else {
-            return prev;
-          }
-        });
-      }, 50);
-    }
-  };
-  
-  useEffect(() => {
-    return () => {
-      clearInterval(intervalRef.current);
-      clearInterval(decayRef.current);
-    };
-  }, []);
   
   return (
     <section className="absolute w-screen h-screen mx-auto bg-white">
@@ -80,31 +26,46 @@ const Hero = ({ scrollFunc }) => {
         <h1 className={`${stylesVariable.heroHeadText} font-mono text-black`}>
           Software & AI Engineer
         </h1>
-        <p className={`${stylesVariable.heroSubText} mt-2 text-white-200`} style={{ opacity: progress / 100 }}>
+        <p
+          className={`${stylesVariable.heroSubText} mt-2 text-white-200`}
+          style={{ opacity: clampedProgress / 100 }}
+        >
           More than just a developer.
         </p>
       </div>
       
       <div
         className="absolute xs:bottom-10 bottom-32 w-full flex justify-center items-center"
-        style={{ zIndex: Z_INDEX_HERO, flexDirection: 'column' }}
+        style={{ zIndex: Z_INDEX_HERO, flexDirection: "column" }}
       >
-        <p className="text-xl sm:text-2xl bg-black mt-3 mb-3 font-light" style={{ opacity: (100 - progress) / 100 }}>
-          [Keep pressing]
-        </p>
-        <div
-          onMouseDown={startPress}
-          onMouseUp={cancelPress}
-          onMouseLeave={cancelPress}
-          onTouchStart={startPress}
-          onTouchEnd={cancelPress}
-          className="w-auto flex justify-center items-center"
-          style={{ zIndex: Z_INDEX_HERO, flexDirection: 'column' }}
-        >
-          <SliderButton progress={progress} />
-        </div>
+        {!isReady ? (
+          <>
+            <p
+              className="text-xl sm:text-2xl bg-black mt-3 mb-3 font-light"
+              style={{ opacity: (100 - clampedProgress) / 100 }}
+            >
+              [Loading scene...]
+            </p>
+            <div
+              className="w-auto flex justify-center items-center"
+              style={{ zIndex: Z_INDEX_HERO, flexDirection: "column" }}
+            >
+              <SliderButton progress={clampedProgress} />
+            </div>
+          </>
+        ) : (
+          <button
+            type="button"
+            onClick={handleGo}
+            disabled={launched}
+            className="mt-3 mb-3 px-8 py-3 rounded-full bg-black text-white font-mono text-lg uppercase tracking-widest border border-white/30 hover:bg-neutral-900 cursor-pointer disabled:opacity-60"
+          >
+            Go
+          </button>
+        )}
       </div>
-      <VideoHero progress={progress} />
+      
+      <VideoHero progress={clampedProgress} />
     </section>
   );
 };
