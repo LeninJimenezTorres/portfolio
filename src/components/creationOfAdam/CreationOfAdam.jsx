@@ -17,6 +17,7 @@ import godHandForearm from "../../assets/CreationOfAdam/God_Hand_Forearm.png";
 import { useIsExposed } from "../stackSelector/useIsExposed";
 import useContainerMetrics from "../../hooks/useContainerMetrics";
 import { useProgressiveLayerKeys } from "./useProgressiveLayerKeys";
+import SliderButton from "../hero/components/SliderButton";
 
 export const ZOOM_ENABLED = true;
 export const ZOOM_START_SCALE = 5;
@@ -330,6 +331,8 @@ function CreationOfAdam({
                           onReturnToScene,
                           showReturnToScene = false,
                           onLoadProgress,
+                          stackLoadProgress = 0,
+                          showStackProgress = false,
                         }) {
   const rootRef = useRef(null);
   const layerRefs = useRef({});
@@ -359,7 +362,6 @@ function CreationOfAdam({
     [visibleLayerKeys]
   );
   
-  // Precarga automática de todas las capas al montar y reporta progreso (0-100)
   useEffect(() => {
     let cancelled = false;
     const keys = SCENE_CONFIG.progressiveLoading.priorityOrder;
@@ -705,6 +707,18 @@ function CreationOfAdam({
           </div>
         </div>
       </div>
+      
+      {showStackProgress && (
+        <div
+          className="fixed bottom-8 left-1/2 -translate-x-1/2 pointer-events-none flex flex-col items-center gap-2"
+          style={{ zIndex: 1000 }}
+        >
+          <span className="text-xs sm:text-sm font-mono uppercase tracking-widest bg-black/80 text-white px-3 py-1 rounded">
+            Loading 3D Scene...
+          </span>
+          <SliderButton progress={stackLoadProgress} />
+        </div>
+      )}
     </div>
   );
 }

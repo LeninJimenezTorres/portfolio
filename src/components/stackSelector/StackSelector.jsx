@@ -43,7 +43,6 @@ const MODEL_CONFIGS = [
   AI_SYSTEMS_MODEL_CONFIG,
 ];
 
-// Luz de entorno / ambiente para street.glb (y rebote general de la escena)
 const STREET_AMBIENT_LIGHT_COLOR = 0xcbd5e1;
 const STREET_AMBIENT_LIGHT_GROUND_COLOR = 0x1e293b;
 const STREET_AMBIENT_LIGHT_INTENSITY = 0.45;
@@ -64,10 +63,9 @@ const SPOTLIGHT_LERP_SPEED = 0.08;
 const SCENE_FOG_COLOR = 0x05070d;
 const SCENE_FOG_DENSITY = 0.012;
 
-// Ajuste responsive (solo afecta encuadre en pantallas estrechas)
 const MOBILE_ASPECT_BREAKPOINT = 0.85;
 const MOBILE_MAX_FOV = 68;
-const MOBILE_PULLBACK_FACTOR = 1.35; // >1 aleja la cámara respecto al lookAt en vertical
+const MOBILE_PULLBACK_FACTOR = 1.35;
 
 const ZOOM_STEP_FOV = 6;
 const ZOOM_MIN_FOV = 22;
@@ -107,13 +105,20 @@ function disposeObject(root) {
   });
 }
 
-function StackSelector({ forceStart = false, onOpenCredentials, onSeeIntro }) {
+function StackSelector({
+                         forceStart = false,
+                         onOpenCredentials,
+                         onSeeIntro,
+                         onLoadProgress,
+                       }) {
   const sectionRef = useRef(null);
   const canvasHostRef = useRef(null);
   const isExposed = useIsExposed(sectionRef);
   const shouldStart = forceStart || isExposed;
   const openCredentialsRef = useRef(onOpenCredentials);
   openCredentialsRef.current = onOpenCredentials;
+  const loadProgressRef = useRef(onLoadProgress);
+  loadProgressRef.current = onLoadProgress;
   
   const [stopIndex, setStopIndex] = useState(0);
   const stopIndexRef = useRef(0);
@@ -252,6 +257,19 @@ function StackSelector({ forceStart = false, onOpenCredentials, onSeeIntro }) {
     let aboutMeSprite = null;
     const loader = new GLTFLoader();
     
+    const totalModels = 1 + MODEL_CONFIGS.length;
+    let settledModels = 0;
+    loadProgressRef.current?.(0);
+    
+    const markModelSettled = () => {
+      settledModels += 1;
+      if (!disposed) {
+        loadProgressRef.current?.(
+          Math.min(100, Math.round((settledModels / totalModels) * 100))
+        );
+      }
+    };
+    
     loader.load(
       STREET_SCENE_MODEL_CONFIG.url,
       (gltf) => {
@@ -265,9 +283,10 @@ function StackSelector({ forceStart = false, onOpenCredentials, onSeeIntro }) {
         streetRoot.scale.setScalar(STREET_SCENE_MODEL_CONFIG.scale);
         scene.add(streetRoot);
         loadedRoots.push(streetRoot);
+        markModelSettled();
       },
       undefined,
-      () => {}
+      () => markModelSettled()
     );
     
     MODEL_CONFIGS.forEach((cfg) => {
@@ -306,9 +325,10 @@ function StackSelector({ forceStart = false, onOpenCredentials, onSeeIntro }) {
           root.scale.setScalar(cfg.scale);
           scene.add(root);
           loadedRoots.push(root);
+          markModelSettled();
         },
         undefined,
-        () => {}
+        () => markModelSettled()
       );
     });
     
@@ -509,7 +529,6 @@ function StackSelector({ forceStart = false, onOpenCredentials, onSeeIntro }) {
       
       <div ref={canvasHostRef} className="relative z-0 w-full h-full" />
       
-      {/* Zoom +/- permanente en esquina superior izquierda */}
       <div className="absolute top-4 left-4 z-20 flex items-center gap-1">
         <button
           type="button"
@@ -529,7 +548,6 @@ function StackSelector({ forceStart = false, onOpenCredentials, onSeeIntro }) {
         </button>
       </div>
       
-      {/* Toggle See Intro en esquina superior derecha */}
       {onSeeIntro && (
         <button
           type="button"
@@ -541,7 +559,6 @@ function StackSelector({ forceStart = false, onOpenCredentials, onSeeIntro }) {
         </button>
       )}
       
-      {/* Flechas Prev / Next cerca del bottom */}
       <div className="absolute bottom-16 left-1/2 -translate-x-1/2 z-20 flex items-center gap-3">
         <button
           type="button"

@@ -1,6 +1,6 @@
 // src/AppContent.jsx
 import "./App.css";
-import React, { Suspense, useCallback, useRef, useState } from "react";
+import React, { Suspense, useCallback, useEffect, useRef, useState } from "react";
 import { gsap } from "gsap";
 import { ScrollToPlugin } from "gsap/ScrollToPlugin";
 import { useAnimationContext } from "./context/AnimationContext";
@@ -23,6 +23,8 @@ import { MusicPlayerProvider } from "./components/musicPlayer/MusicPlayer";
 import { MusicStartupDialog } from "./components/musicPlayer/MusicStartupDialog";
 
 gsap.registerPlugin(ScrollToPlugin);
+
+const STACK_REVEAL_DELAY_MS = 2000;
 
 const CreationOfAdam = React.lazy(() =>
   import("./components/creationOfAdam/CreationOfAdam")
@@ -53,6 +55,13 @@ function AppContent() {
   
   const [showMusicPrompt, setShowMusicPrompt] = useState(true);
   const [adamLoadProgress, setAdamLoadProgress] = useState(0);
+  
+  const [stackRequested, setStackRequested] = useState(false);
+  const [stackLoadProgress, setStackLoadProgress] = useState(0);
+  const [hasLoadedStackOnce, setHasLoadedStackOnce] = useState(false);
+  const [adamAnimationFinished, setAdamAnimationFinished] = useState(false);
+  const [delayAfterAdamFinished, setDelayAfterAdamFinished] = useState(false);
+  const revealTimerRef = useRef(null);
   
   const [yPositionAboutMe, setYPositionAboutMe] = useState(100);
   const aboutMeTweenRef = useRef(null);
@@ -107,16 +116,56 @@ function AppContent() {
   
   const [showStackSelector, setShowStackSelector] = useState(false);
   const [hasCompletedInitialZoom, setHasCompletedInitialZoom] = useState(false);
+  
   const handleZoomOutComplete = useCallback(() => {
     setHasCompletedInitialZoom(true);
-    setShowStackSelector(true);
+    setAdamAnimationFinished(true);
   }, []);
+  
   const handleSeeIntro = useCallback(() => {
     setShowStackSelector(false);
   }, []);
+  
   const handleReturnToScene = useCallback(() => {
-    setShowStackSelector(true);
-  }, []);
+    setStackRequested(true);
+    if (hasLoadedStackOnce) {
+      setShowStackSelector(true);
+    }
+  }, [hasLoadedStackOnce]);
+  
+  // Espera 2s después de que CreationOfAdam termine su animación
+  useEffect(() => {
+    if (!adamAnimationFinished || delayAfterAdamFinished) {
+      return undefined;
+    }
+    revealTimerRef.current = window.setTimeout(() => {
+      setDelayAfterAdamFinished(true);
+    }, STACK_REVEAL_DELAY_MS);
+    return () => {
+      if (revealTimerRef.current !== null) {
+        window.clearTimeout(revealTimerRef.current);
+        revealTimerRef.current = null;
+      }
+    };
+  }, [adamAnimationFinished, delayAfterAdamFinished]);
+  
+  // Marca la primera carga completa cuando los modelos GLTF terminan
+  useEffect(() => {
+    if (stackRequested && stackLoadProgress >= 100 && !hasLoadedStackOnce) {
+      setHasLoadedStackOnce(true);
+    }
+  }, [stackRequested, stackLoadProgress, hasLoadedStackOnce]);
+  
+  // Muestra StackSelector solo cuando la animación de CreationOfAdam + 2s terminó Y los modelos están listos
+  useEffect(() => {
+    if (!stackRequested || !delayAfterAdamFinished) {
+      return undefined;
+    }
+    if (hasLoadedStackOnce || stackLoadProgress >= 100) {
+      setShowStackSelector(true);
+    }
+    return undefined;
+  }, [stackRequested, delayAfterAdamFinished, hasLoadedStackOnce, stackLoadProgress]);
   
   const scrollDown = useCallback(
     (ref, duration = 4, yValue = 0, delay = 0) => {
@@ -153,6 +202,7 @@ function AppContent() {
   );
   
   const handleHeroScroll = useCallback(() => {
+    setStackRequested(true);
     scrollDown(topRef, 4, resolveDynamicHeight(topRef));
   }, [scrollDown]);
   
@@ -204,6 +254,11 @@ function AppContent() {
     });
   }, [xPositionMobileDev]);
   
+  const shouldMountStack = stackRequested || showStackSelector;
+  const stackLayerZIndex = showStackSelector
+    ? Z_INDEX_STACK_SELECTOR
+    : Z_INDEX_BASE;
+  
   return (
     <MusicPlayerProvider>
       <MusicStartupDialog
@@ -246,23 +301,30 @@ function AppContent() {
                 onReturnToScene={handleReturnToScene}
                 showReturnToScene={hasCompletedInitialZoom && !showStackSelector}
                 onLoadProgress={setAdamLoadProgress}
+                stackLoadProgress={stackLoadProgress}
+                showStackProgress={stackRequested && !hasLoadedStackOnce}
               />
             </Suspense>
           </SectionErrorBoundary>
         </div>
         
-        {showStackSelector && (
+        {shouldMountStack && (
           <div
             className="bg-transparent bg-cover bg-no-repeat bg-center w-screen h-screen"
-            style={{ position: "fixed", zIndex: Z_INDEX_STACK_SELECTOR }}
+            style={{
+              position: "fixed",
+              zIndex: stackLayerZIndex,
+              pointerEvents: showStackSelector ? "auto" : "none",
+            }}
             ref={stackSelectorRef}
           >
             <SectionErrorBoundary>
               <Suspense fallback={<LayerFallback />}>
                 <StackSelector
-                  forceStart={showStackSelector}
+                  forceStart={shouldMountStack}
                   onOpenCredentials={handleOpenCredentials}
                   onSeeIntro={handleSeeIntro}
+                  onLoadProgress={setStackLoadProgress}
                   onSelectStack={(id) => {
                     if (id === "mobile") handleOpenMobileDev();
                   }}
