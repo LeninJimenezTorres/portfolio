@@ -47,7 +47,7 @@ export const TOUR_STOPS = [
   {
     id: 'server_rack',
     modelKey: 'server_rack',
-    cameraPos: [-4.0, 0, -49.5],
+    cameraPos: [-4.0, 0, -46.5],
     lookAt: [-4.0, 0.1, -50],
     durationSec: 1.05,
   },
