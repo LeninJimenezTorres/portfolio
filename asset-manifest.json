@@ -1,10 +1,12 @@
 {
   "files": {
-    "main.css": "/portfolio/static/css/main.5d880985.css",
-    "main.js": "/portfolio/static/js/main.4e759e53.js",
-    "static/js/946.f1a837db.chunk.js": "/portfolio/static/js/946.f1a837db.chunk.js",
+    "main.css": "/portfolio/static/css/main.6b8a441f.css",
+    "main.js": "/portfolio/static/js/main.eef1658b.js",
+    "static/js/946.e0d41ded.chunk.js": "/portfolio/static/js/946.e0d41ded.chunk.js",
+    "static/media/elevator.glb?url": "/portfolio/static/media/elevator.0855cb62d42bf8716f1e.glb",
     "static/media/7_cloud_service.glb": "/portfolio/static/media/7_cloud_service.76f593f858563fae8d25.glb",
     "static/media/street.glb": "/portfolio/static/media/street.c78d3be32ceeb48963c1.glb",
+    "static/media/build.glb?url": "/portfolio/static/media/build.7bc6b8d80395d6147d33.glb",
     "static/media/10_ai_systems.glb": "/portfolio/static/media/10_ai_systems.997c8a1ae9ce6f3a8746.glb",
     "static/media/sky.mp4": "/portfolio/static/media/sky.983e2711d506ed5810ca.mp4",
     "static/media/9_ai_agent.glb": "/portfolio/static/media/9_ai_agent.78c5ba2ef82c5a4565c7.glb",
@@ -113,12 +115,12 @@
     "static/media/tailwind.png": "/portfolio/static/media/tailwind.3a8d1dafe2392b3003a9.png",
     "static/media/photoshop.png": "/portfolio/static/media/photoshop.96724cf288e7fd077164.png",
     "index.html": "/portfolio/index.html",
-    "main.5d880985.css.map": "/portfolio/static/css/main.5d880985.css.map",
-    "main.4e759e53.js.map": "/portfolio/static/js/main.4e759e53.js.map",
-    "946.f1a837db.chunk.js.map": "/portfolio/static/js/946.f1a837db.chunk.js.map"
+    "main.6b8a441f.css.map": "/portfolio/static/css/main.6b8a441f.css.map",
+    "main.eef1658b.js.map": "/portfolio/static/js/main.eef1658b.js.map",
+    "946.e0d41ded.chunk.js.map": "/portfolio/static/js/946.e0d41ded.chunk.js.map"
   },
   "entrypoints": [
-    "static/css/main.5d880985.css",
-    "static/js/main.4e759e53.js"
+    "static/css/main.6b8a441f.css",
+    "static/js/main.eef1658b.js"
   ]
 }
