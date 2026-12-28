@@ -1,20 +1,25 @@
-import {PLAYER_CONFIG} from "../mainScene/MainScene";
-import {useThree} from "@react-three/fiber";
-import {useEffect, useMemo, useRef} from "react";
-import {useFrame} from "react-three-fiber";
+import { PLAYER_CONFIG } from '../mainScene/MainScene';
+import { useFrame, useThree } from '@react-three/fiber';
+import { useEffect, useMemo, useRef } from 'react';
 import * as THREE from 'three';
 
 /**
  * Componente del usuario con físicas (gravedad + colisión contra paredes del elevador)
- * y cámara en primera persona (flechas para moverse, mouse para mirar, scroll para zoom).
+ * y cámara en primera persona (flechas para moverse, mouse para mirar, scroll para zoom,
+ * Q/E para ajustar la altura de los ojos en vivo).
  */
-export default function PlayerController({ cabinRef, config = PLAYER_CONFIG }) {
+export default function PlayerController({
+                                           cabinRef,
+                                           config = PLAYER_CONFIG,
+                                           eyeHeight = config.eyeHeight,
+                                         }) {
   const { camera, gl } = useThree();
   const playerBodyRef = useRef(null);
   
   const localPosRef = useRef(new THREE.Vector3(...config.spawnLocal));
   const velocityYRef = useRef(0);
   const groundedRef = useRef(false);
+  const eyeOffsetRef = useRef(0);
   const yawRef = useRef(0);
   const pitchRef = useRef(0);
   const draggingRef = useRef(false);
@@ -35,6 +40,16 @@ export default function PlayerController({ cabinRef, config = PLAYER_CONFIG }) {
   
   useEffect(() => {
     const onKeyDown = (e) => {
+      if (e.code === 'KeyE') {
+        e.preventDefault();
+        eyeOffsetRef.current = THREE.MathUtils.clamp(eyeOffsetRef.current + 0.1, -1.5, 2.5);
+        return;
+      }
+      if (e.code === 'KeyQ') {
+        e.preventDefault();
+        eyeOffsetRef.current = THREE.MathUtils.clamp(eyeOffsetRef.current - 0.1, -1.5, 2.5);
+        return;
+      }
       if (e.code in keysRef.current) {
         e.preventDefault();
         keysRef.current[e.code] = true;
@@ -147,6 +162,7 @@ export default function PlayerController({ cabinRef, config = PLAYER_CONFIG }) {
     
     const { minX, maxX, minZ, maxZ, floorY, ceilingY } = config.cabinBounds;
     const r = config.radius;
+    const effectiveEyeHeight = Math.max(0.4, eyeHeight + eyeOffsetRef.current);
     
     tempWorldPos.x = THREE.MathUtils.clamp(tempWorldPos.x, minX + r, maxX - r);
     tempWorldPos.z = THREE.MathUtils.clamp(tempWorldPos.z, minZ + r, maxZ - r);
@@ -159,8 +175,8 @@ export default function PlayerController({ cabinRef, config = PLAYER_CONFIG }) {
       groundedRef.current = false;
     }
     
-    if (tempWorldPos.y + config.eyeHeight >= ceilingY) {
-      tempWorldPos.y = ceilingY - config.eyeHeight;
+    if (tempWorldPos.y + effectiveEyeHeight >= ceilingY) {
+      tempWorldPos.y = ceilingY - effectiveEyeHeight;
       if (velocityYRef.current > 0) velocityYRef.current = 0;
     }
     
@@ -174,7 +190,7 @@ export default function PlayerController({ cabinRef, config = PLAYER_CONFIG }) {
     
     tempWorldPos.set(
       localPosRef.current.x,
-      localPosRef.current.y + config.eyeHeight,
+      localPosRef.current.y + effectiveEyeHeight,
       localPosRef.current.z
     );
     cabin.localToWorld(tempWorldPos);

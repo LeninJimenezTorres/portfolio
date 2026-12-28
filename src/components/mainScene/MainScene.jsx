@@ -17,7 +17,7 @@ export const ELEVATOR_IN_BUILD_SCALE = 2;
 
 // --- Constantes globales del jugador / usuario (físicas y cámara en primera persona) ---
 export const PLAYER_CONFIG = {
-  eyeHeight: 1.65,          // Altura de cámara sobre el suelo local de la cabina
+  eyeHeight: 3.95,          // Altura de cámara sobre el suelo local de la cabina
   radius: 0.35,             // Radio de colisión contra paredes
   moveSpeed: 3.4,           // Unidades/seg con flechas
   gravity: 18.0,            // Gravedad hacia el piso de la cabina
@@ -33,10 +33,10 @@ export const PLAYER_CONFIG = {
   cabinBounds: {
     minX: -0.85,
     maxX: 0.85,
-    minZ: -0.85,
-    maxZ: 0.85,
+    minZ: -0.98,
+    maxZ: 1.0,
     floorY: 0,
-    ceilingY: 2.2,
+    ceilingY: 5.2,
   },
 };
 
