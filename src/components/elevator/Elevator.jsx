@@ -15,14 +15,14 @@ export const DOOR_SNAP_EPSILON = 0.005;
 export const ELEVATOR_CAST_SHADOW = true;
 export const ELEVATOR_RECEIVE_SHADOW = true;
 
-// --- Constantes globales de luz interna de cabina ---
-export const CABIN_LIGHT_COLOR = '#fff3dc';
-export const CABIN_LIGHT_INTENSITY = 2.2;
-export const CABIN_LIGHT_DISTANCE = 4.5;
-export const CABIN_LIGHT_DECAY = 1.5;
-export const CABIN_LIGHT_POSITION = [0, 1.85, 0];
-export const CABIN_FILL_AMBIENT_INTENSITY = 0.12;
-export const CABIN_FILL_AMBIENT_COLOR = '#f4f6ff';
+// --- Constantes internas de luz blanca de cabina (no exportadas) ---
+const CABIN_LIGHT_COLOR = '#ffffff';
+const CABIN_LIGHT_INTENSITY = 2.0;
+const CABIN_LIGHT_DISTANCE = 70;
+const CABIN_LIGHT_DECAY = 0.2;
+const CABIN_LIGHT_POSITION = [0, 1.85, 0];
+const CABIN_FILL_AMBIENT_INTENSITY = 0.55;
+const CABIN_FILL_AMBIENT_COLOR = '#ffffff';
 
 // --- Nombres exactos de nodos en elevator.glb ---
 export const ELEVATOR_NODES = {
@@ -51,6 +51,19 @@ export const FLOOR_BUTTON_TO_INDEX = {
   [ELEVATOR_NODES.buttons.ai]: 6,
 };
 
+const CABIN_LIGHT_CONFIG = {
+  color: CABIN_LIGHT_COLOR,
+  intensity: CABIN_LIGHT_INTENSITY,
+  distance: CABIN_LIGHT_DISTANCE,
+  decay: CABIN_LIGHT_DECAY,
+  position: CABIN_LIGHT_POSITION,
+};
+
+const CABIN_AMBIENT_CONFIG = {
+  color: CABIN_FILL_AMBIENT_COLOR,
+  intensity: CABIN_FILL_AMBIENT_INTENSITY,
+};
+
 export const ELEVATOR_CONFIG = {
   scale: ELEVATOR_SCALE,
   position: ELEVATOR_POSITION,
@@ -58,17 +71,8 @@ export const ELEVATOR_CONFIG = {
   doorTravel: DOOR_MAX_TRAVEL_METERS,
   doorSpeed: DOOR_SPEED_UNITS_PER_SEC,
   doorEpsilon: DOOR_SNAP_EPSILON,
-  cabinLight: {
-    color: CABIN_LIGHT_COLOR,
-    intensity: CABIN_LIGHT_INTENSITY,
-    distance: CABIN_LIGHT_DISTANCE,
-    decay: CABIN_LIGHT_DECAY,
-    position: CABIN_LIGHT_POSITION,
-  },
-  cabinAmbient: {
-    color: CABIN_FILL_AMBIENT_COLOR,
-    intensity: CABIN_FILL_AMBIENT_INTENSITY,
-  },
+  cabinLight: CABIN_LIGHT_CONFIG,
+  cabinAmbient: CABIN_AMBIENT_CONFIG,
 };
 
 export function Elevator({
@@ -78,8 +82,8 @@ export function Elevator({
                            doorTravel = ELEVATOR_CONFIG.doorTravel,
                            doorSpeed = ELEVATOR_CONFIG.doorSpeed,
                            doorEpsilon = ELEVATOR_CONFIG.doorEpsilon,
-                           cabinLight = ELEVATOR_CONFIG.cabinLight,
-                           cabinAmbient = ELEVATOR_CONFIG.cabinAmbient,
+                           cabinLight = CABIN_LIGHT_CONFIG,
+                           cabinAmbient = CABIN_AMBIENT_CONFIG,
                            doorState = 'closed', // 'closed' | 'closing' | 'opening' | 'open' | 'stopped'
                            onDoorStateChange,
                            onSelectFloor,

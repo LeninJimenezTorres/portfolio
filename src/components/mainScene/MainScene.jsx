@@ -25,7 +25,7 @@ export const PLAYER_CONFIG = {
   lookSensitivity: 0.003,   // Sensibilidad de rotación con mouse
   minPitch: -Math.PI * 0.45,
   maxPitch: Math.PI * 0.45,
-  minFov: 35,
+  minFov: 85,
   maxFov: 85,
   fovStep: 3,
   spawnLocal: [0, 0.2, 0.4], // Ligeramente elevado para caer y chocar con el suelo
@@ -93,9 +93,9 @@ export const FLOOR_LIGHTS_CONFIG = [
   {
     floor: 0,
     color: '#00f0ff',
-    intensity: 18,
+    intensity: 0,
     fillColor: '#0088aa',
-    fillIntensity: 2.2,
+    fillIntensity: 0,
     y: 3.1,
     spotOffsets: [
       [-3.5, 0, -1.5],
@@ -109,10 +109,10 @@ export const FLOOR_LIGHTS_CONFIG = [
   {
     floor: 1,
     color: '#ff2a85',
-    intensity: 20,
+    intensity: 0,
     fillColor: '#991144',
-    fillIntensity: 2.5,
-    y: 6.7,
+    fillIntensity: 0,
+    y: 26.7,
     spotOffsets: [
       [-3.5, 0, -1.5],
       [3.5, 0, -1.5],
@@ -125,9 +125,9 @@ export const FLOOR_LIGHTS_CONFIG = [
   {
     floor: 2,
     color: '#00ff88',
-    intensity: 20,
+    intensity: 0,
     fillColor: '#008844',
-    fillIntensity: 2.5,
+    fillIntensity: 0,
     y: 10.3,
     spotOffsets: [
       [-3.5, 0, -1.5],
@@ -141,9 +141,9 @@ export const FLOOR_LIGHTS_CONFIG = [
   {
     floor: 3,
     color: '#ffe600',
-    intensity: 20,
+    intensity: 0,
     fillColor: '#998800',
-    fillIntensity: 2.5,
+    fillIntensity: 0,
     y: 13.9,
     spotOffsets: [
       [-3.5, 0, -1.5],
@@ -157,9 +157,9 @@ export const FLOOR_LIGHTS_CONFIG = [
   {
     floor: 4,
     color: '#a855f7',
-    intensity: 22,
+    intensity: 0,
     fillColor: '#581c87',
-    fillIntensity: 2.6,
+    fillIntensity: 0,
     y: 17.5,
     spotOffsets: [
       [-3.5, 0, -1.5],
@@ -173,9 +173,9 @@ export const FLOOR_LIGHTS_CONFIG = [
   {
     floor: 5,
     color: '#ff5e00',
-    intensity: 22,
+    intensity: 0,
     fillColor: '#993300',
-    fillIntensity: 2.6,
+    fillIntensity: 0,
     y: 21.1,
     spotOffsets: [
       [-3.5, 0, -1.5],
@@ -189,9 +189,9 @@ export const FLOOR_LIGHTS_CONFIG = [
   {
     floor: 6,
     color: '#38bdf8',
-    intensity: 24,
+    intensity: 0,
     fillColor: '#0369a1',
-    fillIntensity: 2.8,
+    fillIntensity: 0,
     y: 24.7,
     spotOffsets: [
       [-3.5, 0, -1.5],
