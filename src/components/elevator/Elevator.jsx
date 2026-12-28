@@ -127,9 +127,9 @@ export function Elevator({
     
     let targetTravel = currentTravelRef.current;
     if (doorState === 'opening' || doorState === 'open') {
-      targetTravel = doorTravel;
-    } else if (doorState === 'closing' || doorState === 'closed') {
       targetTravel = 0;
+    } else if (doorState === 'closing' || doorState === 'closed') {
+      targetTravel = doorTravel;
     }
     
     const diff = targetTravel - currentTravelRef.current;
@@ -175,11 +175,11 @@ export function Elevator({
       return; // Intencionalmente sin lógica por ahora
     }
     if (matchedName === ELEVATOR_NODES.buttons.open) {
-      onOpenRequest?.();
+      onCloseRequest?.();
       return;
     }
     if (matchedName === ELEVATOR_NODES.buttons.close) {
-      onCloseRequest?.();
+      onOpenRequest?.();
       return;
     }
     if (matchedName === ELEVATOR_NODES.buttons.stop) {

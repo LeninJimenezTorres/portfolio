@@ -3,9 +3,9 @@ import { useGLTF } from '@react-three/drei';
 import buildModel from '../../assets/models/build/build.glb?url';
 
 // --- Constantes globales de transformación del edificio ---
-export const BUILD_SCALE = 1;
-export const BUILD_POSITION = [-7, 0, 5];
-export const BUILD_ROTATION = [0, Math.PI * 1.6, 0]; // En radianes: [x, y, z]
+export const BUILD_SCALE = 1.2;
+export const BUILD_POSITION = [-7, 0, 15];
+export const BUILD_ROTATION = [0, Math.PI * 0.7, 0]; // En radianes: [x, y, z]
 export const BUILD_CAST_SHADOW = true;
 export const BUILD_RECEIVE_SHADOW = true;
 

@@ -49,12 +49,12 @@ export const DEBUG_AXES_SIZE = 5;
 // --- Constantes globales de desplazamiento vertical por piso ---
 export const FLOOR_HEIGHTS = {
   0: 0,     // Planta baja (entrada)
-  1: 3.6,   // About Me
-  2: 7.2,   // Mobile Development
-  3: 10.8,  // Web Development
-  4: 14.4,  // Backend and Cloud Services
-  5: 18.0,  // Game Development
-  6: 21.6,  // AI Engineering
+  1: 19.9,   // About Me
+  2: 41.1,   // Mobile Development
+  3: 55.1,  // Web Development
+  4: 76.8,  // Backend and Cloud Services
+  5: 91.15,  // Game Development
+  6: 126.9,  // AI Engineering
 };
 
 // --- Constantes globales de mapeo piso -> sección de AppContent ---
