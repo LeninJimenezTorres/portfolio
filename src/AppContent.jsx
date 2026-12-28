@@ -4,6 +4,9 @@ import React, { Suspense, useCallback, useEffect, useRef, useState } from "react
 import { gsap } from "gsap";
 import { ScrollToPlugin } from "gsap/ScrollToPlugin";
 import { Canvas } from "@react-three/fiber";
+import { useGLTF } from "@react-three/drei";
+import buildModelUrl from "./assets/models/build/build.glb?url";
+import elevatorModelUrl from "./assets/models/elevator/elevator.glb?url";
 import { useAnimationContext } from "./context/AnimationContext";
 import {
   Z_INDEX_MOB_SECTION,
@@ -34,6 +37,7 @@ gsap.registerPlugin(ScrollToPlugin);
 const STACK_REVEAL_DELAY_MS = 2000;
 const CREDENTIAL_VIEW_Z_INDEX = Z_INDEX_ABOUT_ME_CONTENT + 1;
 const MAIN_CANVAS_DPR = [1, 1.5];
+const SCENE_MODEL_URLS = [buildModelUrl, elevatorModelUrl];
 
 const CreationOfAdam = React.lazy(() =>
   import("./components/creationOfAdam/CreationOfAdam")
@@ -64,6 +68,7 @@ function AppContent() {
   
   const [showMusicPrompt, setShowMusicPrompt] = useState(true);
   const [adamLoadProgress, setAdamLoadProgress] = useState(0);
+  const [scenePreloadProgress, setScenePreloadProgress] = useState(0);
   
   const [stackRequested, setStackRequested] = useState(false);
   const [stackLoadProgress, setStackLoadProgress] = useState(0);
@@ -80,6 +85,41 @@ function AppContent() {
   const [visitedCredentialViews, setVisitedCredentialViews] = useState(
     () => new Set()
   );
+  
+  // Precarga los modelos 3D de MainScene desde el inicio para sincronizar con Hero
+  useEffect(() => {
+    let cancelled = false;
+    const total = SCENE_MODEL_URLS.length;
+    
+    if (total === 0) {
+      setScenePreloadProgress(100);
+      return undefined;
+    }
+    
+    let completed = 0;
+    setScenePreloadProgress(0);
+    
+    Promise.allSettled(
+      SCENE_MODEL_URLS.map(async (url) => {
+        try {
+          useGLTF.preload(url);
+          const response = await fetch(url, { cache: "force-cache" });
+          if (response.ok) {
+            await response.arrayBuffer();
+          }
+        } finally {
+          completed += 1;
+          if (!cancelled) {
+            setScenePreloadProgress(Math.min(100, Math.round((completed / total) * 100)));
+          }
+        }
+      })
+    );
+    
+    return () => {
+      cancelled = true;
+    };
+  }, []);
   
   // Calienta y memoriza datos + imágenes solo cuando AboutMeContent ya está visible
   useEffect(() => {
@@ -286,6 +326,7 @@ function AppContent() {
     });
   }, [xPositionMobileDev]);
   
+  const combinedHeroProgress = Math.min(adamLoadProgress, scenePreloadProgress);
   const shouldMountStack = stackRequested || showStackSelector;
   const stackLayerZIndex = showStackSelector
     ? Z_INDEX_STACK_SELECTOR
@@ -317,7 +358,7 @@ function AppContent() {
             <Suspense fallback={<LayerFallback />}>
               <Hero
                 scrollFunc={handleHeroScroll}
-                loadProgress={adamLoadProgress}
+                loadProgress={combinedHeroProgress}
               />
             </Suspense>
           </SectionErrorBoundary>

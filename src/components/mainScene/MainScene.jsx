@@ -48,7 +48,7 @@ export const DEBUG_AXES_SIZE = 5;
 
 // --- Constantes globales de desplazamiento vertical por piso ---
 export const FLOOR_HEIGHTS = {
-  0: 0,     // Planta baja (entrada)
+  0: 1.7,     // Planta baja (entrada)
   1: 19.9,   // About Me
   2: 41.1,   // Mobile Development
   3: 55.1,  // Web Development
