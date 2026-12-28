@@ -1,0 +1,219 @@
+import React, { useEffect, useMemo, useRef } from 'react';
+import { useFrame } from '@react-three/fiber';
+import { useGLTF } from '@react-three/drei';
+import * as THREE from 'three';
+import elevatorModel from '../../assets/models/elevator/elevator.glb?url';
+
+// --- Constantes globales de geometría y puertas ---
+export const ELEVATOR_SCALE = 3;
+export const ELEVATOR_POSITION = [0, 0, 0];
+export const ELEVATOR_ROTATION = [0, 0.25, 0];
+export const ELEVATOR_WIDTH_METERS = 2;
+export const DOOR_MAX_TRAVEL_METERS = ELEVATOR_WIDTH_METERS / 2; // 1m por hoja
+export const DOOR_SPEED_UNITS_PER_SEC = 1.6;
+export const DOOR_SNAP_EPSILON = 0.005;
+export const ELEVATOR_CAST_SHADOW = true;
+export const ELEVATOR_RECEIVE_SHADOW = true;
+
+// --- Constantes globales de luz interna de cabina ---
+export const CABIN_LIGHT_COLOR = '#fff3dc';
+export const CABIN_LIGHT_INTENSITY = 2.2;
+export const CABIN_LIGHT_DISTANCE = 4.5;
+export const CABIN_LIGHT_DECAY = 1.5;
+export const CABIN_LIGHT_POSITION = [0, 1.85, 0];
+export const CABIN_FILL_AMBIENT_INTENSITY = 0.12;
+export const CABIN_FILL_AMBIENT_COLOR = '#f4f6ff';
+
+// --- Nombres exactos de nodos en elevator.glb ---
+export const ELEVATOR_NODES = {
+  leftDoor: 'Left_Door',
+  rightDoor: 'Right_Door',
+  buttons: {
+    me: 'Button_Me',
+    mobile: 'Button_Mobile',
+    web: 'Button_Web',
+    backend: 'Button_Backend',
+    game: 'Button_Game',
+    ai: 'Button_Ai',
+    open: 'Button_Open',
+    close: 'Button_Close',
+    stop: 'Button_Stop',
+    sound: 'Button_Sound', // Reservado sin acción por ahora
+  },
+};
+
+export const FLOOR_BUTTON_TO_INDEX = {
+  [ELEVATOR_NODES.buttons.me]: 1,
+  [ELEVATOR_NODES.buttons.mobile]: 2,
+  [ELEVATOR_NODES.buttons.web]: 3,
+  [ELEVATOR_NODES.buttons.backend]: 4,
+  [ELEVATOR_NODES.buttons.game]: 5,
+  [ELEVATOR_NODES.buttons.ai]: 6,
+};
+
+export const ELEVATOR_CONFIG = {
+  scale: ELEVATOR_SCALE,
+  position: ELEVATOR_POSITION,
+  rotation: ELEVATOR_ROTATION,
+  doorTravel: DOOR_MAX_TRAVEL_METERS,
+  doorSpeed: DOOR_SPEED_UNITS_PER_SEC,
+  doorEpsilon: DOOR_SNAP_EPSILON,
+  cabinLight: {
+    color: CABIN_LIGHT_COLOR,
+    intensity: CABIN_LIGHT_INTENSITY,
+    distance: CABIN_LIGHT_DISTANCE,
+    decay: CABIN_LIGHT_DECAY,
+    position: CABIN_LIGHT_POSITION,
+  },
+  cabinAmbient: {
+    color: CABIN_FILL_AMBIENT_COLOR,
+    intensity: CABIN_FILL_AMBIENT_INTENSITY,
+  },
+};
+
+export function Elevator({
+                           scale = ELEVATOR_CONFIG.scale,
+                           position = ELEVATOR_CONFIG.position,
+                           rotation = ELEVATOR_CONFIG.rotation,
+                           doorTravel = ELEVATOR_CONFIG.doorTravel,
+                           doorSpeed = ELEVATOR_CONFIG.doorSpeed,
+                           doorEpsilon = ELEVATOR_CONFIG.doorEpsilon,
+                           cabinLight = ELEVATOR_CONFIG.cabinLight,
+                           cabinAmbient = ELEVATOR_CONFIG.cabinAmbient,
+                           doorState = 'closed', // 'closed' | 'closing' | 'opening' | 'open' | 'stopped'
+                           onDoorStateChange,
+                           onSelectFloor,
+                           onStopElevator,
+                           onOpenRequest,
+                           onCloseRequest,
+                           ...props
+                         }) {
+  const { scene } = useGLTF(elevatorModel);
+  const elevatorScene = useMemo(() => scene.clone(true), [scene]);
+  
+  const leftDoorRef = useRef(null);
+  const rightDoorRef = useRef(null);
+  const leftClosedXRef = useRef(0);
+  const rightClosedXRef = useRef(0);
+  const currentTravelRef = useRef(0); // 0 = cerradas, doorTravel = abiertas
+  
+  useEffect(() => {
+    leftDoorRef.current = null;
+    rightDoorRef.current = null;
+    
+    elevatorScene.traverse((obj) => {
+      if (obj.isMesh) {
+        obj.castShadow = ELEVATOR_CAST_SHADOW;
+        obj.receiveShadow = ELEVATOR_RECEIVE_SHADOW;
+      }
+      if (obj.name === ELEVATOR_NODES.leftDoor) {
+        leftDoorRef.current = obj;
+        leftClosedXRef.current = obj.position.x;
+      }
+      if (obj.name === ELEVATOR_NODES.rightDoor) {
+        rightDoorRef.current = obj;
+        rightClosedXRef.current = obj.position.x;
+      }
+    });
+  }, [elevatorScene]);
+  
+  useFrame((_, rawDelta) => {
+    const delta = Math.min(rawDelta, 0.05);
+    if (doorState === 'stopped') return;
+    
+    let targetTravel = currentTravelRef.current;
+    if (doorState === 'opening' || doorState === 'open') {
+      targetTravel = doorTravel;
+    } else if (doorState === 'closing' || doorState === 'closed') {
+      targetTravel = 0;
+    }
+    
+    const diff = targetTravel - currentTravelRef.current;
+    if (Math.abs(diff) <= doorEpsilon) {
+      currentTravelRef.current = targetTravel;
+      if (doorState === 'opening') onDoorStateChange?.('open');
+      if (doorState === 'closing') onDoorStateChange?.('closed');
+    } else {
+      const step = Math.sign(diff) * Math.min(Math.abs(diff), doorSpeed * delta);
+      currentTravelRef.current = THREE.MathUtils.clamp(
+        currentTravelRef.current + step,
+        0,
+        doorTravel
+      );
+    }
+    
+    // Desplazamiento simétrico en X con tope de colisión en [0, doorTravel]
+    const travel = currentTravelRef.current;
+    if (leftDoorRef.current) {
+      leftDoorRef.current.position.x = leftClosedXRef.current - travel;
+    }
+    if (rightDoorRef.current) {
+      rightDoorRef.current.position.x = rightClosedXRef.current + travel;
+    }
+  });
+  
+  const handlePointerDown = (event) => {
+    event.stopPropagation();
+    let current = event.object;
+    let matchedName = null;
+    
+    while (current) {
+      if (Object.values(ELEVATOR_NODES.buttons).includes(current.name)) {
+        matchedName = current.name;
+        break;
+      }
+      current = current.parent;
+    }
+    
+    if (!matchedName) return;
+    
+    if (matchedName === ELEVATOR_NODES.buttons.sound) {
+      return; // Intencionalmente sin lógica por ahora
+    }
+    if (matchedName === ELEVATOR_NODES.buttons.open) {
+      onOpenRequest?.();
+      return;
+    }
+    if (matchedName === ELEVATOR_NODES.buttons.close) {
+      onCloseRequest?.();
+      return;
+    }
+    if (matchedName === ELEVATOR_NODES.buttons.stop) {
+      onStopElevator?.();
+      return;
+    }
+    
+    const floorIndex = FLOOR_BUTTON_TO_INDEX[matchedName];
+    if (floorIndex !== undefined) {
+      onSelectFloor?.(floorIndex);
+    }
+  };
+  
+  return (
+    <group
+      name="Elevator_Root"
+      scale={scale}
+      position={position}
+      rotation={rotation}
+      dispose={null}
+      onPointerDown={handlePointerDown}
+      {...props}
+    >
+      <ambientLight color={cabinAmbient.color} intensity={cabinAmbient.intensity} />
+      <pointLight
+        name="Cabin_Interior_Light"
+        color={cabinLight.color}
+        intensity={cabinLight.intensity}
+        distance={cabinLight.distance}
+        decay={cabinLight.decay}
+        position={cabinLight.position}
+        castShadow
+      />
+      <primitive object={elevatorScene} />
+    </group>
+  );
+}
+
+useGLTF.preload(elevatorModel);
+
+export default Elevator;
