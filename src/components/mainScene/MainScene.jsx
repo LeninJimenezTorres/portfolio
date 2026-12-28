@@ -25,8 +25,8 @@ export const PLAYER_CONFIG = {
   lookSensitivity: 0.003,   // Sensibilidad de rotación con mouse
   minPitch: -Math.PI * 0.45,
   maxPitch: Math.PI * 0.45,
-  minFov: 85,
-  maxFov: 85,
+  minFov: 1,
+  maxFov: 91,
   fovStep: 3,
   spawnLocal: [0, 0.2, 0.4], // Ligeramente elevado para caer y chocar con el suelo
   // Límites internos aproximados de la cabina en espacio local de Elevator_Root
