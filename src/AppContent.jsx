@@ -3,6 +3,7 @@ import "./App.css";
 import React, { Suspense, useCallback, useEffect, useRef, useState } from "react";
 import { gsap } from "gsap";
 import { ScrollToPlugin } from "gsap/ScrollToPlugin";
+import { Canvas } from "@react-three/fiber";
 import { useAnimationContext } from "./context/AnimationContext";
 import {
   Z_INDEX_MOB_SECTION,
@@ -15,7 +16,7 @@ import {
 } from "./constants/zIndexComponents";
 import { DISPLAY_HEIGHT, DISPLAY_WIDTH } from "./constants/Metrics";
 import { SEPIA_VIEW_HOLD_SEC } from "./components/introduction/Intro";
-import StackSelector from "./components/stackSelector/StackSelector";
+// import StackSelector from "./components/stackSelector/StackSelector";
 import AboutMe from "./components/aboutMe/AboutMe";
 import { Hero } from "./components";
 import AboutMeContent from "./components/aboutMeContent/AboutMeContent";
@@ -26,11 +27,13 @@ import { warmupCredentialsData } from "./data/credentialsData";
 import { SectionErrorBoundary } from "./components/sectionBoundary/SectionErrorBoundary";
 import { MusicPlayerProvider } from "./components/musicPlayer/MusicPlayer";
 import { MusicStartupDialog } from "./components/musicPlayer/MusicStartupDialog";
+import MainScene from "./components/mainScene/MainScene";
 
 gsap.registerPlugin(ScrollToPlugin);
 
 const STACK_REVEAL_DELAY_MS = 2000;
 const CREDENTIAL_VIEW_Z_INDEX = Z_INDEX_ABOUT_ME_CONTENT + 1;
+const MAIN_CANVAS_DPR = [1, 1.5];
 
 const CreationOfAdam = React.lazy(() =>
   import("./components/creationOfAdam/CreationOfAdam")
@@ -352,15 +355,26 @@ function AppContent() {
           >
             <SectionErrorBoundary>
               <Suspense fallback={<LayerFallback />}>
-                <StackSelector
-                  forceStart={shouldMountStack}
-                  onOpenCredentials={handleOpenCredentials}
-                  onSeeIntro={handleSeeIntro}
-                  onLoadProgress={setStackLoadProgress}
-                  onSelectStack={(id) => {
-                    if (id === "mobile") handleOpenMobileDev();
-                  }}
-                />
+                <Canvas shadows={false} dpr={MAIN_CANVAS_DPR} className="w-full h-full">
+                  <MainScene
+                    forceStart={shouldMountStack}
+                    onOpenCredentials={handleOpenCredentials}
+                    onSeeIntro={handleSeeIntro}
+                    onLoadProgress={setStackLoadProgress}
+                    onSelectStack={(id) => {
+                      if (id === "mobile") handleOpenMobileDev();
+                    }}
+                  />
+                </Canvas>
+                {/*<StackSelector*/}
+                {/*  forceStart={shouldMountStack}*/}
+                {/*  onOpenCredentials={handleOpenCredentials}*/}
+                {/*  onSeeIntro={handleSeeIntro}*/}
+                {/*  onLoadProgress={setStackLoadProgress}*/}
+                {/*  onSelectStack={(id) => {*/}
+                {/*    if (id === "mobile") handleOpenMobileDev();*/}
+                {/*  }}*/}
+                {/*/>*/}
               </Suspense>
             </SectionErrorBoundary>
           </div>
