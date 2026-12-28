@@ -1,9 +1,9 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { useFrame } from '@react-three/fiber';
-import { OrbitControls } from '@react-three/drei';
+import { useFrame, useThree } from '@react-three/fiber';
 import * as THREE from 'three';
 import Build, { BUILD_CONFIG } from '../build/Build';
 import Elevator, { ELEVATOR_CONFIG } from '../elevator/Elevator';
+import PlayerController from "../player/PlayerController";
 
 // --- Constantes globales de ubicación del edificio en MainScene ---
 export const BUILD_IN_SCENE_SCALE = BUILD_CONFIG.scale;
@@ -15,26 +15,36 @@ export const ELEVATOR_IN_BUILD_POSITION = [0, -1, 0];
 export const ELEVATOR_IN_BUILD_ROTATION = [0, 0, 0];
 export const ELEVATOR_IN_BUILD_SCALE = 2;
 
-// --- Constantes globales de cámara y controles de inspección (debug) ---
-export const DEBUG_CAMERA_CONTROLS_ENABLED = true;
+// --- Constantes globales del jugador / usuario (físicas y cámara en primera persona) ---
+export const PLAYER_CONFIG = {
+  eyeHeight: 1.65,          // Altura de cámara sobre el suelo local de la cabina
+  radius: 0.35,             // Radio de colisión contra paredes
+  moveSpeed: 3.4,           // Unidades/seg con flechas
+  gravity: 18.0,            // Gravedad hacia el piso de la cabina
+  jumpVelocity: 4.8,        // Impulso opcional con Space
+  lookSensitivity: 0.003,   // Sensibilidad de rotación con mouse
+  minPitch: -Math.PI * 0.45,
+  maxPitch: Math.PI * 0.45,
+  minFov: 35,
+  maxFov: 85,
+  fovStep: 3,
+  spawnLocal: [0, 0.2, 0.4], // Ligeramente elevado para caer y chocar con el suelo
+  // Límites internos aproximados de la cabina en espacio local de Elevator_Root
+  cabinBounds: {
+    minX: -0.85,
+    maxX: 0.85,
+    minZ: -0.85,
+    maxZ: 0.85,
+    floorY: 0,
+    ceilingY: 2.2,
+  },
+};
+
+// --- Constantes globales de inspección (debug) ---
 export const DEBUG_HELPERS_ENABLED = true;
 export const DEBUG_GRID_SIZE = 40;
 export const DEBUG_GRID_DIVISIONS = 40;
 export const DEBUG_AXES_SIZE = 5;
-
-export const ORBIT_CONTROLS_CONFIG = {
-  target: [75, 1, 100],
-  enableDamping: true,
-  dampingFactor: 0.08,
-  enableRotate: true,
-  enableZoom: true,
-  enablePan: true,
-  rotateSpeed: 0.85,
-  zoomSpeed: 1.1,
-  panSpeed: 0.9,
-  minDistance: 0.5,
-  maxDistance: 120,
-};
 
 // --- Constantes globales de desplazamiento vertical por piso ---
 export const FLOOR_HEIGHTS = {
@@ -71,7 +81,7 @@ export const FLOOR_SPOT_DEFAULTS = {
   distance: 14,
   decay: 1.6,
   scale: [1, 1, 1],
-  rotation: [-Math.PI / 2, 0, 0], // Enfocadas desde el techo hacia abajo
+  rotation: [-Math.PI / 2, 0, 0],
 };
 
 export const FLOOR_FILL_LIGHT_DEFAULTS = {
@@ -258,7 +268,7 @@ export function MainScene({
                             onSelectStack,
                           }) {
   const elevatorGroupRef = useRef(null);
-  const controlsRef = useRef(null);
+  const cabinRootRef = useRef(null);
   
   const [currentFloor, setCurrentFloor] = useState(0);
   const [targetFloor, setTargetFloor] = useState(0);
@@ -270,13 +280,6 @@ export function MainScene({
     if (!forceStart) return;
     onLoadProgress?.(INITIAL_SCENE_LOAD_PROGRESS);
   }, [forceStart, onLoadProgress]);
-  
-  useEffect(() => {
-    if (controlsRef.current) {
-      controlsRef.current.target.set(...ORBIT_CONTROLS_CONFIG.target);
-      controlsRef.current.update();
-    }
-  }, []);
   
   const handleSelectFloor = useCallback(
     (floorIndex) => {
@@ -353,22 +356,6 @@ export function MainScene({
   
   return (
     <group name="MainScene_Root" userData={{ hasSeeIntroHandler: Boolean(onSeeIntro) }}>
-      {DEBUG_CAMERA_CONTROLS_ENABLED && (
-        <OrbitControls
-          ref={controlsRef}
-          enableDamping={ORBIT_CONTROLS_CONFIG.enableDamping}
-          dampingFactor={ORBIT_CONTROLS_CONFIG.dampingFactor}
-          enableRotate={ORBIT_CONTROLS_CONFIG.enableRotate}
-          enableZoom={ORBIT_CONTROLS_CONFIG.enableZoom}
-          enablePan={ORBIT_CONTROLS_CONFIG.enablePan}
-          rotateSpeed={ORBIT_CONTROLS_CONFIG.rotateSpeed}
-          zoomSpeed={ORBIT_CONTROLS_CONFIG.zoomSpeed}
-          panSpeed={ORBIT_CONTROLS_CONFIG.panSpeed}
-          minDistance={ORBIT_CONTROLS_CONFIG.minDistance}
-          maxDistance={ORBIT_CONTROLS_CONFIG.maxDistance}
-        />
-      )}
-      
       {DEBUG_HELPERS_ENABLED && (
         <>
           <gridHelper args={[DEBUG_GRID_SIZE, DEBUG_GRID_DIVISIONS]} />
@@ -402,17 +389,20 @@ export function MainScene({
         rotation={ELEVATOR_IN_BUILD_ROTATION}
         scale={ELEVATOR_IN_BUILD_SCALE}
       >
-        <Elevator
-          scale={ELEVATOR_CONFIG.scale}
-          position={ELEVATOR_CONFIG.position}
-          rotation={ELEVATOR_CONFIG.rotation}
-          doorState={doorState}
-          onDoorStateChange={handleDoorStateChange}
-          onSelectFloor={handleSelectFloor}
-          onOpenRequest={handleOpenRequest}
-          onCloseRequest={handleCloseRequest}
-          onStopElevator={handleStopElevator}
-        />
+        <group ref={cabinRootRef} name="Elevator_Cabin_Space">
+          <Elevator
+            scale={ELEVATOR_CONFIG.scale}
+            position={ELEVATOR_CONFIG.position}
+            rotation={ELEVATOR_CONFIG.rotation}
+            doorState={doorState}
+            onDoorStateChange={handleDoorStateChange}
+            onSelectFloor={handleSelectFloor}
+            onOpenRequest={handleOpenRequest}
+            onCloseRequest={handleCloseRequest}
+            onStopElevator={handleStopElevator}
+          />
+          <PlayerController cabinRef={cabinRootRef} />
+        </group>
       </group>
     </group>
   );

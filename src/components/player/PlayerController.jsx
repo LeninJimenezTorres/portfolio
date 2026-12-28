@@ -1,0 +1,200 @@
+import {PLAYER_CONFIG} from "../mainScene/MainScene";
+import {useThree} from "@react-three/fiber";
+import {useEffect, useMemo, useRef} from "react";
+import {useFrame} from "react-three-fiber";
+import * as THREE from 'three';
+
+/**
+ * Componente del usuario con físicas (gravedad + colisión contra paredes del elevador)
+ * y cámara en primera persona (flechas para moverse, mouse para mirar, scroll para zoom).
+ */
+export default function PlayerController({ cabinRef, config = PLAYER_CONFIG }) {
+  const { camera, gl } = useThree();
+  const playerBodyRef = useRef(null);
+  
+  const localPosRef = useRef(new THREE.Vector3(...config.spawnLocal));
+  const velocityYRef = useRef(0);
+  const groundedRef = useRef(false);
+  const yawRef = useRef(0);
+  const pitchRef = useRef(0);
+  const draggingRef = useRef(false);
+  const lastPointerRef = useRef({ x: 0, y: 0 });
+  const keysRef = useRef({
+    ArrowUp: false,
+    ArrowDown: false,
+    ArrowLeft: false,
+    ArrowRight: false,
+    Space: false,
+  });
+  
+  const tempWorldPos = useMemo(() => new THREE.Vector3(), []);
+  const tempForward = useMemo(() => new THREE.Vector3(), []);
+  const tempRight = useMemo(() => new THREE.Vector3(), []);
+  const tempMove = useMemo(() => new THREE.Vector3(), []);
+  const tempInvMatrix = useMemo(() => new THREE.Matrix4(), []);
+  
+  useEffect(() => {
+    const onKeyDown = (e) => {
+      if (e.code in keysRef.current) {
+        e.preventDefault();
+        keysRef.current[e.code] = true;
+      }
+    };
+    const onKeyUp = (e) => {
+      if (e.code in keysRef.current) {
+        keysRef.current[e.code] = false;
+      }
+    };
+    
+    const dom = gl.domElement;
+    
+    const onPointerDown = (e) => {
+      if (e.button !== 0) return;
+      draggingRef.current = true;
+      lastPointerRef.current = { x: e.clientX, y: e.clientY };
+    };
+    
+    const onPointerMove = (e) => {
+      if (!draggingRef.current && document.pointerLockElement !== dom) return;
+      const dx = document.pointerLockElement === dom
+        ? e.movementX
+        : e.clientX - lastPointerRef.current.x;
+      const dy = document.pointerLockElement === dom
+        ? e.movementY
+        : e.clientY - lastPointerRef.current.y;
+      
+      lastPointerRef.current = { x: e.clientX, y: e.clientY };
+      yawRef.current -= dx * config.lookSensitivity;
+      pitchRef.current = THREE.MathUtils.clamp(
+        pitchRef.current - dy * config.lookSensitivity,
+        config.minPitch,
+        config.maxPitch
+      );
+    };
+    
+    const onPointerUp = () => {
+      draggingRef.current = false;
+    };
+    
+    const onWheel = (e) => {
+      e.preventDefault();
+      const dir = Math.sign(e.deltaY);
+      camera.fov = THREE.MathUtils.clamp(
+        camera.fov + dir * config.fovStep,
+        config.minFov,
+        config.maxFov
+      );
+      camera.updateProjectionMatrix();
+    };
+    
+    window.addEventListener('keydown', onKeyDown, { passive: false });
+    window.addEventListener('keyup', onKeyUp);
+    window.addEventListener('pointermove', onPointerMove);
+    window.addEventListener('pointerup', onPointerUp);
+    dom.addEventListener('pointerdown', onPointerDown);
+    dom.addEventListener('wheel', onWheel, { passive: false });
+    
+    return () => {
+      window.removeEventListener('keydown', onKeyDown);
+      window.removeEventListener('keyup', onKeyUp);
+      window.removeEventListener('pointermove', onPointerMove);
+      window.removeEventListener('pointerup', onPointerUp);
+      dom.removeEventListener('pointerdown', onPointerDown);
+      dom.removeEventListener('wheel', onWheel);
+    };
+  }, [camera, gl, config]);
+  
+  useFrame((_, rawDelta) => {
+    const delta = Math.min(rawDelta, 0.05);
+    const cabin = cabinRef.current;
+    if (!cabin) return;
+    
+    cabin.updateWorldMatrix(true, false);
+    
+    // Movimiento horizontal con flechas en el plano XZ relativo al yaw del usuario
+    const forwardInput = (keysRef.current.ArrowUp ? 1 : 0) - (keysRef.current.ArrowDown ? 1 : 0);
+    const strafeInput = (keysRef.current.ArrowRight ? 1 : 0) - (keysRef.current.ArrowLeft ? 1 : 0);
+    
+    tempForward.set(-Math.sin(yawRef.current), 0, -Math.cos(yawRef.current));
+    tempRight.set(Math.cos(yawRef.current), 0, -Math.sin(yawRef.current));
+    
+    tempMove
+      .set(0, 0, 0)
+      .addScaledVector(tempForward, forwardInput)
+      .addScaledVector(tempRight, strafeInput);
+    
+    if (tempMove.lengthSq() > 0) {
+      tempMove.normalize().multiplyScalar(config.moveSpeed * delta);
+    }
+    
+    // Convertir posición actual a espacio local de la cabina para colisiones
+    tempWorldPos.copy(localPosRef.current);
+    cabin.localToWorld(tempWorldPos);
+    tempWorldPos.add(tempMove);
+    
+    tempInvMatrix.copy(cabin.matrixWorld).invert();
+    tempWorldPos.applyMatrix4(tempInvMatrix);
+    
+    // Salto si está apoyado en el suelo
+    if (keysRef.current.Space && groundedRef.current) {
+      velocityYRef.current = config.jumpVelocity;
+      groundedRef.current = false;
+    }
+    
+    // Gravedad y choque contra suelo/techo de la cabina
+    velocityYRef.current -= config.gravity * delta;
+    tempWorldPos.y += velocityYRef.current * delta;
+    
+    const { minX, maxX, minZ, maxZ, floorY, ceilingY } = config.cabinBounds;
+    const r = config.radius;
+    
+    tempWorldPos.x = THREE.MathUtils.clamp(tempWorldPos.x, minX + r, maxX - r);
+    tempWorldPos.z = THREE.MathUtils.clamp(tempWorldPos.z, minZ + r, maxZ - r);
+    
+    if (tempWorldPos.y <= floorY) {
+      tempWorldPos.y = floorY;
+      velocityYRef.current = 0;
+      groundedRef.current = true;
+    } else {
+      groundedRef.current = false;
+    }
+    
+    if (tempWorldPos.y + config.eyeHeight >= ceilingY) {
+      tempWorldPos.y = ceilingY - config.eyeHeight;
+      if (velocityYRef.current > 0) velocityYRef.current = 0;
+    }
+    
+    localPosRef.current.copy(tempWorldPos);
+    
+    // Actualizar cuerpo 3D del usuario y cámara en sus ojos
+    if (playerBodyRef.current) {
+      playerBodyRef.current.position.copy(localPosRef.current);
+      playerBodyRef.current.rotation.set(0, yawRef.current, 0);
+    }
+    
+    tempWorldPos.set(
+      localPosRef.current.x,
+      localPosRef.current.y + config.eyeHeight,
+      localPosRef.current.z
+    );
+    cabin.localToWorld(tempWorldPos);
+    
+    camera.position.copy(tempWorldPos);
+    camera.rotation.order = 'YXZ';
+    camera.rotation.y = yawRef.current + cabin.rotation.y;
+    camera.rotation.x = pitchRef.current;
+    camera.rotation.z = 0;
+  });
+  
+  return (
+    <mesh
+      ref={playerBodyRef}
+      name="Player_Body"
+      position={config.spawnLocal}
+      visible={false}
+    >
+      <capsuleGeometry args={[config.radius, 1.1, 4, 8]} />
+      <meshBasicMaterial wireframe />
+    </mesh>
+  );
+}
