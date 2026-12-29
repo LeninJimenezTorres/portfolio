@@ -1,49 +1,100 @@
 // src/components/aiEngineeringService/AiBotsBlock.jsx
-import React from 'react';
+import React, { useRef } from 'react';
 import { AI_BOTS_DATA } from './aiEngineeringData';
+import {useBlockScrollProgress} from "./useBlockScrollParallax";
 
-function AiBotsBlock() {
+
+function AiBotsBlock({ scrollContainerRef }) {
+  const sectionRef = useRef(null);
+  const { headerExit, activeIndex, itemProgress } = useBlockScrollProgress(
+    sectionRef,
+    scrollContainerRef
+  );
+  
+  const titleScale = 1 + headerExit * 0.65;
+  const titleY = -headerExit * 140;
+  const titleOpacity = Math.max(0, 1 - headerExit * 1.35);
+  
+  const subtitleScale = 1 + headerExit * 0.2;
+  const subtitleTracking = headerExit * 0.22;
+  const subtitleOpacity = Math.max(0, 1 - headerExit * 1.45);
+  
+  const columns = AI_BOTS_DATA.columns;
+  
   return (
-    <section className="w-full h-screen shrink-0 snap-start px-8 md:px-14 py-8 flex flex-col justify-between bg-[#fbfbfd] text-[#1d1d1f] border-b border-black/10">
-      <div className="w-full flex flex-[0.1] items-center justify-between text-xs font-mono uppercase tracking-[0.2em] text-[#6e6e73]">
-        <span>{AI_BOTS_DATA.eyebrow}</span>
-        <span>{AI_BOTS_DATA.step}</span>
-      </div>
-      
-      <div className="flex flex-col justify-center gap-8 max-w-6xl w-full mx-auto" style={{ flex: 0.8 }}>
-        <div className="flex flex-col gap-2">
-          <h2 className="text-4xl md:text-6xl font-semibold tracking-tight leading-[1.06]">
+    <section
+      ref={sectionRef}
+      className="relative w-full shrink-0 px-8 md:px-16 py-16 bg-[#fbfbfd] text-[#1d1d1f] border-b border-black/10"
+    >
+      <div className="max-w-6xl mx-auto flex flex-col">
+        <div className="w-full flex items-center justify-between text-xs font-mono uppercase tracking-[0.2em] text-[#6e6e73] mb-10">
+          <span>{AI_BOTS_DATA.eyebrow}</span>
+          <span>{AI_BOTS_DATA.step}</span>
+        </div>
+        
+        <div className="min-h-[72vh] flex flex-col justify-center overflow-visible">
+          <h2
+            className="text-5xl md:text-7xl font-semibold tracking-tight leading-[1.03] origin-left will-change-transform"
+            style={{
+              transform: `translate3d(0, ${titleY}px, 0) scale(${titleScale})`,
+              opacity: titleOpacity,
+            }}
+          >
             {AI_BOTS_DATA.title}
           </h2>
-          <p className="text-lg md:text-2xl text-[#424245]">
+          <p
+            className="mt-5 text-xl md:text-3xl text-[#424245] origin-left will-change-transform"
+            style={{
+              letterSpacing: `${subtitleTracking}em`,
+              transform: `translate3d(${headerExit * 24}px, 0, 0) scale(${subtitleScale})`,
+              opacity: subtitleOpacity,
+              maxWidth: `${70 + headerExit * 30}%`,
+            }}
+          >
             {AI_BOTS_DATA.subtitle}
           </p>
         </div>
         
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-          {AI_BOTS_DATA.columns.map((col) => (
-            <div
-              key={col.label}
-              className="rounded-3xl bg-white p-8 border border-black/[0.07] shadow-[0_1px_2px_rgba(0,0,0,0.03)] flex flex-col gap-4"
-            >
-              <h3 className="text-lg font-semibold tracking-tight text-[#1d1d1f]">
-                {col.label}
-              </h3>
-              <ul className="flex flex-col gap-3 text-sm md:text-base text-[#424245]">
-                {col.items.map((item) => (
-                  <li key={item} className="leading-snug">
-                    {item}
-                  </li>
-                ))}
-              </ul>
-            </div>
-          ))}
+        <div data-items-track="true" className="flex flex-col">
+          {columns.map((col, idx) => {
+            const isCurrent = idx === activeIndex;
+            const fadeOpacity = isCurrent
+              ? Math.min(1, 0.25 + itemProgress * 1.4)
+              : idx < activeIndex
+                ? 0.18
+                : 0.35;
+            
+            return (
+              <article
+                key={col.label}
+                className="min-h-screen flex flex-col justify-center text-left py-16 transition-opacity duration-300"
+                style={{ opacity: fadeOpacity }}
+              >
+                <span className="text-xs font-mono uppercase tracking-[0.2em] text-[#6e6e73] mb-3">
+                  0{idx + 1} / 0{columns.length}
+                </span>
+                <h3 className="text-3xl md:text-5xl font-semibold tracking-tight text-[#1d1d1f]">
+                  {col.label}
+                </h3>
+                <p className="mt-2 text-base md:text-xl text-[#6e6e73]">
+                  {AI_BOTS_DATA.subtitle}
+                </p>
+                <ul className="mt-8 flex flex-col gap-3 text-lg md:text-2xl text-[#1d1d1f]/90 max-w-3xl">
+                  {col.items.map((item) => (
+                    <li key={item} className="leading-snug">
+                      {item}
+                    </li>
+                  ))}
+                </ul>
+              </article>
+            );
+          })}
         </div>
-      </div>
-      
-      <div className="flex flex-[0.1] items-center justify-between text-xs font-mono uppercase tracking-widest text-[#6e6e73]">
-        <span>Slack Bolt · Socket Mode · Resend · Queues</span>
-        <span>Next: AI Agents ↓</span>
+        
+        <div className="w-full flex items-center justify-between text-xs font-mono uppercase tracking-widest text-[#6e6e73] pt-8">
+          <span>Slack Bolt · Socket Mode · Resend · Queues</span>
+          <span>Keep scrolling ↓</span>
+        </div>
       </div>
     </section>
   );

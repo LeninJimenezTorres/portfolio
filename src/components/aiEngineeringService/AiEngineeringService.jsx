@@ -7,51 +7,26 @@ import AiBotsBlock from './AiBotsBlock';
 import AiAgentsBlock from './AiAgentsBlock';
 import AiToolsBlock from './AiToolsBlock';
 
-const TOTAL_SCREENS = 5; // 0: Hero, 1: Tech Stack, 2: Bots, 3: Agents, 4: Tools & MCP
 const SCROLL_DURATION_SEC = 0.72;
-const SCROLL_STEP_LOCK_MS = 650;
-const WHEEL_THRESHOLD_PX = 24;
 const SCROLL_EASE = 'power2.out';
 
 function AiEngineeringService({ onClose, isOpen = false, sessionKey = 0 }) {
   const scrollContainerRef = useRef(null);
-  const activeStepRef = useRef(0);
-  const wheelAccumulatorRef = useRef(0);
-  const lockRef = useRef(false);
-  const lockTimerRef = useRef(null);
+  const techStackRef = useRef(null);
   const tweenRef = useRef(null);
   
-  const scrollToStep = useCallback((stepIndex) => {
+  const scrollToTechStack = useCallback(() => {
     const container = scrollContainerRef.current;
-    if (!container) return;
-    
-    const clamped = Math.max(0, Math.min(TOTAL_SCREENS - 1, stepIndex));
-    activeStepRef.current = clamped;
-    lockRef.current = true;
-    wheelAccumulatorRef.current = 0;
+    const target = techStackRef.current;
+    if (!container || !target) return;
     
     tweenRef.current?.kill();
     tweenRef.current = gsap.to(container, {
-      scrollTop: clamped * window.innerHeight,
+      scrollTop: target.offsetTop,
       duration: SCROLL_DURATION_SEC,
       ease: SCROLL_EASE,
       overwrite: 'auto',
-      onComplete: () => {
-        if (lockTimerRef.current !== null) {
-          window.clearTimeout(lockTimerRef.current);
-        }
-        lockTimerRef.current = window.setTimeout(() => {
-          lockRef.current = false;
-        }, 180);
-      },
     });
-    
-    if (lockTimerRef.current !== null) {
-      window.clearTimeout(lockTimerRef.current);
-    }
-    lockTimerRef.current = window.setTimeout(() => {
-      lockRef.current = false;
-    }, SCROLL_STEP_LOCK_MS);
   }, []);
   
   useEffect(() => {
@@ -61,48 +36,13 @@ function AiEngineeringService({ onClose, isOpen = false, sessionKey = 0 }) {
     
     tweenRef.current?.kill();
     container.scrollTop = 0;
-    activeStepRef.current = 0;
-    wheelAccumulatorRef.current = 0;
-    lockRef.current = false;
   }, [isOpen, sessionKey]);
   
   useEffect(() => {
-    const container = scrollContainerRef.current;
-    if (!container) return;
-    
-    const onWheel = (e) => {
-      e.preventDefault();
-      if (lockRef.current || Math.abs(e.deltaY) < 2) return;
-      
-      const prev = wheelAccumulatorRef.current;
-      if ((prev > 0 && e.deltaY < 0) || (prev < 0 && e.deltaY > 0)) {
-        wheelAccumulatorRef.current = 0;
-      }
-      wheelAccumulatorRef.current += e.deltaY;
-      
-      if (Math.abs(wheelAccumulatorRef.current) < WHEEL_THRESHOLD_PX) return;
-      
-      const direction = wheelAccumulatorRef.current > 0 ? 1 : -1;
-      const nextStep = Math.max(
-        0,
-        Math.min(TOTAL_SCREENS - 1, activeStepRef.current + direction)
-      );
-      wheelAccumulatorRef.current = 0;
-      
-      if (nextStep !== activeStepRef.current) {
-        scrollToStep(nextStep);
-      }
-    };
-    
-    container.addEventListener('wheel', onWheel, { passive: false });
     return () => {
-      container.removeEventListener('wheel', onWheel);
       tweenRef.current?.kill();
-      if (lockTimerRef.current !== null) {
-        window.clearTimeout(lockTimerRef.current);
-      }
     };
-  }, [scrollToStep]);
+  }, []);
   
   return (
     <div className="relative w-full h-screen overflow-hidden bg-[#fbfbfd] text-[#1d1d1f]">
@@ -117,13 +57,15 @@ function AiEngineeringService({ onClose, isOpen = false, sessionKey = 0 }) {
       
       <div
         ref={scrollContainerRef}
-        className="w-full h-screen overflow-y-hidden snap-y snap-mandatory flex flex-col"
+        className="w-full h-screen overflow-y-auto scroll-smooth flex flex-col"
       >
-        <AiHeroBlock onNext={() => scrollToStep(1)} />
-        <AiTechStackBlock />
-        <AiBotsBlock />
-        <AiAgentsBlock />
-        <AiToolsBlock />
+        <AiHeroBlock onNext={scrollToTechStack} />
+        <div ref={techStackRef} className="w-full shrink-0">
+          <AiTechStackBlock scrollContainerRef={scrollContainerRef} />
+        </div>
+        <AiBotsBlock scrollContainerRef={scrollContainerRef} />
+        <AiAgentsBlock scrollContainerRef={scrollContainerRef} />
+        <AiToolsBlock scrollContainerRef={scrollContainerRef} />
       </div>
     </div>
   );
