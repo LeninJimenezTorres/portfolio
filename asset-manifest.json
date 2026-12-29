@@ -1,8 +1,12 @@
 {
   "files": {
-    "main.css": "/portfolio/static/css/main.6b8a441f.css",
-    "main.js": "/portfolio/static/js/main.9c0c8a06.js",
+    "main.css": "/portfolio/static/css/main.36c56f8e.css",
+    "main.js": "/portfolio/static/js/main.5d859f3e.js",
     "static/js/946.98136d18.chunk.js": "/portfolio/static/js/946.98136d18.chunk.js",
+    "static/js/482.b680edec.chunk.js": "/portfolio/static/js/482.b680edec.chunk.js",
+    "static/js/976.c59f20dc.chunk.js": "/portfolio/static/js/976.c59f20dc.chunk.js",
+    "static/js/881.7b46919b.chunk.js": "/portfolio/static/js/881.7b46919b.chunk.js",
+    "static/js/292.8e088a55.chunk.js": "/portfolio/static/js/292.8e088a55.chunk.js",
     "static/media/elevator.glb?url": "/portfolio/static/media/elevator.2ed82d4d07cf4b391977.glb",
     "static/media/build.glb?url": "/portfolio/static/media/build.ae5b9771126f3df44d30.glb",
     "static/media/sky.mp4": "/portfolio/static/media/sky.983e2711d506ed5810ca.mp4",
@@ -103,12 +107,16 @@
     "static/media/tailwind.png": "/portfolio/static/media/tailwind.3a8d1dafe2392b3003a9.png",
     "static/media/photoshop.png": "/portfolio/static/media/photoshop.96724cf288e7fd077164.png",
     "index.html": "/portfolio/index.html",
-    "main.6b8a441f.css.map": "/portfolio/static/css/main.6b8a441f.css.map",
-    "main.9c0c8a06.js.map": "/portfolio/static/js/main.9c0c8a06.js.map",
-    "946.98136d18.chunk.js.map": "/portfolio/static/js/946.98136d18.chunk.js.map"
+    "main.36c56f8e.css.map": "/portfolio/static/css/main.36c56f8e.css.map",
+    "main.5d859f3e.js.map": "/portfolio/static/js/main.5d859f3e.js.map",
+    "946.98136d18.chunk.js.map": "/portfolio/static/js/946.98136d18.chunk.js.map",
+    "482.b680edec.chunk.js.map": "/portfolio/static/js/482.b680edec.chunk.js.map",
+    "976.c59f20dc.chunk.js.map": "/portfolio/static/js/976.c59f20dc.chunk.js.map",
+    "881.7b46919b.chunk.js.map": "/portfolio/static/js/881.7b46919b.chunk.js.map",
+    "292.8e088a55.chunk.js.map": "/portfolio/static/js/292.8e088a55.chunk.js.map"
   },
   "entrypoints": [
-    "static/css/main.6b8a441f.css",
-    "static/js/main.9c0c8a06.js"
+    "static/css/main.36c56f8e.css",
+    "static/js/main.5d859f3e.js"
   ]
 }
