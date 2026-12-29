@@ -1,5 +1,5 @@
 // src/components/aiEngineeringService/AiHeroBlock.jsx
-import React, { useEffect, useRef } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { AI_HERO_DATA } from './aiEngineeringData';
 import aiServicesVideo from '../../assets/services/AiServices.mp4';
 
@@ -7,7 +7,9 @@ import aiServicesVideo from '../../assets/services/AiServices.mp4';
 export const AI_HERO_VIDEO_PLAYBACK_RATE = 1;
 
 function AiHeroBlock({ onNext, playbackRate = AI_HERO_VIDEO_PLAYBACK_RATE }) {
+  const sectionRef = useRef(null);
   const videoRef = useRef(null);
+  const [isHeroVisible, setIsHeroVisible] = useState(true);
   
   useEffect(() => {
     const video = videoRef.current;
@@ -21,31 +23,51 @@ function AiHeroBlock({ onNext, playbackRate = AI_HERO_VIDEO_PLAYBACK_RATE }) {
     }
   }, [playbackRate]);
   
+  useEffect(() => {
+    const section = sectionRef.current;
+    if (!section || typeof IntersectionObserver === 'undefined') return undefined;
+    
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        setIsHeroVisible(entry.isIntersecting && entry.intersectionRatio > 0.02);
+      },
+      { threshold: [0, 0.02, 0.5] }
+    );
+    
+    observer.observe(section);
+    return () => observer.disconnect();
+  }, []);
+  
   return (
-    <section className="relative w-full h-screen shrink-0 snap-start px-8 md:px-14 py-8 flex flex-col justify-between bg-[#fbfbfd] text-[#1d1d1f] border-b border-black/10 overflow-hidden">
-      <div
-        aria-hidden="true"
-        className="pointer-events-none select-none absolute inset-0 z-0 overflow-hidden"
-      >
-        <video
-          ref={videoRef}
-          src={aiServicesVideo}
-          autoPlay
-          loop
-          muted
-          playsInline
-          disablePictureInPicture
-          controls={false}
-          controlsList="nodownload nofullscreen noremoteplayback noplaybackrate"
-          onLoadedMetadata={() => {
-            if (videoRef.current) {
-              videoRef.current.playbackRate = playbackRate;
-            }
-          }}
-          className="w-full h-full object-cover pointer-events-none select-none"
-        />
-        <div className="absolute inset-0 bg-[#fbfbfd]/65" />
-      </div>
+    <section
+      ref={sectionRef}
+      className="relative w-full h-screen shrink-0 snap-start px-8 md:px-14 py-8 flex flex-col justify-between bg-[#fbfbfd] text-[#1d1d1f] border-b border-black/10 overflow-hidden"
+    >
+      {isHeroVisible && (
+        <div
+          aria-hidden="true"
+          className="pointer-events-none select-none fixed inset-0 z-0 overflow-hidden"
+        >
+          <video
+            ref={videoRef}
+            src={aiServicesVideo}
+            autoPlay
+            loop
+            muted
+            playsInline
+            disablePictureInPicture
+            controls={false}
+            controlsList="nodownload nofullscreen noremoteplayback noplaybackrate"
+            onLoadedMetadata={() => {
+              if (videoRef.current) {
+                videoRef.current.playbackRate = playbackRate;
+              }
+            }}
+            className="w-full h-full object-cover pointer-events-none select-none"
+          />
+          <div className="absolute inset-0 bg-[#fbfbfd]/65" />
+        </div>
+      )}
       
       <div className="relative z-10 w-full flex flex-[0.1] items-center justify-between text-xs font-mono uppercase tracking-[0.2em] text-[#ffffff]">
         <span>{AI_HERO_DATA.eyebrow}</span>
@@ -65,7 +87,7 @@ function AiHeroBlock({ onNext, playbackRate = AI_HERO_VIDEO_PLAYBACK_RATE }) {
         <button
           type="button"
           onClick={onNext}
-          className="cursor-pointer hover:text-[#1d1d1f] transition-colors"
+          className="cursor-pointer hover:text-white/80 transition-colors"
         >
           {AI_HERO_DATA.footerRight} ↓
         </button>
