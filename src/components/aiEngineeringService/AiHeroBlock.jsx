@@ -6,7 +6,11 @@ import aiServicesVideo from '../../assets/services/AiServices.mp4';
 // Variable de control para la velocidad de reproducción del video (1 = normal, <1 lento, >1 rápido)
 export const AI_HERO_VIDEO_PLAYBACK_RATE = 1;
 
-function AiHeroBlock({ onNext, playbackRate = AI_HERO_VIDEO_PLAYBACK_RATE }) {
+function AiHeroBlock({
+                       onNext,
+                       onVisibilityChange,
+                       playbackRate = AI_HERO_VIDEO_PLAYBACK_RATE,
+                     }) {
   const sectionRef = useRef(null);
   const videoRef = useRef(null);
   const [isHeroVisible, setIsHeroVisible] = useState(true);
@@ -29,14 +33,16 @@ function AiHeroBlock({ onNext, playbackRate = AI_HERO_VIDEO_PLAYBACK_RATE }) {
     
     const observer = new IntersectionObserver(
       ([entry]) => {
-        setIsHeroVisible(entry.isIntersecting && entry.intersectionRatio > 0.02);
+        const visible = entry.isIntersecting && entry.intersectionRatio > 0.02;
+        setIsHeroVisible(visible);
+        onVisibilityChange?.(visible);
       },
       { threshold: [0, 0.02, 0.5] }
     );
     
     observer.observe(section);
     return () => observer.disconnect();
-  }, []);
+  }, [onVisibilityChange]);
   
   return (
     <section
