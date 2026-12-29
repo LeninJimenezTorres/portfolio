@@ -60,6 +60,10 @@ export const FLOOR_HEIGHTS = {
 // --- Constantes globales de mapeo piso -> sección de AppContent ---
 export const FLOOR_TO_STACK_ID = {
   2: 'mobile',
+  3: 'web',
+  4: 'backend',
+  5: 'game',
+  6: 'ai',
 };
 export const ABOUT_ME_FLOOR_INDEX = 1;
 

@@ -10,6 +10,10 @@ import elevatorModelUrl from "./assets/models/elevator/elevator.glb?url";
 import { useAnimationContext } from "./context/AnimationContext";
 import {
   Z_INDEX_MOB_SECTION,
+  Z_INDEX_WEB_SECTION,
+  Z_INDEX_BACKEND_SECTION,
+  Z_INDEX_GAME_SECTION,
+  Z_INDEX_AI_SECTION,
   Z_INDEX_HERO,
   Z_INDEX_BASE,
   Z_INDEX_STACK_SELECTOR,
@@ -38,12 +42,25 @@ const STACK_REVEAL_DELAY_MS = 2000;
 const CREDENTIAL_VIEW_Z_INDEX = Z_INDEX_ABOUT_ME_CONTENT + 1;
 const MAIN_CANVAS_DPR = [1, 1.5];
 const SCENE_MODEL_URLS = [buildModelUrl, elevatorModelUrl];
+const SERVICE_SLIDE_DURATION_SEC = 1.1;
 
 const CreationOfAdam = React.lazy(() =>
   import("./components/creationOfAdam/CreationOfAdam")
 );
 const MobileDevelopmentSection = React.lazy(() =>
   import("./components/mobileDevelopment/MobileDevelopmentSection")
+);
+const WebDevelopmentService = React.lazy(() =>
+  import("./components/webDevelopmentService/WebDevelopmentService")
+);
+const BackendDevelopmentService = React.lazy(() =>
+  import("./components/backendDevelopmentService/BackendDevelopmentService")
+);
+const GameDevelopmentService = React.lazy(() =>
+  import("./components/gameDevelopmentService/GameDevelopmentService")
+);
+const AiEngineeringService = React.lazy(() =>
+  import("./components/aiEngineeringService/AiEngineeringService")
 );
 
 const LayerFallback = () => <div className="w-full h-full bg-black" />;
@@ -63,6 +80,10 @@ function AppContent() {
   const CreationOfAdamRef = useRef(null);
   const stackSelectorRef = useRef(null);
   const mobileDevRef = useRef(null);
+  const webServiceRef = useRef(null);
+  const backendServiceRef = useRef(null);
+  const gameServiceRef = useRef(null);
+  const aiServiceRef = useRef(null);
   
   const { setHeroYPosition, setIntroYPosition } = useAnimationContext();
   
@@ -85,6 +106,28 @@ function AppContent() {
   const [visitedCredentialViews, setVisitedCredentialViews] = useState(
     () => new Set()
   );
+  
+  // Estados de montaje perezoso y visita por servicio (deslizamiento derecha -> izquierda)
+  const [visitedServiceViews, setVisitedServiceViews] = useState(() => new Set());
+  const [activeServiceView, setActiveServiceView] = useState(null);
+  const [serviceSessionKeys, setServiceSessionKeys] = useState({
+    web: 0,
+    backend: 0,
+    game: 0,
+    ai: 0,
+  });
+  
+  const [xPositionWebService, setXPositionWebService] = useState(100);
+  const [xPositionBackendService, setXPositionBackendService] = useState(100);
+  const [xPositionGameService, setXPositionGameService] = useState(100);
+  const [xPositionAiService, setXPositionAiService] = useState(100);
+  
+  const serviceTweensRef = useRef({
+    web: null,
+    backend: null,
+    game: null,
+    ai: null,
+  });
   
   // Precarga los modelos 3D de MainScene desde el inicio para sincronizar con Hero
   useEffect(() => {
@@ -188,6 +231,87 @@ function AppContent() {
   const handleShowAboutMeCompleted = useCallback(() => {
     setShowAboutMeContent(true);
   }, []);
+  
+  const getServiceSetter = useCallback((serviceKey) => {
+    if (serviceKey === "web") return setXPositionWebService;
+    if (serviceKey === "backend") return setXPositionBackendService;
+    if (serviceKey === "game") return setXPositionGameService;
+    return setXPositionAiService;
+  }, []);
+  
+  const getServiceCurrentX = useCallback(
+    (serviceKey) => {
+      if (serviceKey === "web") return xPositionWebService;
+      if (serviceKey === "backend") return xPositionBackendService;
+      if (serviceKey === "game") return xPositionGameService;
+      return xPositionAiService;
+    },
+    [
+      xPositionWebService,
+      xPositionBackendService,
+      xPositionGameService,
+      xPositionAiService,
+    ]
+  );
+  
+  const handleOpenService = useCallback(
+    (serviceKey) => {
+      if (!["web", "backend", "game", "ai"].includes(serviceKey)) return;
+      
+      setVisitedServiceViews((prev) => {
+        if (prev.has(serviceKey)) return prev;
+        const next = new Set(prev);
+        next.add(serviceKey);
+        return next;
+      });
+      
+      setServiceSessionKeys((prev) => ({
+        ...prev,
+        [serviceKey]: (prev[serviceKey] ?? 0) + 1,
+      }));
+      setActiveServiceView(serviceKey);
+      
+      serviceTweensRef.current[serviceKey]?.kill();
+      const setX = getServiceSetter(serviceKey);
+      const startX = Math.max(getServiceCurrentX(serviceKey), 100);
+      const proxy = { x: startX };
+      setX(startX);
+      
+      serviceTweensRef.current[serviceKey] = gsap.to(proxy, {
+        x: 0,
+        duration: SERVICE_SLIDE_DURATION_SEC,
+        ease: "power3.inOut",
+        overwrite: "auto",
+        onUpdate: () => setX(proxy.x),
+        onComplete: () => setX(0),
+      });
+    },
+    [getServiceCurrentX, getServiceSetter]
+  );
+  
+  const handleCloseService = useCallback(
+    (serviceKey) => {
+      if (!["web", "backend", "game", "ai"].includes(serviceKey)) return;
+      
+      serviceTweensRef.current[serviceKey]?.kill();
+      const setX = getServiceSetter(serviceKey);
+      const startX = Math.min(getServiceCurrentX(serviceKey), 0);
+      const proxy = { x: startX };
+      
+      serviceTweensRef.current[serviceKey] = gsap.to(proxy, {
+        x: 100,
+        duration: SERVICE_SLIDE_DURATION_SEC,
+        ease: "power3.inOut",
+        overwrite: "auto",
+        onUpdate: () => setX(proxy.x),
+        onComplete: () => {
+          setX(100);
+          setActiveServiceView((prev) => (prev === serviceKey ? null : prev));
+        },
+      });
+    },
+    [getServiceCurrentX, getServiceSetter]
+  );
   
   const [showStackSelector, setShowStackSelector] = useState(false);
   const [hasCompletedInitialZoom, setHasCompletedInitialZoom] = useState(false);
@@ -404,6 +528,10 @@ function AppContent() {
                     onLoadProgress={setStackLoadProgress}
                     onSelectStack={(id) => {
                       if (id === "mobile") handleOpenMobileDev();
+                      if (id === "web") handleOpenService("web");
+                      if (id === "backend") handleOpenService("backend");
+                      if (id === "game") handleOpenService("game");
+                      if (id === "ai") handleOpenService("ai");
                     }}
                   />
                 </Canvas>
@@ -490,6 +618,102 @@ function AppContent() {
             </Suspense>
           </SectionErrorBoundary>
         </div>
+        
+        {visitedServiceViews.has("web") && (
+          <div
+            className="w-screen h-screen"
+            style={{
+              position: "fixed",
+              top: 0,
+              left: 0,
+              zIndex: Z_INDEX_WEB_SECTION,
+              transform: `translateX(${xPositionWebService}vw)`,
+            }}
+            ref={webServiceRef}
+          >
+            <SectionErrorBoundary>
+              <Suspense fallback={<LayerFallback />}>
+                <WebDevelopmentService
+                  isOpen={activeServiceView === "web"}
+                  sessionKey={serviceSessionKeys.web}
+                  onClose={() => handleCloseService("web")}
+                />
+              </Suspense>
+            </SectionErrorBoundary>
+          </div>
+        )}
+        
+        {visitedServiceViews.has("backend") && (
+          <div
+            className="w-screen h-screen"
+            style={{
+              position: "fixed",
+              top: 0,
+              left: 0,
+              zIndex: Z_INDEX_BACKEND_SECTION,
+              transform: `translateX(${xPositionBackendService}vw)`,
+            }}
+            ref={backendServiceRef}
+          >
+            <SectionErrorBoundary>
+              <Suspense fallback={<LayerFallback />}>
+                <BackendDevelopmentService
+                  isOpen={activeServiceView === "backend"}
+                  sessionKey={serviceSessionKeys.backend}
+                  onClose={() => handleCloseService("backend")}
+                />
+              </Suspense>
+            </SectionErrorBoundary>
+          </div>
+        )}
+        
+        {visitedServiceViews.has("game") && (
+          <div
+            className="w-screen h-screen"
+            style={{
+              position: "fixed",
+              top: 0,
+              left: 0,
+              zIndex: Z_INDEX_GAME_SECTION,
+              transform: `translateX(${xPositionGameService}vw)`,
+            }}
+            ref={gameServiceRef}
+          >
+            <SectionErrorBoundary>
+              <Suspense fallback={<LayerFallback />}>
+                <GameDevelopmentService
+                  isOpen={activeServiceView === "game"}
+                  sessionKey={serviceSessionKeys.game}
+                  onClose={() => handleCloseService("game")}
+                />
+              </Suspense>
+            </SectionErrorBoundary>
+          </div>
+        )}
+        
+        {visitedServiceViews.has("ai") && (
+          <div
+            className="w-screen h-screen"
+            style={{
+              position: "fixed",
+              top: 0,
+              left: 0,
+              zIndex: Z_INDEX_AI_SECTION,
+              transform: `translateX(${xPositionAiService}vw)`,
+            }}
+            ref={aiServiceRef}
+          >
+            <SectionErrorBoundary>
+              <Suspense fallback={<LayerFallback />}>
+                <AiEngineeringService
+                  isOpen={activeServiceView === "ai"}
+                  sessionKey={serviceSessionKeys.ai}
+                  onClose={() => handleCloseService("ai")}
+                />
+              </Suspense>
+            </SectionErrorBoundary>
+          </div>
+        )}
         
         <div
           className="w-screen h-screen bg-black"
