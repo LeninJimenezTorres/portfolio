@@ -12,11 +12,9 @@ function AiToolsBlock({ scrollContainerRef }) {
   
   const titleScale = 1 + headerExit * 0.65;
   const titleY = -headerExit * 140;
-  const titleOpacity = Math.max(0, 1 - headerExit * 1.35);
   
   const subtitleScale = 1 + headerExit * 0.2;
   const subtitleTracking = headerExit * 0.22;
-  const subtitleOpacity = Math.max(0, 1 - headerExit * 1.45);
   
   const columns = AI_TOOLS_DATA.columns;
   
@@ -36,7 +34,6 @@ function AiToolsBlock({ scrollContainerRef }) {
             className="text-5xl md:text-7xl font-semibold tracking-tight leading-[1.03] origin-left will-change-transform"
             style={{
               transform: `translate3d(0, ${titleY}px, 0) scale(${titleScale})`,
-              opacity: titleOpacity,
             }}
           >
             {AI_TOOLS_DATA.title}
@@ -46,7 +43,6 @@ function AiToolsBlock({ scrollContainerRef }) {
             style={{
               letterSpacing: `${subtitleTracking}em`,
               transform: `translate3d(${headerExit * 24}px, 0, 0) scale(${subtitleScale})`,
-              opacity: subtitleOpacity,
               maxWidth: `${70 + headerExit * 30}%`,
             }}
           >
@@ -57,17 +53,15 @@ function AiToolsBlock({ scrollContainerRef }) {
         <div data-items-track="true" className="flex flex-col">
           {columns.map((col, idx) => {
             const isCurrent = idx === activeIndex;
-            const fadeOpacity = isCurrent
+            const fadeInOpacity = isCurrent
               ? Math.min(1, 0.25 + itemProgress * 1.4)
-              : idx < activeIndex
-                ? 0.18
-                : 0.35;
+              : 1;
             
             return (
               <article
                 key={col.label}
                 className="min-h-screen flex flex-col justify-center text-left py-16 transition-opacity duration-300"
-                style={{ opacity: fadeOpacity }}
+                style={{ opacity: fadeInOpacity }}
               >
                 <span className="text-xs font-mono uppercase tracking-[0.2em] text-[#6e6e73] mb-3">
                   0{idx + 1} / 0{columns.length}
@@ -78,7 +72,7 @@ function AiToolsBlock({ scrollContainerRef }) {
                 <p className="mt-2 text-base md:text-xl text-[#6e6e73]">
                   {AI_TOOLS_DATA.subtitle}
                 </p>
-                <ul className="mt-8 flex flex-col gap-3 text-lg md:text-2xl text-[#1d1d1f]/90 max-w-3xl">
+                <ul className="mt-14 flex flex-col gap-3 text-lg md:text-xl text-[#1d1d1f]/90 max-w-3xl">
                   {col.items.map((item) => (
                     <li key={item} className="leading-snug">
                       {item}

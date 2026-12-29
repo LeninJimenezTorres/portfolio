@@ -1,6 +1,11 @@
 // src/components/aiEngineeringService/useBlockScrollProgress.js
 import { useEffect, useState } from 'react';
 
+const SCROLL_WHEEL_DAMPING = 0.55;
+const HEADER_EXIT_START = 0.18;
+const HEADER_EXIT_SPAN = 0.42;
+const ITEM_SLOT_MULTIPLIER = 1.65;
+
 function clamp01(value) {
   return Math.max(0, Math.min(1, value));
 }
@@ -28,8 +33,14 @@ export function useBlockScrollProgress(sectionRef, scrollContainerRef) {
         : window.innerHeight || 1;
       
       const totalDistance = Math.max(rect.height + viewportH, 1);
-      const progress = clamp01((viewportH - rect.top) / totalDistance);
-      const headerExit = clamp01((progress - 0.08) / 0.2);
+      const rawProgress = clamp01((viewportH - rect.top) / totalDistance);
+      const progress = clamp01(
+        rawProgress * SCROLL_WHEEL_DAMPING +
+        rawProgress * (1 - SCROLL_WHEEL_DAMPING) * 0.35
+      );
+      const headerExit = clamp01(
+        (rawProgress - HEADER_EXIT_START) / HEADER_EXIT_SPAN
+      );
       
       const itemsNode = section.querySelector('[data-items-track="true"]');
       let activeIndex = 0;
@@ -38,7 +49,7 @@ export function useBlockScrollProgress(sectionRef, scrollContainerRef) {
       if (itemsNode) {
         const itemsRect = itemsNode.getBoundingClientRect();
         const scrolledInsideItems = Math.max(0, viewportH * 0.35 - itemsRect.top);
-        const slotHeight = Math.max(viewportH * 0.85, 1);
+        const slotHeight = Math.max(viewportH * 0.85 * ITEM_SLOT_MULTIPLIER, 1);
         const exactIndex = scrolledInsideItems / slotHeight;
         activeIndex = Math.max(0, Math.floor(exactIndex));
         itemProgress = clamp01(exactIndex - activeIndex);

@@ -7,7 +7,7 @@ import AiBotsBlock from './AiBotsBlock';
 import AiAgentsBlock from './AiAgentsBlock';
 import AiToolsBlock from './AiToolsBlock';
 
-const SCROLL_DURATION_SEC = 0.72;
+const SCROLL_DURATION_SEC = 1.25;
 const SCROLL_EASE = 'power2.out';
 
 function AiEngineeringService({ onClose, isOpen = false, sessionKey = 0 }) {
