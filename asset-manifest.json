@@ -1,13 +1,13 @@
 {
   "files": {
     "main.css": "/portfolio/static/css/main.f71c6005.css",
-    "main.js": "/portfolio/static/js/main.1d71eba1.js",
+    "main.js": "/portfolio/static/js/main.2d386754.js",
     "static/js/946.98136d18.chunk.js": "/portfolio/static/js/946.98136d18.chunk.js",
-    "static/js/482.b680edec.chunk.js": "/portfolio/static/js/482.b680edec.chunk.js",
-    "static/js/976.c59f20dc.chunk.js": "/portfolio/static/js/976.c59f20dc.chunk.js",
-    "static/js/881.7b46919b.chunk.js": "/portfolio/static/js/881.7b46919b.chunk.js",
-    "static/js/822.b423f0a3.chunk.js": "/portfolio/static/js/822.b423f0a3.chunk.js",
-    "static/media/elevator.glb?url": "/portfolio/static/media/elevator.2ed82d4d07cf4b391977.glb",
+    "static/js/516.b6d40687.chunk.js": "/portfolio/static/js/516.b6d40687.chunk.js",
+    "static/js/995.f304b7a5.chunk.js": "/portfolio/static/js/995.f304b7a5.chunk.js",
+    "static/js/933.397c0bff.chunk.js": "/portfolio/static/js/933.397c0bff.chunk.js",
+    "static/js/969.1b1ff8ab.chunk.js": "/portfolio/static/js/969.1b1ff8ab.chunk.js",
+    "static/media/elevator.glb?url": "/portfolio/static/media/elevator.10c4828384fb6e49b7c8.glb",
     "static/media/build.glb?url": "/portfolio/static/media/build.ae5b9771126f3df44d30.glb",
     "static/media/sky.mp4": "/portfolio/static/media/sky.983e2711d506ed5810ca.mp4",
     "static/media/AiServices.mp4": "/portfolio/static/media/AiServices.30790f5a4176b20fa8f8.mp4",
@@ -109,15 +109,15 @@
     "static/media/photoshop.png": "/portfolio/static/media/photoshop.96724cf288e7fd077164.png",
     "index.html": "/portfolio/index.html",
     "main.f71c6005.css.map": "/portfolio/static/css/main.f71c6005.css.map",
-    "main.1d71eba1.js.map": "/portfolio/static/js/main.1d71eba1.js.map",
+    "main.2d386754.js.map": "/portfolio/static/js/main.2d386754.js.map",
     "946.98136d18.chunk.js.map": "/portfolio/static/js/946.98136d18.chunk.js.map",
-    "482.b680edec.chunk.js.map": "/portfolio/static/js/482.b680edec.chunk.js.map",
-    "976.c59f20dc.chunk.js.map": "/portfolio/static/js/976.c59f20dc.chunk.js.map",
-    "881.7b46919b.chunk.js.map": "/portfolio/static/js/881.7b46919b.chunk.js.map",
-    "822.b423f0a3.chunk.js.map": "/portfolio/static/js/822.b423f0a3.chunk.js.map"
+    "516.b6d40687.chunk.js.map": "/portfolio/static/js/516.b6d40687.chunk.js.map",
+    "995.f304b7a5.chunk.js.map": "/portfolio/static/js/995.f304b7a5.chunk.js.map",
+    "933.397c0bff.chunk.js.map": "/portfolio/static/js/933.397c0bff.chunk.js.map",
+    "969.1b1ff8ab.chunk.js.map": "/portfolio/static/js/969.1b1ff8ab.chunk.js.map"
   },
   "entrypoints": [
     "static/css/main.f71c6005.css",
-    "static/js/main.1d71eba1.js"
+    "static/js/main.2d386754.js"
   ]
 }
