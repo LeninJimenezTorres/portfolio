@@ -45,7 +45,7 @@ export const ELEVATOR_NODES = {
     open: 'Button_Open',
     close: 'Button_Close',
     stop: 'Button_Stop',
-    sound: 'Button_Sound', // Reservado sin acción por ahora
+    sound: 'Button_Sound',
   },
 };
 
@@ -105,6 +105,7 @@ export function Elevator({
                            onStopElevator,
                            onOpenRequest,
                            onCloseRequest,
+                           onToggleMusic,
                            ...props
                          }) {
   const { scene } = useGLTF(elevatorModel);
@@ -279,7 +280,9 @@ export function Elevator({
     if (!matchedName) return;
     
     if (matchedName === ELEVATOR_NODES.buttons.sound) {
-      return; // Intencionalmente sin lógica por ahora
+      playPushSound();
+      onToggleMusic?.();
+      return;
     }
     if (matchedName === ELEVATOR_NODES.buttons.open) {
       playPushSound();

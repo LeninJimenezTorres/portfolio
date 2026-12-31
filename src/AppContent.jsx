@@ -31,7 +31,10 @@ import Credentials from "./components/credentials/Credentials";
 import Courses from "./components/courses/Courses";
 import { warmupCredentialsData } from "./data/credentialsData";
 import { SectionErrorBoundary } from "./components/sectionBoundary/SectionErrorBoundary";
-import { MusicPlayerProvider } from "./components/musicPlayer/MusicPlayer";
+import {
+  MusicPlayerProvider,
+  useMusicPlayer,
+} from "./components/musicPlayer/MusicPlayer";
 import { MusicStartupDialog } from "./components/musicPlayer/MusicStartupDialog";
 import MainScene from "./components/mainScene/MainScene";
 
@@ -69,6 +72,36 @@ function resolveDynamicHeight(ref) {
     typeof window !== "undefined" ? window.innerHeight : DISPLAY_HEIGHT;
   const elementHeight = ref?.current?.getBoundingClientRect?.().height ?? 0;
   return Math.max(viewportHeight, elementHeight) || DISPLAY_HEIGHT;
+}
+
+function SceneMusicBridge({
+                            shouldMountStack,
+                            handleOpenCredentials,
+                            handleSeeIntro,
+                            setStackLoadProgress,
+                            handleOpenMobileDev,
+                            handleOpenService,
+                          }) {
+  const { toggleMusic } = useMusicPlayer();
+  
+  return (
+    <Canvas shadows={false} dpr={MAIN_CANVAS_DPR} className="w-full h-full">
+      <MainScene
+        forceStart={shouldMountStack}
+        onOpenCredentials={handleOpenCredentials}
+        onSeeIntro={handleSeeIntro}
+        onLoadProgress={setStackLoadProgress}
+        onToggleMusic={toggleMusic}
+        onSelectStack={(id) => {
+          if (id === "mobile") handleOpenMobileDev();
+          if (id === "web") handleOpenService("web");
+          if (id === "backend") handleOpenService("backend");
+          if (id === "game") handleOpenService("game");
+          if (id === "ai") handleOpenService("ai");
+        }}
+      />
+    </Canvas>
+  );
 }
 
 function AppContent() {
@@ -524,21 +557,14 @@ function AppContent() {
           >
             <SectionErrorBoundary>
               <Suspense fallback={<LayerFallback />}>
-                <Canvas shadows={false} dpr={MAIN_CANVAS_DPR} className="w-full h-full">
-                  <MainScene
-                    forceStart={shouldMountStack}
-                    onOpenCredentials={handleOpenCredentials}
-                    onSeeIntro={handleSeeIntro}
-                    onLoadProgress={setStackLoadProgress}
-                    onSelectStack={(id) => {
-                      if (id === "mobile") handleOpenMobileDev();
-                      if (id === "web") handleOpenService("web");
-                      if (id === "backend") handleOpenService("backend");
-                      if (id === "game") handleOpenService("game");
-                      if (id === "ai") handleOpenService("ai");
-                    }}
-                  />
-                </Canvas>
+                <SceneMusicBridge
+                  shouldMountStack={shouldMountStack}
+                  handleOpenCredentials={handleOpenCredentials}
+                  handleSeeIntro={handleSeeIntro}
+                  setStackLoadProgress={setStackLoadProgress}
+                  handleOpenMobileDev={handleOpenMobileDev}
+                  handleOpenService={handleOpenService}
+                />
               </Suspense>
             </SectionErrorBoundary>
           </div>

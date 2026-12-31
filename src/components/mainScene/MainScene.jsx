@@ -1,9 +1,9 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { useFrame } from '@react-three/fiber';
+import { useFrame, useThree } from '@react-three/fiber';
 import * as THREE from 'three';
-import Build, { BUILD_CONFIG } from './build/Build';
-import Elevator, { ELEVATOR_CONFIG } from './elevator/Elevator';
-import PlayerController from './player/PlayerController';
+import Build, { BUILD_CONFIG } from '../mainScene/build/Build';
+import Elevator, { ELEVATOR_CONFIG } from '../mainScene/elevator/Elevator';
+import PlayerController from "./player/PlayerController";
 
 // --- Constantes globales de ubicación del edificio en MainScene ---
 export const BUILD_IN_SCENE_SCALE = BUILD_CONFIG.scale;
@@ -17,18 +17,19 @@ export const ELEVATOR_IN_BUILD_SCALE = 2;
 
 // --- Constantes globales del jugador / usuario (físicas y cámara en primera persona) ---
 export const PLAYER_CONFIG = {
-  eyeHeight: 3.95,
-  radius: 0.35,
-  moveSpeed: 3.4,
-  gravity: 18.0,
-  jumpVelocity: 4.8,
-  lookSensitivity: 0.003,
+  eyeHeight: 3.95,          // Altura de cámara sobre el suelo local de la cabina
+  radius: 0.35,             // Radio de colisión contra paredes
+  moveSpeed: 3.4,           // Unidades/seg con flechas
+  gravity: 18.0,            // Gravedad hacia el piso de la cabina
+  jumpVelocity: 4.8,        // Impulso opcional con Space
+  lookSensitivity: 0.003,   // Sensibilidad de rotación con mouse
   minPitch: -Math.PI * 0.45,
   maxPitch: Math.PI * 0.45,
   minFov: 1,
   maxFov: 91,
   fovStep: 3,
-  spawnLocal: [0, 0.2, 0.4],
+  spawnLocal: [0, 0.2, 0.4], // Ligeramente elevado para caer y chocar con el suelo
+  // Límites internos aproximados de la cabina en espacio local de Elevator_Root
   cabinBounds: {
     minX: -0.85,
     maxX: 0.85,
@@ -68,7 +69,6 @@ export const ABOUT_ME_FLOOR_INDEX = 1;
 
 export const ELEVATOR_MOVE_SPEED_UNITS_PER_SEC = 4.2;
 export const FLOOR_ARRIVAL_EPSILON = 0.03;
-export const FLOOR_ARRIVAL_DELAY_MS = 0;
 export const INITIAL_SCENE_LOAD_PROGRESS = 100;
 
 // --- Constantes globales de iluminación general y por piso ---
@@ -265,41 +265,30 @@ export function MainScene({
                             floorLightsConfig = FLOOR_LIGHTS_CONFIG,
                             elevatorMoveSpeed = ELEVATOR_MOVE_SPEED_UNITS_PER_SEC,
                             arrivalEpsilon = FLOOR_ARRIVAL_EPSILON,
-                            arrivalDelayMs = FLOOR_ARRIVAL_DELAY_MS,
                             forceStart = true,
                             onOpenCredentials,
                             onSeeIntro,
                             onLoadProgress,
                             onSelectStack,
+                            onToggleMusic,
                           }) {
   const elevatorGroupRef = useRef(null);
   const cabinRootRef = useRef(null);
-  const pendingFloorRef = useRef(null);
-  const arrivalTimerRef = useRef(null);
   
   const [currentFloor, setCurrentFloor] = useState(0);
   const [targetFloor, setTargetFloor] = useState(0);
-  const [doorState, setDoorState] = useState('open');
+  const [doorState, setDoorState] = useState('open'); // Planta baja abierta al iniciar
   const [isMoving, setIsMoving] = useState(false);
-  
-  const clearArrivalTimer = useCallback(() => {
-    if (arrivalTimerRef.current !== null) {
-      window.clearTimeout(arrivalTimerRef.current);
-      arrivalTimerRef.current = null;
-    }
-  }, []);
+  const pendingFloorRef = useRef(null);
   
   useEffect(() => {
     if (!forceStart) return;
     onLoadProgress?.(INITIAL_SCENE_LOAD_PROGRESS);
   }, [forceStart, onLoadProgress]);
   
-  useEffect(() => () => clearArrivalTimer(), [clearArrivalTimer]);
-  
   const handleSelectFloor = useCallback(
     (floorIndex) => {
       if (floorHeights[floorIndex] === undefined) return;
-      clearArrivalTimer();
       pendingFloorRef.current = floorIndex;
       setTargetFloor(floorIndex);
       
@@ -311,7 +300,7 @@ export function MainScene({
         setIsMoving(true);
       }
     },
-    [clearArrivalTimer, doorState, floorHeights]
+    [doorState, floorHeights]
   );
   
   const handleDoorStateChange = useCallback((nextState) => {
@@ -336,30 +325,17 @@ export function MainScene({
   }, [doorState, isMoving]);
   
   const handleStopElevator = useCallback(() => {
-    clearArrivalTimer();
     pendingFloorRef.current = null;
     setIsMoving(false);
     setDoorState('stopped');
-  }, [clearArrivalTimer]);
-  
-  const triggerFloorView = useCallback(
-    (arrivedFloor) => {
-      if (arrivedFloor === ABOUT_ME_FLOOR_INDEX) {
-        onOpenCredentials?.();
-      }
-      const mappedStackId = FLOOR_TO_STACK_ID[arrivedFloor];
-      if (mappedStackId) {
-        onSelectStack?.(mappedStackId);
-      }
-    },
-    [onOpenCredentials, onSelectStack]
-  );
+  }, []);
   
   useFrame((_, rawDelta) => {
     const delta = Math.min(rawDelta, 0.05);
     if (!isMoving || !elevatorGroupRef.current) return;
     
-    const destY = ELEVATOR_IN_BUILD_POSITION[1] + (floorHeights[targetFloor] ?? 0);
+    const destY =
+      ELEVATOR_IN_BUILD_POSITION[1] + (floorHeights[targetFloor] ?? 0);
     const currentY = elevatorGroupRef.current.position.y;
     const diff = destY - currentY;
     
@@ -370,14 +346,12 @@ export function MainScene({
       pendingFloorRef.current = null;
       setDoorState('opening');
       
-      if (arrivalDelayMs > 0) {
-        clearArrivalTimer();
-        arrivalTimerRef.current = window.setTimeout(() => {
-          arrivalTimerRef.current = null;
-          triggerFloorView(targetFloor);
-        }, arrivalDelayMs);
-      } else {
-        triggerFloorView(targetFloor);
+      if (targetFloor === ABOUT_ME_FLOOR_INDEX) {
+        onOpenCredentials?.();
+      }
+      const mappedStackId = FLOOR_TO_STACK_ID[targetFloor];
+      if (mappedStackId) {
+        onSelectStack?.(mappedStackId);
       }
     } else {
       const step = Math.sign(diff) * Math.min(Math.abs(diff), elevatorMoveSpeed * delta);
@@ -431,6 +405,7 @@ export function MainScene({
             onOpenRequest={handleOpenRequest}
             onCloseRequest={handleCloseRequest}
             onStopElevator={handleStopElevator}
+            onToggleMusic={onToggleMusic}
           />
           <PlayerController cabinRef={cabinRootRef} />
         </group>
