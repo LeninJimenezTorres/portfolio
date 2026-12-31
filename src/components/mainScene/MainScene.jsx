@@ -1,9 +1,9 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useFrame } from '@react-three/fiber';
 import * as THREE from 'three';
-import Build, { BUILD_CONFIG } from '../build/Build';
-import Elevator, { ELEVATOR_CONFIG } from '../elevator/Elevator';
-import PlayerController from '../player/PlayerController';
+import Build, { BUILD_CONFIG } from './build/Build';
+import Elevator, { ELEVATOR_CONFIG } from './elevator/Elevator';
+import PlayerController from './player/PlayerController';
 
 // --- Constantes globales de ubicación del edificio en MainScene ---
 export const BUILD_IN_SCENE_SCALE = BUILD_CONFIG.scale;

@@ -1,7 +1,7 @@
 // src/components/aiEngineeringService/AiHeroBlock.jsx
 import React, { useEffect, useRef, useState } from 'react';
 import { AI_HERO_DATA } from './aiEngineeringData';
-import aiServicesVideo from '../../assets/services/AiServices.mp4';
+import aiServicesVideo from '../../../assets/services/AiServices.mp4';
 
 // Variable de control para la velocidad de reproducción del video (1 = normal, <1 lento, >1 rápido)
 export const AI_HERO_VIDEO_PLAYBACK_RATE = 1;

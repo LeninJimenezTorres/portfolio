@@ -1,6 +1,6 @@
 import React, { useMemo } from 'react';
 import { useGLTF } from '@react-three/drei';
-import buildModel from '../../assets/models/build/build.glb?url';
+import buildModel from '../../../assets/models/build/build.glb?url';
 
 // --- Constantes globales de transformación del edificio ---
 export const BUILD_SCALE = 1.2;

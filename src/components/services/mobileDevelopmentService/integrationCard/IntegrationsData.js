@@ -11,7 +11,7 @@ import {
   INTEGRATION_TERRA_IMG,
   INTEGRATION_THREEJS_IMG,
   INTEGRATION_WALLET_IMG,
-} from '../../../assets'
+} from '../../../../assets'
 
 export const integrations = [
   {

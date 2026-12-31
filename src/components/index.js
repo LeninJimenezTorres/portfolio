@@ -1,5 +1,5 @@
 import Hero from './hero/Hero';
-import MobileDevelopmentSection from './mobileDevelopment/MobileDevelopmentSection';
+import MobileDevelopmentSection from './services/mobileDevelopmentService/MobileDevelopmentSection';
 import Tech from './Tech';
 import Experience from './Experience';
 import WorkCanvas from './WorkCanvas';

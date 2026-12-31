@@ -2,7 +2,7 @@ import React, { useEffect, useMemo, useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
 import { useGLTF } from '@react-three/drei';
 import * as THREE from 'three';
-import elevatorModel from '../../assets/models/elevator/elevator.glb?url';
+import elevatorModel from '../../../assets/models/elevator/elevator.glb?url';
 
 // --- Constantes globales de geometría y puertas ---
 export const ELEVATOR_SCALE = 3;

@@ -1,8 +1,8 @@
-// src/components/mobileDevelopment/MobileContents.jsx
+// src/components/mobileDevelopmentService/MobileContents.jsx
 import React from 'react'
-import BackButton from '../BackButton'
-import CircleSlider from '../developmentSections/components/CircleSlider'
-import PlatformLogos from "../logos/PlatformLogos";
+import BackButton from '../../BackButton'
+import CircleSlider from '../../developmentSections/components/CircleSlider'
+import PlatformLogos from "../../logos/PlatformLogos";
 
 function MobileContents({
                           onBack,

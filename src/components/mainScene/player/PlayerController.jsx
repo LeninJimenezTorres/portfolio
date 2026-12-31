@@ -1,4 +1,4 @@
-import { PLAYER_CONFIG } from '../mainScene/MainScene';
+import { PLAYER_CONFIG } from '../MainScene';
 import { useFrame, useThree } from '@react-three/fiber';
 import { useEffect, useMemo, useRef } from 'react';
 import * as THREE from 'three';

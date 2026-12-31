@@ -47,19 +47,19 @@ const CreationOfAdam = React.lazy(() =>
   import("./components/creationOfAdam/CreationOfAdam")
 );
 const MobileDevelopmentSection = React.lazy(() =>
-  import("./components/mobileDevelopment/MobileDevelopmentSection")
+  import("./components/services/mobileDevelopmentService/MobileDevelopmentSection")
 );
 const WebDevelopmentService = React.lazy(() =>
-  import("./components/webDevelopmentService/WebDevelopmentService")
+  import("./components/services/webDevelopmentService/WebDevelopmentService")
 );
 const BackendDevelopmentService = React.lazy(() =>
-  import("./components/backendDevelopmentService/BackendDevelopmentService")
+  import("./components/services/backendDevelopmentService/BackendDevelopmentService")
 );
 const GameDevelopmentService = React.lazy(() =>
-  import("./components/gameDevelopmentService/GameDevelopmentService")
+  import("./components/services/gameDevelopmentService/GameDevelopmentService")
 );
 const AiEngineeringService = React.lazy(() =>
-  import("./components/aiEngineeringService/AiEngineeringService")
+  import("./components/services/aiEngineeringService/AiEngineeringService")
 );
 
 const LayerFallback = () => <div className="w-full h-full bg-black" />;
