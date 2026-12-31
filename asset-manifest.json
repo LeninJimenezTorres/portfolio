@@ -1,7 +1,7 @@
 {
   "files": {
     "main.css": "/portfolio/static/css/main.f71c6005.css",
-    "main.js": "/portfolio/static/js/main.a6ff7b7e.js",
+    "main.js": "/portfolio/static/js/main.23e2becf.js",
     "static/js/946.98136d18.chunk.js": "/portfolio/static/js/946.98136d18.chunk.js",
     "static/js/516.b6d40687.chunk.js": "/portfolio/static/js/516.b6d40687.chunk.js",
     "static/js/995.f304b7a5.chunk.js": "/portfolio/static/js/995.f304b7a5.chunk.js",
@@ -83,10 +83,12 @@
     "static/media/Adam_Forearm.png": "/portfolio/static/media/Adam_Forearm.779041439aa0683ca5e5.png",
     "static/media/God_Head.png": "/portfolio/static/media/God_Head.7a7321682804160498b1.png",
     "static/media/linux.png": "/portfolio/static/media/linux.5b081bb3dbd4b42646fb.png",
+    "static/media/jump.wav": "/portfolio/static/media/jump.d7b7ff1eca2245c85d95.wav",
     "static/media/God_Hand_Forearm.png": "/portfolio/static/media/God_Hand_Forearm.5fd676f8ca12e5abbd04.png",
     "static/media/wordpress.png": "/portfolio/static/media/wordpress.d2cdcea709a8fc42f23a.png",
     "static/media/postman.png": "/portfolio/static/media/postman.73784122f34c69527466.png",
     "static/media/GoldenRatio.png": "/portfolio/static/media/GoldenRatio.a73e8ac35e0b209d7266.png",
+    "static/media/pushSound.wav?url": "/portfolio/static/media/pushSound.03b5bcd9b02fe1c796ac.wav",
     "static/media/God_Arm.png": "/portfolio/static/media/God_Arm.0d5d5ac5faf80c792ea0.png",
     "static/media/AboutMe_Hand.png": "/portfolio/static/media/AboutMe_Hand.e9128bd164792366eb5d.png",
     "static/media/flask.png": "/portfolio/static/media/flask.8d810581a0634ad173cb.png",
@@ -109,7 +111,7 @@
     "static/media/photoshop.png": "/portfolio/static/media/photoshop.96724cf288e7fd077164.png",
     "index.html": "/portfolio/index.html",
     "main.f71c6005.css.map": "/portfolio/static/css/main.f71c6005.css.map",
-    "main.a6ff7b7e.js.map": "/portfolio/static/js/main.a6ff7b7e.js.map",
+    "main.23e2becf.js.map": "/portfolio/static/js/main.23e2becf.js.map",
     "946.98136d18.chunk.js.map": "/portfolio/static/js/946.98136d18.chunk.js.map",
     "516.b6d40687.chunk.js.map": "/portfolio/static/js/516.b6d40687.chunk.js.map",
     "995.f304b7a5.chunk.js.map": "/portfolio/static/js/995.f304b7a5.chunk.js.map",
@@ -118,6 +120,6 @@
   },
   "entrypoints": [
     "static/css/main.f71c6005.css",
-    "static/js/main.a6ff7b7e.js"
+    "static/js/main.23e2becf.js"
   ]
 }
