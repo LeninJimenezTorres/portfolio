@@ -1,7 +1,10 @@
 import { PLAYER_CONFIG } from '../MainScene';
 import { useFrame, useThree } from '@react-three/fiber';
-import { useEffect, useMemo, useRef } from 'react';
+import { useCallback, useEffect, useMemo, useRef } from 'react';
 import * as THREE from 'three';
+import jumpSoundUrl from '../../../assets/sounds/jump.wav';
+
+export const JUMP_SOUND_VOLUME = 0.8;
 
 /**
  * Componente del usuario con físicas (gravedad + colisión contra paredes del elevador)
@@ -12,9 +15,11 @@ export default function PlayerController({
                                            cabinRef,
                                            config = PLAYER_CONFIG,
                                            eyeHeight = config.eyeHeight,
+                                           jumpSoundVolume = JUMP_SOUND_VOLUME,
                                          }) {
   const { camera, gl } = useThree();
   const playerBodyRef = useRef(null);
+  const jumpAudioRef = useRef(null);
   
   const localPosRef = useRef(new THREE.Vector3(...config.spawnLocal));
   const velocityYRef = useRef(0);
@@ -37,6 +42,29 @@ export default function PlayerController({
   const tempRight = useMemo(() => new THREE.Vector3(), []);
   const tempMove = useMemo(() => new THREE.Vector3(), []);
   const tempInvMatrix = useMemo(() => new THREE.Matrix4(), []);
+  
+  useEffect(() => {
+    const audio = new Audio(jumpSoundUrl);
+    audio.preload = 'auto';
+    audio.volume = THREE.MathUtils.clamp(jumpSoundVolume, 0, 1);
+    jumpAudioRef.current = audio;
+    
+    return () => {
+      audio.pause();
+      audio.src = '';
+      jumpAudioRef.current = null;
+    };
+  }, [jumpSoundVolume]);
+  
+  const playJumpSound = useCallback(() => {
+    const baseAudio = jumpAudioRef.current;
+    if (!baseAudio) return;
+    
+    const shot = baseAudio.cloneNode();
+    shot.volume = baseAudio.volume;
+    shot.currentTime = 0;
+    shot.play().catch(() => {});
+  }, []);
   
   useEffect(() => {
     const onKeyDown = (e) => {
@@ -154,6 +182,7 @@ export default function PlayerController({
     if (keysRef.current.Space && groundedRef.current) {
       velocityYRef.current = config.jumpVelocity;
       groundedRef.current = false;
+      playJumpSound();
     }
     
     // Gravedad y choque contra suelo/techo de la cabina

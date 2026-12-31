@@ -1,8 +1,9 @@
-import React, { useEffect, useMemo, useRef } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
 import { useGLTF } from '@react-three/drei';
 import * as THREE from 'three';
 import elevatorModel from '../../../assets/models/elevator/elevator.glb?url';
+import pushSoundUrl from '../../../assets/sounds/pushSound.wav?url';
 
 // --- Constantes globales de geometría y puertas ---
 export const ELEVATOR_SCALE = 3;
@@ -15,10 +16,11 @@ export const DOOR_SNAP_EPSILON = 0.005;
 export const ELEVATOR_CAST_SHADOW = true;
 export const ELEVATOR_RECEIVE_SHADOW = true;
 
-// --- Constantes globales de animación de botones de piso ---
+// --- Constantes globales de animación y sonido de botones de piso ---
 export const BUTTON_PRESS_TRAVEL_UNITS = 0.035; // Qué tanto se hunde y vuelve a salir
 export const BUTTON_PRESS_SPEED_UNITS_PER_SEC = 0.45;
 export const BUTTON_PRESS_SNAP_EPSILON = 0.001;
+export const BUTTON_PRESS_SOUND_VOLUME = 0.8;
 
 // --- Constantes internas de luz blanca de cabina (no exportadas) ---
 const CABIN_LIGHT_COLOR = '#ffffff';
@@ -79,6 +81,7 @@ export const ELEVATOR_CONFIG = {
   buttonPressTravel: BUTTON_PRESS_TRAVEL_UNITS,
   buttonPressSpeed: BUTTON_PRESS_SPEED_UNITS_PER_SEC,
   buttonPressEpsilon: BUTTON_PRESS_SNAP_EPSILON,
+  buttonSoundVolume: BUTTON_PRESS_SOUND_VOLUME,
   cabinLight: CABIN_LIGHT_CONFIG,
   cabinAmbient: CABIN_AMBIENT_CONFIG,
 };
@@ -93,6 +96,7 @@ export function Elevator({
                            buttonPressTravel = ELEVATOR_CONFIG.buttonPressTravel,
                            buttonPressSpeed = ELEVATOR_CONFIG.buttonPressSpeed,
                            buttonPressEpsilon = ELEVATOR_CONFIG.buttonPressEpsilon,
+                           buttonSoundVolume = ELEVATOR_CONFIG.buttonSoundVolume,
                            cabinLight = CABIN_LIGHT_CONFIG,
                            cabinAmbient = CABIN_AMBIENT_CONFIG,
                            doorState = 'closed', // 'closed' | 'closing' | 'opening' | 'open' | 'stopped'
@@ -122,10 +126,34 @@ export function Elevator({
   const rightClosedXRef = useRef(0);
   const currentTravelRef = useRef(0); // 0 = cerradas, doorTravel = abiertas
   const notifiedStateRef = useRef(null);
+  const pushAudioRef = useRef(null);
   
   // Estado de animación solo para botones de cambio de piso
   const floorButtonsRef = useRef(new Map());
   const buttonAnimStateRef = useRef(new Map());
+  
+  useEffect(() => {
+    const audio = new Audio(pushSoundUrl);
+    audio.preload = 'auto';
+    audio.volume = THREE.MathUtils.clamp(buttonSoundVolume, 0, 1);
+    pushAudioRef.current = audio;
+    
+    return () => {
+      audio.pause();
+      audio.src = '';
+      pushAudioRef.current = null;
+    };
+  }, [buttonSoundVolume]);
+  
+  const playPushSound = useCallback(() => {
+    const baseAudio = pushAudioRef.current;
+    if (!baseAudio) return;
+    
+    const shot = baseAudio.cloneNode();
+    shot.volume = baseAudio.volume;
+    shot.currentTime = 0;
+    shot.play().catch(() => {});
+  }, []);
   
   useEffect(() => {
     leftDoorRef.current = null;
@@ -254,20 +282,24 @@ export function Elevator({
       return; // Intencionalmente sin lógica por ahora
     }
     if (matchedName === ELEVATOR_NODES.buttons.open) {
+      playPushSound();
       onCloseRequest?.();
       return;
     }
     if (matchedName === ELEVATOR_NODES.buttons.close) {
+      playPushSound();
       onOpenRequest?.();
       return;
     }
     if (matchedName === ELEVATOR_NODES.buttons.stop) {
+      playPushSound();
       onStopElevator?.();
       return;
     }
     
     const floorIndex = FLOOR_BUTTON_TO_INDEX[matchedName];
     if (floorIndex !== undefined) {
+      playPushSound();
       triggerFloorButtonPress(matchedName);
       onSelectFloor?.(floorIndex);
     }
