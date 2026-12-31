@@ -23,7 +23,6 @@ import {
 } from "./constants/zIndexComponents";
 import { DISPLAY_HEIGHT, DISPLAY_WIDTH } from "./constants/Metrics";
 import { SEPIA_VIEW_HOLD_SEC } from "./components/introduction/Intro";
-// import StackSelector from "./components/stackSelector/StackSelector";
 import AboutMe from "./components/aboutMe/AboutMe";
 import { Hero } from "./components";
 import AboutMeContent from "./components/aboutMeContent/AboutMeContent";
@@ -100,14 +99,12 @@ function AppContent() {
   
   const [yPositionAboutMe, setYPositionAboutMe] = useState(100);
   const aboutMeTweenRef = useRef(null);
+  const aboutMeYRef = useRef(100);
   
   const [showAboutMeContent, setShowAboutMeContent] = useState(false);
   const [activeCredentialView, setActiveCredentialView] = useState(null);
-  const [visitedCredentialViews, setVisitedCredentialViews] = useState(
-    () => new Set()
-  );
+  const [visitedCredentialViews, setVisitedCredentialViews] = useState(() => new Set());
   
-  // Estados de montaje perezoso y visita por servicio (deslizamiento derecha -> izquierda)
   const [visitedServiceViews, setVisitedServiceViews] = useState(() => new Set());
   const [activeServiceView, setActiveServiceView] = useState(null);
   const [serviceSessionKeys, setServiceSessionKeys] = useState({
@@ -122,6 +119,13 @@ function AppContent() {
   const [xPositionGameService, setXPositionGameService] = useState(100);
   const [xPositionAiService, setXPositionAiService] = useState(100);
   
+  const serviceXRefs = useRef({
+    web: 100,
+    backend: 100,
+    game: 100,
+    ai: 100,
+  });
+  
   const serviceTweensRef = useRef({
     web: null,
     backend: null,
@@ -129,7 +133,6 @@ function AppContent() {
     ai: null,
   });
   
-  // Precarga los modelos 3D de MainScene desde el inicio para sincronizar con Hero
   useEffect(() => {
     let cancelled = false;
     const total = SCENE_MODEL_URLS.length;
@@ -164,7 +167,6 @@ function AppContent() {
     };
   }, []);
   
-  // Calienta y memoriza datos + imágenes solo cuando AboutMeContent ya está visible
   useEffect(() => {
     if (!showAboutMeContent) return undefined;
     warmupCredentialsData();
@@ -188,8 +190,9 @@ function AppContent() {
   const handleOpenCredentials = useCallback(() => {
     aboutMeTweenRef.current?.kill();
     
-    const startY = yPositionAboutMe > 0 ? yPositionAboutMe : 100;
+    const startY = aboutMeYRef.current > 0 ? aboutMeYRef.current : 100;
     const proxy = { y: startY };
+    aboutMeYRef.current = startY;
     setYPositionAboutMe(startY);
     
     aboutMeTweenRef.current = gsap.to(proxy, {
@@ -198,20 +201,22 @@ function AppContent() {
       ease: "power3.inOut",
       overwrite: "auto",
       onUpdate: () => {
+        aboutMeYRef.current = proxy.y;
         setYPositionAboutMe(proxy.y);
       },
       onComplete: () => {
+        aboutMeYRef.current = 0;
         setYPositionAboutMe(0);
       },
     });
-  }, [yPositionAboutMe]);
+  }, []);
   
   const handleCloseCredentials = useCallback(() => {
     aboutMeTweenRef.current?.kill();
     setActiveCredentialView(null);
     setShowAboutMeContent(false);
     
-    const startY = yPositionAboutMe < 100 ? yPositionAboutMe : 0;
+    const startY = aboutMeYRef.current < 100 ? aboutMeYRef.current : 0;
     const proxy = { y: startY };
     
     aboutMeTweenRef.current = gsap.to(proxy, {
@@ -220,13 +225,15 @@ function AppContent() {
       ease: "power3.inOut",
       overwrite: "auto",
       onUpdate: () => {
+        aboutMeYRef.current = proxy.y;
         setYPositionAboutMe(proxy.y);
       },
       onComplete: () => {
+        aboutMeYRef.current = 100;
         setYPositionAboutMe(100);
       },
     });
-  }, [yPositionAboutMe]);
+  }, []);
   
   const handleShowAboutMeCompleted = useCallback(() => {
     setShowAboutMeContent(true);
@@ -238,21 +245,6 @@ function AppContent() {
     if (serviceKey === "game") return setXPositionGameService;
     return setXPositionAiService;
   }, []);
-  
-  const getServiceCurrentX = useCallback(
-    (serviceKey) => {
-      if (serviceKey === "web") return xPositionWebService;
-      if (serviceKey === "backend") return xPositionBackendService;
-      if (serviceKey === "game") return xPositionGameService;
-      return xPositionAiService;
-    },
-    [
-      xPositionWebService,
-      xPositionBackendService,
-      xPositionGameService,
-      xPositionAiService,
-    ]
-  );
   
   const handleOpenService = useCallback(
     (serviceKey) => {
@@ -273,8 +265,9 @@ function AppContent() {
       
       serviceTweensRef.current[serviceKey]?.kill();
       const setX = getServiceSetter(serviceKey);
-      const startX = Math.max(getServiceCurrentX(serviceKey), 100);
+      const startX = Math.max(serviceXRefs.current[serviceKey] ?? 100, 100);
       const proxy = { x: startX };
+      serviceXRefs.current[serviceKey] = startX;
       setX(startX);
       
       serviceTweensRef.current[serviceKey] = gsap.to(proxy, {
@@ -282,11 +275,17 @@ function AppContent() {
         duration: SERVICE_SLIDE_DURATION_SEC,
         ease: "power3.inOut",
         overwrite: "auto",
-        onUpdate: () => setX(proxy.x),
-        onComplete: () => setX(0),
+        onUpdate: () => {
+          serviceXRefs.current[serviceKey] = proxy.x;
+          setX(proxy.x);
+        },
+        onComplete: () => {
+          serviceXRefs.current[serviceKey] = 0;
+          setX(0);
+        },
       });
     },
-    [getServiceCurrentX, getServiceSetter]
+    [getServiceSetter]
   );
   
   const handleCloseService = useCallback(
@@ -295,7 +294,7 @@ function AppContent() {
       
       serviceTweensRef.current[serviceKey]?.kill();
       const setX = getServiceSetter(serviceKey);
-      const startX = Math.min(getServiceCurrentX(serviceKey), 0);
+      const startX = Math.min(serviceXRefs.current[serviceKey] ?? 0, 0);
       const proxy = { x: startX };
       
       serviceTweensRef.current[serviceKey] = gsap.to(proxy, {
@@ -303,14 +302,18 @@ function AppContent() {
         duration: SERVICE_SLIDE_DURATION_SEC,
         ease: "power3.inOut",
         overwrite: "auto",
-        onUpdate: () => setX(proxy.x),
+        onUpdate: () => {
+          serviceXRefs.current[serviceKey] = proxy.x;
+          setX(proxy.x);
+        },
         onComplete: () => {
+          serviceXRefs.current[serviceKey] = 100;
           setX(100);
           setActiveServiceView((prev) => (prev === serviceKey ? null : prev));
         },
       });
     },
-    [getServiceCurrentX, getServiceSetter]
+    [getServiceSetter]
   );
   
   const [showStackSelector, setShowStackSelector] = useState(false);
@@ -333,9 +336,7 @@ function AppContent() {
   }, [hasLoadedStackOnce]);
   
   useEffect(() => {
-    if (!adamAnimationFinished || delayAfterAdamFinished) {
-      return undefined;
-    }
+    if (!adamAnimationFinished || delayAfterAdamFinished) return undefined;
     revealTimerRef.current = window.setTimeout(() => {
       setDelayAfterAdamFinished(true);
     }, STACK_REVEAL_DELAY_MS);
@@ -354,9 +355,7 @@ function AppContent() {
   }, [stackRequested, stackLoadProgress, hasLoadedStackOnce]);
   
   useEffect(() => {
-    if (!stackRequested || !delayAfterAdamFinished) {
-      return undefined;
-    }
+    if (!stackRequested || !delayAfterAdamFinished) return undefined;
     if (hasLoadedStackOnce || stackLoadProgress >= 100) {
       setShowStackSelector(true);
     }
@@ -407,6 +406,7 @@ function AppContent() {
   }, [scrollUp]);
   
   const [xPositionMobileDev, setXPositionMobileDev] = useState(100);
+  const mobileDevXRef = useRef(100);
   const [isMobileDevOpen, setIsMobileDevOpen] = useState(false);
   const [mobileDevSessionKey, setMobileDevSessionKey] = useState(0);
   const mobileDevTweenRef = useRef(null);
@@ -416,39 +416,43 @@ function AppContent() {
     setIsMobileDevOpen(true);
     setMobileDevSessionKey((prev) => prev + 1);
     
-    const proxy = { x: xPositionMobileDev };
+    const proxy = { x: mobileDevXRef.current };
     
     mobileDevTweenRef.current = gsap.to(proxy, {
       x: 0,
       duration: 4.2,
       ease: "power3.inOut",
       onUpdate: () => {
+        mobileDevXRef.current = proxy.x;
         setXPositionMobileDev(proxy.x);
       },
       onComplete: () => {
+        mobileDevXRef.current = 0;
         setXPositionMobileDev(0);
       },
     });
-  }, [xPositionMobileDev]);
+  }, []);
   
   const handleCloseMobileDev = useCallback(() => {
     mobileDevTweenRef.current?.kill();
     setIsMobileDevOpen(false);
     
-    const proxy = { x: xPositionMobileDev };
+    const proxy = { x: mobileDevXRef.current };
     
     mobileDevTweenRef.current = gsap.to(proxy, {
       x: 100,
       duration: 4.2,
       ease: "power3.inOut",
       onUpdate: () => {
+        mobileDevXRef.current = proxy.x;
         setXPositionMobileDev(proxy.x);
       },
       onComplete: () => {
+        mobileDevXRef.current = 100;
         setXPositionMobileDev(100);
       },
     });
-  }, [xPositionMobileDev]);
+  }, []);
   
   const combinedHeroProgress = Math.min(adamLoadProgress, scenePreloadProgress);
   const shouldMountStack = stackRequested || showStackSelector;
@@ -535,15 +539,6 @@ function AppContent() {
                     }}
                   />
                 </Canvas>
-                {/*<StackSelector*/}
-                {/*  forceStart={shouldMountStack}*/}
-                {/*  onOpenCredentials={handleOpenCredentials}*/}
-                {/*  onSeeIntro={handleSeeIntro}*/}
-                {/*  onLoadProgress={setStackLoadProgress}*/}
-                {/*  onSelectStack={(id) => {*/}
-                {/*    if (id === "mobile") handleOpenMobileDev();*/}
-                {/*  }}*/}
-                {/*/>*/}
               </Suspense>
             </SectionErrorBoundary>
           </div>

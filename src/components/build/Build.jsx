@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo } from 'react';
+import React, { useMemo } from 'react';
 import { useGLTF } from '@react-three/drei';
 import buildModel from '../../assets/models/build/build.glb?url';
 
@@ -33,20 +33,11 @@ export function Build({
       if (obj.isMesh) {
         obj.castShadow = castShadow;
         obj.receiveShadow = receiveShadow;
+        obj.frustumCulled = true;
       }
     });
     return cloned;
   }, [scene, castShadow, receiveShadow]);
-  
-  useEffect(() => {
-    return () => {
-      buildScene.traverse((obj) => {
-        if (obj.isMesh) {
-          obj.geometry?.dispose?.();
-        }
-      });
-    };
-  }, [buildScene]);
   
   return (
     <group

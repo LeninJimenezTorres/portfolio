@@ -93,23 +93,30 @@ export function Elevator({
                            ...props
                          }) {
   const { scene } = useGLTF(elevatorModel);
-  const elevatorScene = useMemo(() => scene.clone(true), [scene]);
+  const elevatorScene = useMemo(() => {
+    const cloned = scene.clone(true);
+    cloned.traverse((obj) => {
+      if (obj.isMesh) {
+        obj.castShadow = ELEVATOR_CAST_SHADOW;
+        obj.receiveShadow = ELEVATOR_RECEIVE_SHADOW;
+        obj.frustumCulled = true;
+      }
+    });
+    return cloned;
+  }, [scene]);
   
   const leftDoorRef = useRef(null);
   const rightDoorRef = useRef(null);
   const leftClosedXRef = useRef(0);
   const rightClosedXRef = useRef(0);
   const currentTravelRef = useRef(0); // 0 = cerradas, doorTravel = abiertas
+  const notifiedStateRef = useRef(null);
   
   useEffect(() => {
     leftDoorRef.current = null;
     rightDoorRef.current = null;
     
     elevatorScene.traverse((obj) => {
-      if (obj.isMesh) {
-        obj.castShadow = ELEVATOR_CAST_SHADOW;
-        obj.receiveShadow = ELEVATOR_RECEIVE_SHADOW;
-      }
       if (obj.name === ELEVATOR_NODES.leftDoor) {
         leftDoorRef.current = obj;
         leftClosedXRef.current = obj.position.x;
@@ -120,6 +127,10 @@ export function Elevator({
       }
     });
   }, [elevatorScene]);
+  
+  useEffect(() => {
+    notifiedStateRef.current = null;
+  }, [doorState]);
   
   useFrame((_, rawDelta) => {
     const delta = Math.min(rawDelta, 0.05);
@@ -135,8 +146,14 @@ export function Elevator({
     const diff = targetTravel - currentTravelRef.current;
     if (Math.abs(diff) <= doorEpsilon) {
       currentTravelRef.current = targetTravel;
-      if (doorState === 'opening') onDoorStateChange?.('open');
-      if (doorState === 'closing') onDoorStateChange?.('closed');
+      if (doorState === 'opening' && notifiedStateRef.current !== 'open') {
+        notifiedStateRef.current = 'open';
+        onDoorStateChange?.('open');
+      }
+      if (doorState === 'closing' && notifiedStateRef.current !== 'closed') {
+        notifiedStateRef.current = 'closed';
+        onDoorStateChange?.('closed');
+      }
     } else {
       const step = Math.sign(diff) * Math.min(Math.abs(diff), doorSpeed * delta);
       currentTravelRef.current = THREE.MathUtils.clamp(
