@@ -15,6 +15,11 @@ export const DOOR_SNAP_EPSILON = 0.005;
 export const ELEVATOR_CAST_SHADOW = true;
 export const ELEVATOR_RECEIVE_SHADOW = true;
 
+// --- Constantes globales de animación de botones de piso ---
+export const BUTTON_PRESS_TRAVEL_UNITS = 0.035; // Qué tanto se hunde y vuelve a salir
+export const BUTTON_PRESS_SPEED_UNITS_PER_SEC = 0.45;
+export const BUTTON_PRESS_SNAP_EPSILON = 0.001;
+
 // --- Constantes internas de luz blanca de cabina (no exportadas) ---
 const CABIN_LIGHT_COLOR = '#ffffff';
 const CABIN_LIGHT_INTENSITY = 2.0;
@@ -71,6 +76,9 @@ export const ELEVATOR_CONFIG = {
   doorTravel: DOOR_MAX_TRAVEL_METERS,
   doorSpeed: DOOR_SPEED_UNITS_PER_SEC,
   doorEpsilon: DOOR_SNAP_EPSILON,
+  buttonPressTravel: BUTTON_PRESS_TRAVEL_UNITS,
+  buttonPressSpeed: BUTTON_PRESS_SPEED_UNITS_PER_SEC,
+  buttonPressEpsilon: BUTTON_PRESS_SNAP_EPSILON,
   cabinLight: CABIN_LIGHT_CONFIG,
   cabinAmbient: CABIN_AMBIENT_CONFIG,
 };
@@ -82,6 +90,9 @@ export function Elevator({
                            doorTravel = ELEVATOR_CONFIG.doorTravel,
                            doorSpeed = ELEVATOR_CONFIG.doorSpeed,
                            doorEpsilon = ELEVATOR_CONFIG.doorEpsilon,
+                           buttonPressTravel = ELEVATOR_CONFIG.buttonPressTravel,
+                           buttonPressSpeed = ELEVATOR_CONFIG.buttonPressSpeed,
+                           buttonPressEpsilon = ELEVATOR_CONFIG.buttonPressEpsilon,
                            cabinLight = CABIN_LIGHT_CONFIG,
                            cabinAmbient = CABIN_AMBIENT_CONFIG,
                            doorState = 'closed', // 'closed' | 'closing' | 'opening' | 'open' | 'stopped'
@@ -112,9 +123,17 @@ export function Elevator({
   const currentTravelRef = useRef(0); // 0 = cerradas, doorTravel = abiertas
   const notifiedStateRef = useRef(null);
   
+  // Estado de animación solo para botones de cambio de piso
+  const floorButtonsRef = useRef(new Map());
+  const buttonAnimStateRef = useRef(new Map());
+  
   useEffect(() => {
     leftDoorRef.current = null;
     rightDoorRef.current = null;
+    floorButtonsRef.current.clear();
+    buttonAnimStateRef.current.clear();
+    
+    const floorButtonNames = new Set(Object.keys(FLOOR_BUTTON_TO_INDEX));
     
     elevatorScene.traverse((obj) => {
       if (obj.name === ELEVATOR_NODES.leftDoor) {
@@ -125,6 +144,14 @@ export function Elevator({
         rightDoorRef.current = obj;
         rightClosedXRef.current = obj.position.x;
       }
+      if (floorButtonNames.has(obj.name)) {
+        floorButtonsRef.current.set(obj.name, obj);
+        buttonAnimStateRef.current.set(obj.name, {
+          baseX: obj.position.x,
+          currentDepth: 0,
+          phase: 'idle', // 'idle' | 'pressing' | 'releasing'
+        });
+      }
     });
   }, [elevatorScene]);
   
@@ -132,8 +159,44 @@ export function Elevator({
     notifiedStateRef.current = null;
   }, [doorState]);
   
+  const triggerFloorButtonPress = (buttonName) => {
+    const state = buttonAnimStateRef.current.get(buttonName);
+    if (!state) return;
+    state.phase = 'pressing';
+  };
+  
   useFrame((_, rawDelta) => {
     const delta = Math.min(rawDelta, 0.05);
+    
+    // 1. Animación toggle (hundir -> volver) de botones de piso
+    buttonAnimStateRef.current.forEach((state, buttonName) => {
+      if (state.phase === 'idle') return;
+      
+      const obj = floorButtonsRef.current.get(buttonName);
+      if (!obj) {
+        state.phase = 'idle';
+        return;
+      }
+      
+      const targetDepth = state.phase === 'pressing' ? buttonPressTravel : 0;
+      const diff = targetDepth - state.currentDepth;
+      
+      if (Math.abs(diff) <= buttonPressEpsilon) {
+        state.currentDepth = targetDepth;
+        state.phase = state.phase === 'pressing' ? 'releasing' : 'idle';
+      } else {
+        const step = Math.sign(diff) * Math.min(Math.abs(diff), buttonPressSpeed * delta);
+        state.currentDepth = THREE.MathUtils.clamp(
+          state.currentDepth + step,
+          0,
+          buttonPressTravel
+        );
+      }
+      
+      obj.position.x = state.baseX - state.currentDepth;
+    });
+    
+    // 2. Animación de puertas del elevador
     if (doorState === 'stopped') return;
     
     let targetTravel = currentTravelRef.current;
@@ -163,7 +226,6 @@ export function Elevator({
       );
     }
     
-    // Desplazamiento simétrico en X con tope de colisión en [0, doorTravel]
     const travel = currentTravelRef.current;
     if (leftDoorRef.current) {
       leftDoorRef.current.position.x = leftClosedXRef.current - travel;
@@ -206,6 +268,7 @@ export function Elevator({
     
     const floorIndex = FLOOR_BUTTON_TO_INDEX[matchedName];
     if (floorIndex !== undefined) {
+      triggerFloorButtonPress(matchedName);
       onSelectFloor?.(floorIndex);
     }
   };
