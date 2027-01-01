@@ -24,7 +24,6 @@ import {
 import { DISPLAY_HEIGHT, DISPLAY_WIDTH } from "./constants/Metrics";
 import { SEPIA_VIEW_HOLD_SEC } from "./components/introduction/Intro";
 import AboutMe from "./components/aboutMe/AboutMe";
-import { Hero } from "./components";
 import AboutMeContent from "./components/aboutMeContent/AboutMeContent";
 import Studies from "./components/studies/Studies";
 import Credentials from "./components/credentials/Credentials";
@@ -37,6 +36,7 @@ import {
 } from "./components/musicPlayer/MusicPlayer";
 import { MusicStartupDialog } from "./components/musicPlayer/MusicStartupDialog";
 import MainScene from "./components/mainScene/MainScene";
+import {Hero} from "./components/hero/Hero";
 
 gsap.registerPlugin(ScrollToPlugin);
 

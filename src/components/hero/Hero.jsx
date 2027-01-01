@@ -6,7 +6,7 @@ import { Z_INDEX_HERO } from "../../constants/zIndexComponents";
 import LoadingProgressBar from "./components/LoadingProgressBar";
 import VideoHero from "./components/VideoHero";
 
-const Hero = ({ scrollFunc, loadProgress = 0 }) => {
+export const Hero = ({ scrollFunc, loadProgress = 0 }) => {
   const [launched, setLaunched] = useState(false);
   const clampedProgress = Math.max(0, Math.min(100, loadProgress));
   const isReady = clampedProgress >= 100;
@@ -84,5 +84,3 @@ const Hero = ({ scrollFunc, loadProgress = 0 }) => {
     </section>
   );
 };
-
-export default Hero;
