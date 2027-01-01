@@ -4,6 +4,7 @@ import * as THREE from 'three';
 import Build, { BUILD_CONFIG } from '../mainScene/build/Build';
 import Elevator, { ELEVATOR_CONFIG } from '../mainScene/elevator/Elevator';
 import PlayerController from './player/PlayerController';
+import elevatorSoundUrl from '../../assets/sounds/elevatorSound.m4a';
 
 // --- Constantes globales de ubicación del edificio en MainScene ---
 export const BUILD_IN_SCENE_SCALE = BUILD_CONFIG.scale;
@@ -68,6 +69,7 @@ export const FLOOR_TO_STACK_ID = {
 export const ABOUT_ME_FLOOR_INDEX = 1;
 
 export const ELEVATOR_MOVE_SPEED_UNITS_PER_SEC = 4.2;
+export const ELEVATOR_SOUND_VOLUME = 0.7;
 export const FLOOR_ARRIVAL_EPSILON = 0.03;
 export const INITIAL_SCENE_LOAD_PROGRESS = 100;
 
@@ -616,6 +618,7 @@ export function MainScene({
                             floorHeights = FLOOR_HEIGHTS,
                             floorLightsConfig = FLOOR_LIGHTS_CONFIG,
                             elevatorMoveSpeed = ELEVATOR_MOVE_SPEED_UNITS_PER_SEC,
+                            elevatorSoundVolume = ELEVATOR_SOUND_VOLUME,
                             arrivalEpsilon = FLOOR_ARRIVAL_EPSILON,
                             forceStart = true,
                             onOpenCredentials,
@@ -626,6 +629,7 @@ export function MainScene({
                           }) {
   const elevatorGroupRef = useRef(null);
   const cabinRootRef = useRef(null);
+  const elevatorMoveAudioRef = useRef(null);
   
   const [currentFloor, setCurrentFloor] = useState(0);
   const [targetFloor, setTargetFloor] = useState(0);
@@ -637,6 +641,37 @@ export function MainScene({
     toFloor: 0,
   });
   const pendingFloorRef = useRef(null);
+  
+  useEffect(() => {
+    const audio = new Audio(elevatorSoundUrl);
+    audio.preload = 'auto';
+    audio.loop = true;
+    audio.volume = THREE.MathUtils.clamp(elevatorSoundVolume, 0, 1);
+    elevatorMoveAudioRef.current = audio;
+    
+    return () => {
+      audio.pause();
+      audio.currentTime = 0;
+      audio.src = '';
+      elevatorMoveAudioRef.current = null;
+    };
+  }, [elevatorSoundVolume]);
+  
+  useEffect(() => {
+    const audio = elevatorMoveAudioRef.current;
+    if (!audio) return;
+    
+    const shouldPlay = isMoving && doorState !== 'stopped';
+    if (shouldPlay) {
+      if (audio.paused) {
+        audio.currentTime = 0;
+        audio.play().catch(() => {});
+      }
+    } else if (!audio.paused) {
+      audio.pause();
+      audio.currentTime = 0;
+    }
+  }, [isMoving, doorState]);
   
   useEffect(() => {
     if (!forceStart) return;
