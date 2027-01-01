@@ -4,7 +4,7 @@ import { gsap } from 'gsap'
 import { useAnimationContext } from '../../../context/AnimationContext'
 import { IntegrationCard } from './integrationCard/IntegrationCard'
 import { integrations } from './integrationCard/IntegrationsData'
-import { useIsExposed } from '../../stackSelector/useIsExposed'
+import { useIsExposed } from '../../../hooks/useIsExposed'
 import MobileContents from './MobileContents'
 
 export const MOBILE_HEADER_HEIGHT_VH = 100

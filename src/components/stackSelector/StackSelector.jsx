@@ -1,7 +1,7 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
-import { useIsExposed } from './useIsExposed';
+import { useIsExposed } from '../../hooks/useIsExposed';
 import { SnowParticlesLayer } from '../scenes/frontend/SnowParticlesLayer';
 import roadBgUrl from '../../assets/road.jpeg';
 import {

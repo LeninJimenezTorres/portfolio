@@ -9,7 +9,7 @@ import armImg from '../../assets/AboutMe/AboutMe_Arm.png';
 import handImg from '../../assets/AboutMe/AboutMe_Hand.png';
 import codeImg from '../../assets/AboutMe/AboutMe_Code.png';
 import { Z_INDEX_ABOUT_ME } from "../../constants/zIndexComponents";
-import { useIsExposed } from "../stackSelector/useIsExposed";
+import { useIsExposed } from "../../hooks/useIsExposed";
 
 export const SCENE_Z_INDEX = {
   sky: 1,
@@ -139,30 +139,61 @@ const AboutMe = ({ onAboutMeShowCompleted }) => {
   useEffect(() => {
     const containerEl = containerRef.current;
     const stageEl = stageRef.current;
-    if (!containerEl || !stageEl) return;
+    if (!containerEl || !stageEl) return undefined;
+    
+    let rafId = null;
+    let isCancelled = false;
+    let lastWidth = -1;
+    let lastHeight = -1;
     
     const applyCoverDimensions = () => {
+      rafId = null;
+      if (isCancelled) return;
+      
       const rect = containerEl.getBoundingClientRect();
       const { width, height } = calculateCoverStageSize(rect.width, rect.height);
-      stageEl.style.width = `${width}px`;
-      stageEl.style.height = `${height}px`;
+      const roundedWidth = Math.round(width);
+      const roundedHeight = Math.round(height);
+      
+      if (
+        Math.abs(roundedWidth - lastWidth) <= 1 &&
+        Math.abs(roundedHeight - lastHeight) <= 1
+      ) {
+        return;
+      }
+      
+      lastWidth = roundedWidth;
+      lastHeight = roundedHeight;
+      stageEl.style.width = `${roundedWidth}px`;
+      stageEl.style.height = `${roundedHeight}px`;
     };
     
-    applyCoverDimensions();
+    const scheduleCoverDimensions = () => {
+      if (rafId !== null) return;
+      rafId = window.requestAnimationFrame(applyCoverDimensions);
+    };
     
-    const resizeObserver = new ResizeObserver(applyCoverDimensions);
-    resizeObserver.observe(containerEl);
-    window.addEventListener('resize', applyCoverDimensions);
+    scheduleCoverDimensions();
+    
+    let resizeObserver = null;
+    if (typeof ResizeObserver !== 'undefined') {
+      resizeObserver = new ResizeObserver(scheduleCoverDimensions);
+      resizeObserver.observe(containerEl);
+    }
     
     return () => {
-      resizeObserver.disconnect();
-      window.removeEventListener('resize', applyCoverDimensions);
+      isCancelled = true;
+      if (rafId !== null) {
+        window.cancelAnimationFrame(rafId);
+        rafId = null;
+      }
+      resizeObserver?.disconnect();
     };
   }, []);
   
   useEffect(() => {
     let animationFrameId = null;
-    let isVisible = true;
+    let isVisible = false;
     const startTime = performance.now();
     
     const updateTransforms = (now) => {
@@ -226,7 +257,7 @@ const AboutMe = ({ onAboutMeShowCompleted }) => {
     
     const observer = new IntersectionObserver(
       ([entry]) => {
-        isVisible = entry.isIntersecting;
+        isVisible = Boolean(entry?.isIntersecting);
         if (isVisible) {
           videoRef.current?.play().catch(() => {});
           cancelAnimationFrame(animationFrameId);
@@ -242,8 +273,6 @@ const AboutMe = ({ onAboutMeShowCompleted }) => {
     if (containerRef.current) {
       observer.observe(containerRef.current);
     }
-    
-    animationFrameId = requestAnimationFrame(updateTransforms);
     
     return () => {
       cancelAnimationFrame(animationFrameId);

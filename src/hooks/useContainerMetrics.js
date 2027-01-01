@@ -1,29 +1,50 @@
-import {useEffect, useState} from "react";
+// src/hooks/useContainerMetrics.js
+import { useEffect, useState } from "react";
 
 export default function useContainerMetrics(rootRef) {
-  const [metrics, setMetrics] = useState({ width: 0, height: 0, isVisible: true });
+  const [metrics, setMetrics] = useState({
+    width: 0,
+    height: 0,
+    isVisible: true,
+  });
   
   useEffect(() => {
     const el = rootRef.current;
-    if (!el) return;
+    if (!el) return undefined;
     
-    const updateSize = () => {
-      setMetrics((prev) => {
-        const width = el.clientWidth;
-        const height = el.clientHeight;
-        if (prev.width === width && prev.height === height) return prev;
-        return { ...prev, width, height };
-      });
+    let rafId = null;
+    let isCancelled = false;
+    
+    const measureAndUpdate = () => {
+      rafId = null;
+      if (isCancelled) return;
+      
+      const width = Math.round(el.clientWidth);
+      const height = Math.round(el.clientHeight);
+      
+      setMetrics((prev) =>
+        prev.width === width && prev.height === height
+          ? prev
+          : { ...prev, width, height }
+      );
     };
     
-    updateSize();
+    const scheduleSizeUpdate = () => {
+      if (rafId !== null) return;
+      rafId = window.requestAnimationFrame(measureAndUpdate);
+    };
+    
+    scheduleSizeUpdate();
     
     let resizeObserver = null;
+    let fallbackResizeAttached = false;
+    
     if (typeof ResizeObserver !== "undefined") {
-      resizeObserver = new ResizeObserver(updateSize);
+      resizeObserver = new ResizeObserver(scheduleSizeUpdate);
       resizeObserver.observe(el);
-    } else {
-      window.addEventListener("resize", updateSize);
+    } else if (typeof window !== "undefined") {
+      window.addEventListener("resize", scheduleSizeUpdate, { passive: true });
+      fallbackResizeAttached = true;
     }
     
     let intersectionObserver = null;
@@ -41,9 +62,16 @@ export default function useContainerMetrics(rootRef) {
     }
     
     return () => {
+      isCancelled = true;
+      if (rafId !== null) {
+        window.cancelAnimationFrame(rafId);
+        rafId = null;
+      }
       resizeObserver?.disconnect();
       intersectionObserver?.disconnect();
-      window.removeEventListener("resize", updateSize);
+      if (fallbackResizeAttached && typeof window !== "undefined") {
+        window.removeEventListener("resize", scheduleSizeUpdate);
+      }
     };
   }, [rootRef]);
   

@@ -14,7 +14,7 @@ import godBody from "../../assets/CreationOfAdam/God_Body.png";
 import godHead from "../../assets/CreationOfAdam/God_Head.png";
 import godArm from "../../assets/CreationOfAdam/God_Arm.png";
 import godHandForearm from "../../assets/CreationOfAdam/God_Hand_Forearm.png";
-import { useIsExposed } from "../stackSelector/useIsExposed";
+import { useIsExposed } from "../../hooks/useIsExposed";
 import useContainerMetrics from "../../hooks/useContainerMetrics";
 import { useProgressiveLayerKeys } from "./useProgressiveLayerKeys";
 import SliderButton from "../hero/components/SliderButton";

@@ -77,6 +77,7 @@ export default function PlatformLogos({ className = '', style = {} }) {
     
     let disposed = false;
     let rafId = null;
+    let resizeRafId = null;
     
     const scene = new THREE.Scene();
     
@@ -235,15 +236,31 @@ export default function PlatformLogos({ className = '', style = {} }) {
     domEl.addEventListener('pointerup', releasePointer);
     domEl.addEventListener('pointercancel', releasePointer);
     
+    let lastW = initialWidth;
+    let lastH = initialHeight;
+    
     const resizeObserver = new ResizeObserver((entries) => {
-      const entry = entries[0];
-      const width = Math.max(1, Math.round(entry?.contentRect?.width ?? container.clientWidth));
-      const height = Math.max(1, Math.round(entry?.contentRect?.height ?? container.clientHeight));
-      
-      camera.aspect = width / height;
-      camera.updateProjectionMatrix();
-      renderer.setSize(width, height, false);
-      updateSlotPositions(width, height);
+      if (resizeRafId !== null) cancelAnimationFrame(resizeRafId);
+      resizeRafId = requestAnimationFrame(() => {
+        resizeRafId = null;
+        if (disposed) return;
+        
+        const entry = entries[0];
+        const rawW = entry?.contentRect?.width ?? container.clientWidth;
+        const rawH = entry?.contentRect?.height ?? container.clientHeight;
+        if (rawW <= 0 || rawH <= 0) return;
+        
+        const width = Math.max(1, Math.round(rawW));
+        const height = Math.max(1, Math.round(rawH));
+        if (width === lastW && height === lastH) return;
+        
+        lastW = width;
+        lastH = height;
+        camera.aspect = width / height;
+        camera.updateProjectionMatrix();
+        renderer.setSize(width, height, false);
+        updateSlotPositions(width, height);
+      });
     });
     resizeObserver.observe(container);
     
@@ -280,6 +297,7 @@ export default function PlatformLogos({ className = '', style = {} }) {
     return () => {
       disposed = true;
       if (rafId !== null) cancelAnimationFrame(rafId);
+      if (resizeRafId !== null) cancelAnimationFrame(resizeRafId);
       resizeObserver.disconnect();
       
       domEl.removeEventListener('pointerdown', onPointerDown);
