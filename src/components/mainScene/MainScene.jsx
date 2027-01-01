@@ -5,7 +5,7 @@ import Build, { BUILD_CONFIG } from '../mainScene/build/Build';
 import Elevator, { ELEVATOR_CONFIG } from '../mainScene/elevator/Elevator';
 import PlayerController from './player/PlayerController';
 import elevatorSoundUrl from '../../assets/sounds/elevatorSound.m4a';
-import SnowParticles, {SNOW_PARTICLES_CONFIG} from "./SnowParticles";
+import SnowParticles, { SNOW_PARTICLES_CONFIG } from './SnowParticles';
 
 // --- Constantes globales de ubicación del edificio en MainScene ---
 export const BUILD_IN_SCENE_SCALE = BUILD_CONFIG.scale;

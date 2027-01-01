@@ -36,7 +36,8 @@ import {
 } from "./components/musicPlayer/MusicPlayer";
 import { MusicStartupDialog } from "./components/musicPlayer/MusicStartupDialog";
 import MainScene from "./components/mainScene/MainScene";
-import {Hero} from "./components/hero/Hero";
+import MovementPad from "./components/mainScene/MovementPad";
+import { Hero } from "./components/hero/Hero";
 
 gsap.registerPlugin(ScrollToPlugin);
 
@@ -567,6 +568,7 @@ function AppContent() {
                 />
               </Suspense>
             </SectionErrorBoundary>
+            <MovementPad visible={showStackSelector} />
           </div>
         )}
         
