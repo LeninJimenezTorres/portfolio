@@ -4,6 +4,7 @@ import { useGLTF } from '@react-three/drei';
 import * as THREE from 'three';
 import elevatorModel from '../../../assets/models/elevator/elevator.glb?url';
 import pushSoundUrl from '../../../assets/sounds/pushSound.wav?url';
+import elevatorDoorsSoundUrl from '../../../assets/sounds/elevatorDoors.m4a';
 
 // --- Constantes globales de geometría y puertas ---
 export const ELEVATOR_SCALE = 3;
@@ -13,6 +14,7 @@ export const ELEVATOR_WIDTH_METERS = 2;
 export const DOOR_MAX_TRAVEL_METERS = ELEVATOR_WIDTH_METERS / 2; // 1m por hoja
 export const DOOR_SPEED_UNITS_PER_SEC = 1.6;
 export const DOOR_SNAP_EPSILON = 0.005;
+export const DOOR_SOUND_VOLUME = 0.8;
 export const ELEVATOR_CAST_SHADOW = true;
 export const ELEVATOR_RECEIVE_SHADOW = true;
 
@@ -78,6 +80,7 @@ export const ELEVATOR_CONFIG = {
   doorTravel: DOOR_MAX_TRAVEL_METERS,
   doorSpeed: DOOR_SPEED_UNITS_PER_SEC,
   doorEpsilon: DOOR_SNAP_EPSILON,
+  doorSoundVolume: DOOR_SOUND_VOLUME,
   buttonPressTravel: BUTTON_PRESS_TRAVEL_UNITS,
   buttonPressSpeed: BUTTON_PRESS_SPEED_UNITS_PER_SEC,
   buttonPressEpsilon: BUTTON_PRESS_SNAP_EPSILON,
@@ -93,6 +96,7 @@ export function Elevator({
                            doorTravel = ELEVATOR_CONFIG.doorTravel,
                            doorSpeed = ELEVATOR_CONFIG.doorSpeed,
                            doorEpsilon = ELEVATOR_CONFIG.doorEpsilon,
+                           doorSoundVolume = ELEVATOR_CONFIG.doorSoundVolume,
                            buttonPressTravel = ELEVATOR_CONFIG.buttonPressTravel,
                            buttonPressSpeed = ELEVATOR_CONFIG.buttonPressSpeed,
                            buttonPressEpsilon = ELEVATOR_CONFIG.buttonPressEpsilon,
@@ -128,6 +132,9 @@ export function Elevator({
   const currentTravelRef = useRef(0); // 0 = cerradas, doorTravel = abiertas
   const notifiedStateRef = useRef(null);
   const pushAudioRef = useRef(null);
+  const doorAudioRef = useRef(null);
+  const activeDoorShotsRef = useRef(new Set());
+  const prevDoorStateRef = useRef(doorState);
   
   // Estado de animación solo para botones de cambio de piso
   const floorButtonsRef = useRef(new Map());
@@ -146,6 +153,24 @@ export function Elevator({
     };
   }, [buttonSoundVolume]);
   
+  useEffect(() => {
+    const audio = new Audio(elevatorDoorsSoundUrl);
+    audio.preload = 'auto';
+    audio.volume = THREE.MathUtils.clamp(doorSoundVolume, 0, 1);
+    doorAudioRef.current = audio;
+    
+    return () => {
+      activeDoorShotsRef.current.forEach((shot) => {
+        shot.pause();
+        shot.src = '';
+      });
+      activeDoorShotsRef.current.clear();
+      audio.pause();
+      audio.src = '';
+      doorAudioRef.current = null;
+    };
+  }, [doorSoundVolume]);
+  
   const playPushSound = useCallback(() => {
     const baseAudio = pushAudioRef.current;
     if (!baseAudio) return;
@@ -155,6 +180,49 @@ export function Elevator({
     shot.currentTime = 0;
     shot.play().catch(() => {});
   }, []);
+  
+  const stopDoorSounds = useCallback(() => {
+    activeDoorShotsRef.current.forEach((shot) => {
+      shot.pause();
+      shot.currentTime = 0;
+    });
+    activeDoorShotsRef.current.clear();
+  }, []);
+  
+  const playDoorSound = useCallback(() => {
+    const baseAudio = doorAudioRef.current;
+    if (!baseAudio) return;
+    
+    const shot = baseAudio.cloneNode();
+    shot.volume = baseAudio.volume;
+    shot.currentTime = 0;
+    activeDoorShotsRef.current.add(shot);
+    
+    const cleanup = () => {
+      activeDoorShotsRef.current.delete(shot);
+    };
+    shot.addEventListener('ended', cleanup, { once: true });
+    shot.addEventListener('error', cleanup, { once: true });
+    
+    shot.play().catch(cleanup);
+  }, []);
+  
+  useEffect(() => {
+    const prevState = prevDoorStateRef.current;
+    prevDoorStateRef.current = doorState;
+    
+    if (doorState === 'stopped') {
+      stopDoorSounds();
+      return;
+    }
+    
+    if (
+      prevState !== doorState &&
+      (doorState === 'opening' || doorState === 'closing')
+    ) {
+      playDoorSound();
+    }
+  }, [doorState, playDoorSound, stopDoorSounds]);
   
   useEffect(() => {
     leftDoorRef.current = null;

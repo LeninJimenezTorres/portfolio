@@ -7,6 +7,7 @@ import * as THREE from 'three';
 import jumpSoundUrl from '../../../assets/sounds/jump.wav';
 
 export const JUMP_SOUND_VOLUME = 0.8;
+export const INITIAL_FOV_OFFSET = 18; // Simula un scroll out desde el inicio
 
 /**
  * Componente del usuario con físicas (gravedad + colisión contra paredes del elevador)
@@ -18,6 +19,7 @@ export default function PlayerController({
                                            config = PLAYER_CONFIG,
                                            eyeHeight = config.eyeHeight,
                                            jumpSoundVolume = JUMP_SOUND_VOLUME,
+                                           initialFovOffset = INITIAL_FOV_OFFSET,
                                          }) {
   const { camera, gl } = useThree();
   const playerBodyRef = useRef(null);
@@ -58,6 +60,18 @@ export default function PlayerController({
       jumpAudioRef.current = null;
     };
   }, [jumpSoundVolume]);
+  
+  useEffect(() => {
+    const nextFov = THREE.MathUtils.clamp(
+      camera.fov + initialFovOffset,
+      config.minFov,
+      config.maxFov
+    );
+    if (camera.fov !== nextFov) {
+      camera.fov = nextFov;
+      camera.updateProjectionMatrix();
+    }
+  }, [camera, config.maxFov, config.minFov, initialFovOffset]);
   
   const playJumpSound = useCallback(() => {
     const baseAudio = jumpAudioRef.current;
