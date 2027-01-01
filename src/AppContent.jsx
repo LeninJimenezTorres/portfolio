@@ -77,6 +77,7 @@ function resolveDynamicHeight(ref) {
 
 function SceneMusicBridge({
                             shouldMountStack,
+                            isDemogorgonSoundEnabled,
                             handleOpenCredentials,
                             handleSeeIntro,
                             setStackLoadProgress,
@@ -89,6 +90,7 @@ function SceneMusicBridge({
     <Canvas shadows={false} dpr={MAIN_CANVAS_DPR} className="w-full h-full">
       <MainScene
         forceStart={shouldMountStack}
+        isDemogorgonAudioEnabled={isDemogorgonSoundEnabled}
         onOpenCredentials={handleOpenCredentials}
         onSeeIntro={handleSeeIntro}
         onLoadProgress={setStackLoadProgress}
@@ -490,6 +492,7 @@ function AppContent() {
   
   const combinedHeroProgress = Math.min(adamLoadProgress, scenePreloadProgress);
   const shouldMountStack = stackRequested || showStackSelector;
+  const isCreationOfAdamHidden = showStackSelector;
   const stackLayerZIndex = showStackSelector
     ? Z_INDEX_STACK_SELECTOR
     : Z_INDEX_BASE;
@@ -560,6 +563,7 @@ function AppContent() {
               <Suspense fallback={<LayerFallback />}>
                 <SceneMusicBridge
                   shouldMountStack={shouldMountStack}
+                  isDemogorgonSoundEnabled={isCreationOfAdamHidden}
                   handleOpenCredentials={handleOpenCredentials}
                   handleSeeIntro={handleSeeIntro}
                   setStackLoadProgress={setStackLoadProgress}

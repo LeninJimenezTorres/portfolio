@@ -6,6 +6,7 @@ import Elevator, { ELEVATOR_CONFIG } from '../mainScene/elevator/Elevator';
 import PlayerController from './player/PlayerController';
 import elevatorSoundUrl from '../../assets/sounds/elevatorSound.m4a';
 import SnowParticles, { SNOW_PARTICLES_CONFIG } from './SnowParticles';
+import { Demogorgon, DEMOGORGON_CONFIG } from './baseFloor/Demogorgon';
 
 // --- Constantes globales de ubicación del edificio en MainScene ---
 export const BUILD_IN_SCENE_SCALE = BUILD_CONFIG.scale;
@@ -80,6 +81,13 @@ export const SCENE_AMBIENT_LIGHT = {
   intensity: 0.14,
 };
 
+export const BASE_FLOOR_DEMOGORGON_CONFIG = {
+  ...DEMOGORGON_CONFIG,
+  position: [1.5, 0.6, 9.5],
+  rotation: [0, 3.7, 0],
+  scale: [5, 5, 5],
+};
+
 export function MainScene({
                             floorHeights = FLOOR_HEIGHTS,
                             elevatorMoveSpeed = ELEVATOR_MOVE_SPEED_UNITS_PER_SEC,
@@ -91,6 +99,7 @@ export function MainScene({
                             onLoadProgress,
                             onSelectStack,
                             onToggleMusic,
+                            isDemogorgonAudioEnabled=false,
                           }) {
   const elevatorGroupRef = useRef(null);
   const cabinRootRef = useRef(null);
@@ -229,6 +238,11 @@ export function MainScene({
         scale={BUILD_IN_SCENE_SCALE}
         position={BUILD_IN_SCENE_POSITION}
         rotation={BUILD_IN_SCENE_ROTATION}
+      />
+      
+      <Demogorgon
+        config={BASE_FLOOR_DEMOGORGON_CONFIG}
+        isAtBaseFloor={isDemogorgonAudioEnabled && !isMoving && currentFloor === 0}
       />
       
       <group
