@@ -1,3 +1,5 @@
+//  src/components/mainScene/player/PlayerController.jsx
+
 import { PLAYER_CONFIG } from '../MainScene';
 import { useFrame, useThree } from '@react-three/fiber';
 import { useCallback, useEffect, useMemo, useRef } from 'react';
@@ -8,7 +10,7 @@ export const JUMP_SOUND_VOLUME = 0.8;
 
 /**
  * Componente del usuario con físicas (gravedad + colisión contra paredes del elevador)
- * y cámara en primera persona (flechas para moverse, mouse para mirar, scroll para zoom,
+ * y cámara en primera persona (flechas para moverse, mouse/touch para mirar, scroll para zoom,
  * Q/E para ajustar la altura de los ojos en vivo).
  */
 export default function PlayerController({
@@ -28,6 +30,7 @@ export default function PlayerController({
   const yawRef = useRef(0);
   const pitchRef = useRef(0);
   const draggingRef = useRef(false);
+  const activePointerIdRef = useRef(null);
   const lastPointerRef = useRef({ x: 0, y: 0 });
   const keysRef = useRef({
     ArrowUp: false,
@@ -90,33 +93,63 @@ export default function PlayerController({
     };
     
     const dom = gl.domElement;
+    const prevTouchAction = dom.style.touchAction;
+    dom.style.touchAction = 'none';
     
     const onPointerDown = (e) => {
-      if (e.button !== 0) return;
+      if (e.pointerType === 'mouse' && e.button !== 0) return;
+      if (draggingRef.current) return;
+      
       draggingRef.current = true;
+      activePointerIdRef.current = e.pointerId;
       lastPointerRef.current = { x: e.clientX, y: e.clientY };
+      
+      try {
+        dom.setPointerCapture?.(e.pointerId);
+      } catch {
+        // Ignorar si el navegador no permite captura en este puntero
+      }
     };
     
     const onPointerMove = (e) => {
-      if (!draggingRef.current && document.pointerLockElement !== dom) return;
-      const dx = document.pointerLockElement === dom
+      const isLocked = document.pointerLockElement === dom;
+      if (!isLocked && (!draggingRef.current || e.pointerId !== activePointerIdRef.current)) {
+        return;
+      }
+      
+      const dx = isLocked
         ? e.movementX
         : e.clientX - lastPointerRef.current.x;
-      const dy = document.pointerLockElement === dom
+      const dy = isLocked
         ? e.movementY
         : e.clientY - lastPointerRef.current.y;
       
       lastPointerRef.current = { x: e.clientX, y: e.clientY };
-      yawRef.current -= dx * config.lookSensitivity;
+      const sensitivity = e.pointerType === 'touch'
+        ? config.lookSensitivity * 1.35
+        : config.lookSensitivity;
+      
+      yawRef.current -= dx * sensitivity;
       pitchRef.current = THREE.MathUtils.clamp(
-        pitchRef.current - dy * config.lookSensitivity,
+        pitchRef.current - dy * sensitivity,
         config.minPitch,
         config.maxPitch
       );
     };
     
-    const onPointerUp = () => {
+    const releasePointer = (e) => {
+      if (e && activePointerIdRef.current !== null && e.pointerId !== activePointerIdRef.current) {
+        return;
+      }
+      if (e && activePointerIdRef.current !== null) {
+        try {
+          dom.releasePointerCapture?.(activePointerIdRef.current);
+        } catch {
+          // Ignorar si ya no tenía captura
+        }
+      }
       draggingRef.current = false;
+      activePointerIdRef.current = null;
     };
     
     const onWheel = (e) => {
@@ -133,15 +166,18 @@ export default function PlayerController({
     window.addEventListener('keydown', onKeyDown, { passive: false });
     window.addEventListener('keyup', onKeyUp);
     window.addEventListener('pointermove', onPointerMove);
-    window.addEventListener('pointerup', onPointerUp);
+    window.addEventListener('pointerup', releasePointer);
+    window.addEventListener('pointercancel', releasePointer);
     dom.addEventListener('pointerdown', onPointerDown);
     dom.addEventListener('wheel', onWheel, { passive: false });
     
     return () => {
+      dom.style.touchAction = prevTouchAction;
       window.removeEventListener('keydown', onKeyDown);
       window.removeEventListener('keyup', onKeyUp);
       window.removeEventListener('pointermove', onPointerMove);
-      window.removeEventListener('pointerup', onPointerUp);
+      window.removeEventListener('pointerup', releasePointer);
+      window.removeEventListener('pointercancel', releasePointer);
       dom.removeEventListener('pointerdown', onPointerDown);
       dom.removeEventListener('wheel', onWheel);
     };
