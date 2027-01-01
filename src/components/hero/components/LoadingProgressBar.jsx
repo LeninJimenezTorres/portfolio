@@ -2,7 +2,7 @@ import React from "react";
 
 const MIN_PROGRESS = 15;
 
-function SliderButton({ progress = 0 }) {
+function LoadingProgressBar({ progress = 0 }) {
   const clamped = Math.max(0, Math.min(100, progress));
   const isActive = clamped > MIN_PROGRESS;
   
@@ -70,4 +70,4 @@ function SliderButton({ progress = 0 }) {
   );
 }
 
-export default SliderButton;
+export default LoadingProgressBar;

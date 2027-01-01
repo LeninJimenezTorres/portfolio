@@ -17,7 +17,7 @@ import godHandForearm from "../../assets/CreationOfAdam/God_Hand_Forearm.png";
 import { useIsExposed } from "../../hooks/useIsExposed";
 import useContainerMetrics from "../../hooks/useContainerMetrics";
 import { useProgressiveLayerKeys } from "./useProgressiveLayerKeys";
-import SliderButton from "../hero/components/SliderButton";
+import LoadingProgressBar from "../hero/components/LoadingProgressBar";
 
 export const ZOOM_ENABLED = true;
 export const ZOOM_START_SCALE = 5;
@@ -719,7 +719,7 @@ function CreationOfAdam({
           <span className="text-xs sm:text-sm font-mono uppercase tracking-widest bg-black/80 text-white px-3 py-1 rounded">
             Loading 3D Scene...
           </span>
-          <SliderButton progress={stackLoadProgress} />
+          <LoadingProgressBar progress={stackLoadProgress} />
         </div>
       )}
     </div>

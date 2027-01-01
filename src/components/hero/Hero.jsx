@@ -3,7 +3,7 @@
 import React, { useState } from "react";
 import { stylesVariable } from "../../menustyles";
 import { Z_INDEX_HERO } from "../../constants/zIndexComponents";
-import SliderButton from "./components/SliderButton";
+import LoadingProgressBar from "./components/LoadingProgressBar";
 import VideoHero from "./components/VideoHero";
 
 const Hero = ({ scrollFunc, loadProgress = 0 }) => {
@@ -50,7 +50,7 @@ const Hero = ({ scrollFunc, loadProgress = 0 }) => {
               className="w-auto flex justify-center items-center"
               style={{ zIndex: Z_INDEX_HERO, flexDirection: "column" }}
             >
-              <SliderButton progress={clampedProgress} />
+              <LoadingProgressBar progress={clampedProgress} />
             </div>
           </>
         ) : (
