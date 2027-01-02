@@ -51,6 +51,7 @@ const MAIN_CANVAS_DPR = [1, 1.5];
 const SCENE_MODEL_URLS = [buildModelUrl, elevatorModelUrl];
 const SERVICE_SLIDE_DURATION_SEC = 1.1;
 const PORTADA_AREAS_TRANSITION_SEC = 2.0;
+const MOBILE_BREAKPOINT_QUERY = "(max-width: 767px)";
 
 const BLOCKED_SCROLL_KEYS = new Set([
   "ArrowUp",
@@ -191,6 +192,12 @@ function AppContent() {
   
   const { setHeroYPosition } = useAnimationContext();
   
+  const [isMobileViewport, setIsMobileViewport] = useState(() =>
+    typeof window !== "undefined"
+      ? window.matchMedia(MOBILE_BREAKPOINT_QUERY).matches
+      : false
+  );
+  
   const [showMusicPrompt, setShowMusicPrompt] = useState(true);
   const [adamLoadProgress, setAdamLoadProgress] = useState(0);
   const [scenePreloadProgress, setScenePreloadProgress] = useState(0);
@@ -239,6 +246,29 @@ function AppContent() {
     game: null,
     ai: null,
   });
+  
+  useEffect(() => {
+    if (typeof window === "undefined") return undefined;
+    const mediaQuery = window.matchMedia(MOBILE_BREAKPOINT_QUERY);
+    const updateViewport = () => setIsMobileViewport(mediaQuery.matches);
+    updateViewport();
+    
+    if (typeof mediaQuery.addEventListener === "function") {
+      mediaQuery.addEventListener("change", updateViewport);
+      return () => mediaQuery.removeEventListener("change", updateViewport);
+    }
+    
+    mediaQuery.addListener(updateViewport);
+    return () => mediaQuery.removeListener(updateViewport);
+  }, []);
+  
+  useEffect(() => {
+    if (!isMobileViewport) return;
+    portadaAreasTweenRef.current?.kill();
+    if (portadaAreasTrackRef.current) {
+      gsap.set(portadaAreasTrackRef.current, { y: 0 });
+    }
+  }, [isMobileViewport]);
   
   const handleFloorChange = useCallback((floorIndex) => {
     setCurrentFloor(floorIndex);
@@ -557,37 +587,63 @@ function AppContent() {
     });
   }, []);
   
+  const navigatePortadaTrackSection = useCallback(
+    (sectionEl) => {
+      if (!sectionEl) return;
+      if (isMobileViewport) {
+        const container = portadaAreasScrollRef.current;
+        if (!container) return;
+        container.scrollTo({
+          top: sectionEl.offsetTop,
+          behavior: "smooth",
+        });
+        return;
+      }
+      animatePortadaAreasY(-sectionEl.offsetTop);
+    },
+    [animatePortadaAreasY, isMobileViewport]
+  );
+  
   const handleScrollToAreas = useCallback(() => {
-    const areasEl = areasSectionRef.current;
-    if (!areasEl) return;
-    animatePortadaAreasY(-areasEl.offsetTop);
-  }, [animatePortadaAreasY]);
+    navigatePortadaTrackSection(areasSectionRef.current);
+  }, [navigatePortadaTrackSection]);
   
   const handleScrollToPortada = useCallback(() => {
+    if (isMobileViewport) {
+      portadaAreasScrollRef.current?.scrollTo({
+        top: 0,
+        behavior: "smooth",
+      });
+      return;
+    }
     animatePortadaAreasY(0);
-  }, [animatePortadaAreasY]);
+  }, [animatePortadaAreasY, isMobileViewport]);
   
   const handleScrollToKnowledge = useCallback(() => {
-    const knowledgeEl = knowledgeSectionRef.current;
-    if (!knowledgeEl) return;
-    animatePortadaAreasY(-knowledgeEl.offsetTop);
-  }, [animatePortadaAreasY]);
+    navigatePortadaTrackSection(knowledgeSectionRef.current);
+  }, [navigatePortadaTrackSection]);
   
   const handleScrollToAreasFromKnowledge = useCallback(() => {
-    const areasEl = areasSectionRef.current;
-    if (!areasEl) return;
-    animatePortadaAreasY(-areasEl.offsetTop);
-  }, [animatePortadaAreasY]);
+    navigatePortadaTrackSection(areasSectionRef.current);
+  }, [navigatePortadaTrackSection]);
   
-  const blockManualPortadaAreasScroll = useCallback((event) => {
-    event.preventDefault();
-  }, []);
-  
-  const handlePortadaAreasKeyDown = useCallback((event) => {
-    if (BLOCKED_SCROLL_KEYS.has(event.key)) {
+  const blockManualPortadaAreasScroll = useCallback(
+    (event) => {
+      if (isMobileViewport) return;
       event.preventDefault();
-    }
-  }, []);
+    },
+    [isMobileViewport]
+  );
+  
+  const handlePortadaAreasKeyDown = useCallback(
+    (event) => {
+      if (isMobileViewport) return;
+      if (BLOCKED_SCROLL_KEYS.has(event.key)) {
+        event.preventDefault();
+      }
+    },
+    [isMobileViewport]
+  );
   
   useEffect(() => {
     return () => {
@@ -663,13 +719,15 @@ function AppContent() {
             ref={portadaAreasScrollRef}
             tabIndex={-1}
             onWheel={blockManualPortadaAreasScroll}
-            onTouchMove={blockManualPortadaAreasScroll}
+            onTouchMove={isMobileViewport ? undefined : blockManualPortadaAreasScroll}
             onKeyDown={handlePortadaAreasKeyDown}
-            className="relative w-full min-w-0 h-screen overflow-hidden bg-black flex flex-col select-none focus:outline-none"
+            className="relative w-full min-w-0 h-screen bg-black flex flex-col select-none focus:outline-none"
             style={{
               zIndex: Z_INDEX_PORTADA,
               overflowX: "clip",
-              overflowY: "hidden",
+              overflowY: isMobileViewport ? "auto" : "hidden",
+              touchAction: isMobileViewport ? "pan-y" : "none",
+              WebkitOverflowScrolling: isMobileViewport ? "touch" : undefined,
             }}
           >
             <div
