@@ -51,9 +51,23 @@ const DARK_GRADIENT_BG = [
   "linear-gradient(180deg, #0b0c0e 0%, #15171b 34%, #0d0e11 68%, #07080a 100%)",
 ].join(", ");
 
+const AREAS_PULSE_KEYFRAMES = `
+  @keyframes areasScrollUpPulse {
+    0%, 100% {
+      transform: translateY(0) scale(1);
+      opacity: 0.85;
+    }
+    50% {
+      transform: translateY(-4px) scale(1.06);
+      opacity: 1;
+    }
+  }
+`;
+
 export function Areas({
                         onSelectArea,
                         onOpenMenu,
+                        onScrollToPortada,
                         className = "",
                         style = {},
                       }) {
@@ -68,6 +82,8 @@ export function Areas({
         ...style,
       }}
     >
+      <style>{AREAS_PULSE_KEYFRAMES}</style>
+      
       {/* Fondo WebGL acotado a Areas */}
       <div
         aria-hidden="true"
@@ -105,7 +121,7 @@ export function Areas({
       
       {/* Contenido frontal */}
       <div className="relative z-10 mx-auto flex min-h-screen w-full max-w-[1440px] flex-col justify-between px-6 py-7 sm:px-10 md:px-14">
-        <header className="flex items-start justify-between gap-6">
+        <header className="relative flex items-start justify-between gap-6">
           <div className="flex flex-col gap-3 mt-20">
             <div className="flex items-center gap-4">
               <svg
@@ -135,6 +151,41 @@ export function Areas({
               TECHNOLOGICAL AREAS
             </h2>
           </div>
+          
+          {/* Botón UP (mismo estilo de scroll de Portada, apuntando hacia arriba) */}
+          <button
+            type="button"
+            onClick={onScrollToPortada}
+            aria-label="Volver a Portada"
+            style={{ animation: "areasScrollUpPulse 2.4s ease-in-out infinite" }}
+            className="absolute top-0 left-1/2 -translate-x-1/2 cursor-pointer bg-transparent border-0 p-1.5 flex flex-col items-center gap-1 text-white/85 hover:text-white focus:outline-none"
+          >
+            <svg
+              width="22"
+              height="34"
+              viewBox="0 0 22 34"
+              fill="none"
+              xmlns="http://www.w3.org/2000/svg"
+            >
+              <rect
+                x="1.5"
+                y="1.5"
+                width="19"
+                height="31"
+                rx="9.5"
+                stroke="currentColor"
+                strokeWidth="1.5"
+              />
+              <path
+                d="M7.5 14L11 10.2L14.5 14"
+                stroke="currentColor"
+                strokeWidth="1.5"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              />
+              <circle cx="11" cy="22" r="1.8" fill="currentColor" />
+            </svg>
+          </button>
           
           <button
             type="button"

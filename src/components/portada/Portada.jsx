@@ -29,8 +29,8 @@ export const PARALLAX_LAYERS = [
     src: portadaBooks,
     alt: "Libros de portada",
     zIndex: 3,
-    baseOffsetX: 0, // Ajusta aquí si los libros vienen corridos en X (ej. -6)
-    baseOffsetY: 64, // Ajusta aquí si los libros vienen corridos en Y (ej. 4)
+    baseOffsetX: 0,
+    baseOffsetY: 64,
     moveX: 16,
     moveY: 11,
     lerp: 0.08,
@@ -41,8 +41,8 @@ export const PARALLAX_LAYERS = [
     src: portadaCharacter,
     alt: "Personaje de portada",
     zIndex: 2,
-    baseOffsetX: 0, // Ajusta aquí si el personaje viene corrido en X
-    baseOffsetY: -20, // Ajusta aquí si el personaje viene corrido en Y
+    baseOffsetX: 0,
+    baseOffsetY: -20,
     moveX: 30,
     moveY: 20,
     lerp: 0.15,
@@ -63,7 +63,12 @@ const PULSE_KEYFRAMES = `
   }
 `;
 
-export function Portada({ onEnterGameMode, className = "", style = {} }) {
+export function Portada({
+                          onEnterGameMode,
+                          onScrollToAreas,
+                          className = "",
+                          style = {},
+                        }) {
   const containerRef = useRef(null);
   const layerRefs = useRef({});
   const targetPointerRef = useRef({ x: 0, y: 0 });
@@ -153,7 +158,7 @@ export function Portada({ onEnterGameMode, className = "", style = {} }) {
       onPointerMove={handlePointerMove}
       onPointerLeave={handlePointerLeave}
       aria-label="Portada"
-      className={`w-screen h-screen overflow-x-hidden overflow-y-auto relative bg-black ${className}`}
+      className={`w-screen h-screen overflow-hidden relative bg-black ${className}`}
       style={{
         zIndex: Z_INDEX_PORTADA,
         ...style,
@@ -162,7 +167,6 @@ export function Portada({ onEnterGameMode, className = "", style = {} }) {
       <style>{PULSE_KEYFRAMES}</style>
       
       <div className="relative w-full h-full overflow-hidden bg-black">
-        {/* Capas parallax (del menor al mayor z-index) */}
         {PARALLAX_LAYERS.map((layer) => (
           <img
             key={layer.id}
@@ -177,7 +181,6 @@ export function Portada({ onEnterGameMode, className = "", style = {} }) {
           />
         ))}
         
-        {/* Capa de textos y botón GAME MODE */}
         <div
           className="w-full h-full relative"
           style={{
@@ -186,7 +189,6 @@ export function Portada({ onEnterGameMode, className = "", style = {} }) {
             zIndex: 12,
           }}
         >
-          {/* GAME MODE: centrado horizontalmente en el top con animación de pálpito */}
           <div className="absolute top-6 left-1/2 -translate-x-1/2 pointer-events-auto">
             <button
               type="button"
@@ -198,7 +200,6 @@ export function Portada({ onEnterGameMode, className = "", style = {} }) {
             </button>
           </div>
           
-          {/* Arriba izquierda: SOFTWARE DEVELOPER / PORTFOLIO + BUILD • SOLVE • CREATE • EVOLVE */}
           <div className="absolute top-[7%] left-[7%] pointer-events-none select-none text-white">
             <h1 className="uppercase font-light tracking-[0.08em] leading-[1.06] text-2xl sm:text-4xl md:text-5xl">
               <span className="block font-normal">SOFTWARE</span>
@@ -210,7 +211,6 @@ export function Portada({ onEnterGameMode, className = "", style = {} }) {
             </p>
           </div>
           
-          {/* Derecha media: SAME / LOGIC / DIFFERENT / WORLDS */}
           <div className="absolute top-[22%] right-[3.5%] pointer-events-none select-none text-white text-left">
             <div className="uppercase tracking-[0.22em] leading-[1.35] text-[10px] sm:text-xs text-white/85">
               <span className="block">SAME</span>
@@ -221,7 +221,6 @@ export function Portada({ onEnterGameMode, className = "", style = {} }) {
             <span className="block mt-2.5 w-4 h-px bg-white/60" />
           </div>
           
-          {/* Abajo izquierda: ENGINEERING / IDEAS / INTO / REALITY */}
           <div className="absolute bottom-[5.5%] left-[3.5%] pointer-events-none select-none text-white text-left">
             <div className="uppercase tracking-[0.22em] leading-[1.35] text-[10px] sm:text-xs text-white/85">
               <span className="block">ENGINEERING</span>
@@ -232,7 +231,6 @@ export function Portada({ onEnterGameMode, className = "", style = {} }) {
             <span className="block mt-2.5 w-4 h-px bg-white/60" />
           </div>
           
-          {/* Abajo derecha: MORE / THAN / CODE */}
           <div className="absolute bottom-[5.5%] right-[3.5%] pointer-events-none select-none text-white text-left">
             <div className="uppercase tracking-[0.22em] leading-[1.35] text-[10px] sm:text-xs text-white/85">
               <span className="block">MORE</span>
@@ -241,11 +239,12 @@ export function Portada({ onEnterGameMode, className = "", style = {} }) {
             </div>
           </div>
           
-          {/* Center bottom: icono de scroll con animación de pálpito */}
-          <div
-            aria-hidden="true"
+          <button
+            type="button"
+            onClick={onScrollToAreas}
+            aria-label="Ir a Technological Areas"
             style={{ animation: "portadaPulse 2.4s ease-in-out infinite" }}
-            className="absolute bottom-6 left-1/2 -translate-x-1/2 pointer-events-none select-none flex flex-col items-center gap-1.5 text-white/85"
+            className="absolute bottom-6 left-1/2 -translate-x-1/2 pointer-events-auto cursor-pointer bg-transparent border-0 p-1.5 flex flex-col items-center gap-1.5 text-white/85 hover:text-white focus:outline-none"
           >
             <svg
               width="22"
@@ -265,7 +264,7 @@ export function Portada({ onEnterGameMode, className = "", style = {} }) {
               />
               <circle cx="11" cy="10" r="2" fill="currentColor" />
             </svg>
-          </div>
+          </button>
         </div>
       </div>
     </section>

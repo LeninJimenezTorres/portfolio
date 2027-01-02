@@ -2,7 +2,6 @@
 import "./App.css";
 import React, { Suspense, useCallback, useEffect, useRef, useState } from "react";
 import { gsap } from "gsap";
-import { ScrollToPlugin } from "gsap/ScrollToPlugin";
 import { Canvas } from "@react-three/fiber";
 import { useGLTF } from "@react-three/drei";
 import buildModelUrl from "./assets/models/build/build.glb?url";
@@ -45,13 +44,23 @@ import Portada from "./components/portada/Portada";
 import Areas from "./components/areas/Areas";
 import { Hero } from "./components/hero/Hero";
 
-gsap.registerPlugin(ScrollToPlugin);
-
 const STACK_REVEAL_DELAY_MS = 2000;
 const CREDENTIAL_VIEW_Z_INDEX = Z_INDEX_ABOUT_ME_CONTENT + 1;
 const MAIN_CANVAS_DPR = [1, 1.5];
 const SCENE_MODEL_URLS = [buildModelUrl, elevatorModelUrl];
 const SERVICE_SLIDE_DURATION_SEC = 1.1;
+const PORTADA_AREAS_TRANSITION_SEC = 2.0;
+
+const BLOCKED_SCROLL_KEYS = new Set([
+  "ArrowUp",
+  "ArrowDown",
+  "PageUp",
+  "PageDown",
+  "Home",
+  "End",
+  " ",
+  "Spacebar",
+]);
 
 const CreationOfAdam = React.lazy(() =>
   import("./components/creationOfAdam/CreationOfAdam")
@@ -174,7 +183,9 @@ function AppContent() {
   const aiServiceRef = useRef(null);
   
   const portadaAreasScrollRef = useRef(null);
+  const portadaAreasTrackRef = useRef(null);
   const areasSectionRef = useRef(null);
+  const portadaAreasTweenRef = useRef(null);
   
   const { setHeroYPosition } = useAnimationContext();
   
@@ -532,6 +543,44 @@ function AppContent() {
     [handleOpenMobileDev, handleOpenService]
   );
   
+  const animatePortadaAreasY = useCallback((targetY) => {
+    const track = portadaAreasTrackRef.current;
+    if (!track) return;
+    portadaAreasTweenRef.current?.kill();
+    portadaAreasTweenRef.current = gsap.to(track, {
+      y: targetY,
+      duration: PORTADA_AREAS_TRANSITION_SEC,
+      ease: "power2.inOut",
+      overwrite: "auto",
+    });
+  }, []);
+  
+  const handleScrollToAreas = useCallback(() => {
+    const areasEl = areasSectionRef.current;
+    if (!areasEl) return;
+    animatePortadaAreasY(-areasEl.offsetTop);
+  }, [animatePortadaAreasY]);
+  
+  const handleScrollToPortada = useCallback(() => {
+    animatePortadaAreasY(0);
+  }, [animatePortadaAreasY]);
+  
+  const blockManualPortadaAreasScroll = useCallback((event) => {
+    event.preventDefault();
+  }, []);
+  
+  const handlePortadaAreasKeyDown = useCallback((event) => {
+    if (BLOCKED_SCROLL_KEYS.has(event.key)) {
+      event.preventDefault();
+    }
+  }, []);
+  
+  useEffect(() => {
+    return () => {
+      portadaAreasTweenRef.current?.kill();
+    };
+  }, []);
+  
   const combinedHeroProgress = Math.min(adamLoadProgress, scenePreloadProgress);
   const shouldMountStack = stackRequested || showStackSelector;
   const isCreationOfAdamHidden = showStackSelector;
@@ -598,28 +647,40 @@ function AppContent() {
         {showPortada && !showStackSelector && (
           <div
             ref={portadaAreasScrollRef}
-            className="relative w-full min-w-0 h-screen overflow-y-auto bg-black flex flex-col"
+            tabIndex={-1}
+            onWheel={blockManualPortadaAreasScroll}
+            onTouchMove={blockManualPortadaAreasScroll}
+            onKeyDown={handlePortadaAreasKeyDown}
+            className="relative w-full min-w-0 h-screen overflow-hidden bg-black flex flex-col select-none focus:outline-none"
             style={{
               zIndex: Z_INDEX_PORTADA,
               overflowX: "clip",
+              overflowY: "hidden",
             }}
           >
-            <div className="w-full h-screen shrink-0">
-              <Portada
-                onEnterGameMode={handleEnterGameMode}
-                className="!w-full !h-screen !overflow-hidden"
-              />
-            </div>
-            <div ref={areasSectionRef} className="w-full min-w-0 shrink-0">
-              <Areas
-                onSelectArea={handleSelectArea}
-                style={{
-                  position: "relative",
-                  zIndex: Z_INDEX_AREAS,
-                  width: "100%",
-                  overflowX: "clip",
-                }}
-              />
+            <div
+              ref={portadaAreasTrackRef}
+              className="flex flex-col w-full will-change-transform"
+            >
+              <div className="w-full h-screen shrink-0">
+                <Portada
+                  onEnterGameMode={handleEnterGameMode}
+                  onScrollToAreas={handleScrollToAreas}
+                  className="!w-full !h-screen !overflow-hidden"
+                />
+              </div>
+              <div ref={areasSectionRef} className="w-full min-w-0 shrink-0">
+                <Areas
+                  onSelectArea={handleSelectArea}
+                  onScrollToPortada={handleScrollToPortada}
+                  style={{
+                    position: "relative",
+                    zIndex: Z_INDEX_AREAS,
+                    width: "100%",
+                    overflowX: "clip",
+                  }}
+                />
+              </div>
             </div>
           </div>
         )}
