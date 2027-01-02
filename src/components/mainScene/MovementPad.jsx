@@ -117,7 +117,7 @@ export function MovementPad({ visible = true }) {
       style={{
         position: 'absolute',
         right: 'max(16px, env(safe-area-inset-right))',
-        bottom: 'max(18px, env(safe-area-inset-bottom))',
+        bottom: '30px',
         display: 'grid',
         gridTemplateColumns: 'repeat(3, clamp(46px, 12vw, 58px))',
         gridTemplateRows: 'repeat(2, clamp(46px, 12vw, 58px))',
