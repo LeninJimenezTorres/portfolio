@@ -157,7 +157,7 @@ export function Knowledge({
                 type="button"
                 aria-pressed={isActive}
                 onClick={() => onSelectCredential?.(item.id)}
-                className={`group relative flex h-[400px] sm:h-[440px] lg:h-[470px] w-full flex-col justify-end overflow-hidden rounded-xl text-left transition-all duration-300 cursor-pointer focus:outline-none ${
+                className={`group relative flex h-[400px] sm:h-[440px] lg:h-[470px] w-full flex-col justify-end overflow-hidden rounded-xl text-left transition-all duration-300 cursor-pointer focus:outline-none hover:underline hover:underline-offset-8 ${
                   isDark
                     ? "bg-[#121418]/90 text-white shadow-[0_24px_60px_rgba(0,0,0,0.22)]"
                     : "bg-[#efeeea]/85 text-[#14161a] shadow-[0_18px_45px_rgba(15,18,24,0.08)]"
