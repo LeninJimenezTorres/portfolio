@@ -241,6 +241,7 @@ export function MainScene({
   });
   
   const isGroundFloorActive = !isMoving && currentFloor === 0;
+  const isDemogorgonActive = Boolean(isDemogorgonAudioEnabled) && isGroundFloorActive;
   
   return (
     <group name="MainScene_Root" userData={{ hasSeeIntroHandler: Boolean(onSeeIntro) }}>
@@ -264,7 +265,8 @@ export function MainScene({
       
       <Demogorgon
         config={BASE_FLOOR_DEMOGORGON_CONFIG}
-        isAtBaseFloor={isDemogorgonAudioEnabled && isGroundFloorActive}
+        isAtBaseFloor={isDemogorgonActive}
+        paused={!isDemogorgonActive}
       />
       
       <group

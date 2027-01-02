@@ -8,6 +8,7 @@ import { useGLTF } from "@react-three/drei";
 import buildModelUrl from "./assets/models/build/build.glb?url";
 import elevatorModelUrl from "./assets/models/elevator/elevator.glb?url";
 import { useAnimationContext } from "./context/AnimationContext";
+import { useIsExposed } from "./hooks/useIsExposed";
 import {
   Z_INDEX_MOB_SECTION,
   Z_INDEX_WEB_SECTION,
@@ -19,6 +20,7 @@ import {
   Z_INDEX_STACK_SELECTOR,
   Z_INDEX_CREATION_OF_ADAM,
   Z_INDEX_PORTADA,
+  Z_INDEX_AREAS,
   Z_INDEX_FLOOR_BACKGROUND,
   Z_INDEX_ABOUT_ME,
   Z_INDEX_ABOUT_ME_CONTENT,
@@ -40,6 +42,7 @@ import MainScene from "./components/mainScene/MainScene";
 import MovementPad from "./components/mainScene/MovementPad";
 import FloorBackground from "./components/backgrounds/FloorBackground";
 import Portada from "./components/portada/Portada";
+import Areas from "./components/areas/Areas";
 import { Hero } from "./components/hero/Hero";
 
 gsap.registerPlugin(ScrollToPlugin);
@@ -515,9 +518,22 @@ function AppContent() {
     });
   }, []);
   
+  const handleSelectArea = useCallback(
+    (areaId) => {
+      if (areaId === "mobile") {
+        handleOpenMobileDev();
+        return;
+      }
+      handleOpenService(areaId);
+    },
+    [handleOpenMobileDev, handleOpenService]
+  );
+  
   const combinedHeroProgress = Math.min(adamLoadProgress, scenePreloadProgress);
   const shouldMountStack = stackRequested || showStackSelector;
   const isCreationOfAdamHidden = showStackSelector;
+  const isStackExposed = useIsExposed(stackSelectorRef);
+  const isDemogorgonSoundEnabled = shouldMountStack && showStackSelector && isStackExposed;
   const stackLayerZIndex = showStackSelector
     ? Z_INDEX_STACK_SELECTOR
     : Z_INDEX_BASE;
@@ -576,10 +592,23 @@ function AppContent() {
         </div>
         
         {showPortada && !showStackSelector && (
-          <Portada
-            onEnterGameMode={handleEnterGameMode}
-            style={{ position: "fixed", top: 0, left: 0 }}
-          />
+          <div
+            className="relative w-full min-h-screen overflow-x-hidden overflow-y-auto bg-black flex flex-col"
+            style={{
+              zIndex: Z_INDEX_PORTADA,
+            }}
+          >
+            <Portada onEnterGameMode={handleEnterGameMode} />
+            <Areas
+              onSelectArea={handleSelectArea}
+              style={{
+                position: "relative",
+                zIndex: Z_INDEX_AREAS,
+                width: "100%",
+                overflowX: "hidden",
+              }}
+            />
+          </div>
         )}
         
         {shouldMountStack && showStackSelector && (
@@ -607,7 +636,7 @@ function AppContent() {
               <Suspense fallback={<LayerFallback />}>
                 <SceneMusicBridge
                   shouldMountStack={shouldMountStack}
-                  isDemogorgonSoundEnabled={isCreationOfAdamHidden}
+                  isDemogorgonSoundEnabled={isDemogorgonSoundEnabled}
                   handleOpenCredentials={handleOpenCredentials}
                   handleSeeIntro={handleSeeIntro}
                   setStackLoadProgress={setStackLoadProgress}

@@ -95,15 +95,25 @@ export function Demogorgon({
     const audio = soundAudioRef.current;
     if (!audio) return;
     
-    const shouldPlay = Boolean(isAtBaseFloor) && !paused;
-    if (shouldPlay) {
-      if (audio.paused) {
-        audio.play().catch(() => {});
+    const syncAudio = () => {
+      const isHidden = typeof document !== 'undefined' && document.hidden;
+      const shouldPlay = Boolean(isAtBaseFloor) && !paused && !isHidden;
+      if (shouldPlay) {
+        if (audio.paused) {
+          audio.play().catch(() => {});
+        }
+      } else if (!audio.paused) {
+        audio.pause();
+        audio.currentTime = 0;
       }
-    } else if (!audio.paused) {
-      audio.pause();
-      audio.currentTime = 0;
-    }
+    };
+    
+    syncAudio();
+    if (typeof document === 'undefined') return undefined;
+    document.addEventListener('visibilitychange', syncAudio);
+    return () => {
+      document.removeEventListener('visibilitychange', syncAudio);
+    };
   }, [isAtBaseFloor, paused]);
   
   useEffect(() => {
