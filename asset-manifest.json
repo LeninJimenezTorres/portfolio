@@ -1,7 +1,7 @@
 {
   "files": {
-    "main.css": "/portfolio/static/css/main.7d7d378b.css",
-    "main.js": "/portfolio/static/js/main.805d74ae.js",
+    "main.css": "/portfolio/static/css/main.57d83dd6.css",
+    "main.js": "/portfolio/static/js/main.ef1a8c03.js",
     "static/js/946.e8d17283.chunk.js": "/portfolio/static/js/946.e8d17283.chunk.js",
     "static/js/927.9e722afa.chunk.js": "/portfolio/static/js/927.9e722afa.chunk.js",
     "static/js/857.0b304832.chunk.js": "/portfolio/static/js/857.0b304832.chunk.js",
@@ -20,11 +20,13 @@
     "static/media/twitterdownloader.png": "/portfolio/static/media/twitterdownloader.a5080bd8071ff7eae426.png",
     "static/media/ledfashion.png": "/portfolio/static/media/ledfashion.ccc22bb82d5e22b9d2dd.png",
     "static/media/fullindomo.png": "/portfolio/static/media/fullindomo.94668067f025c34a59bc.png",
+    "static/media/portada_staticBackground.png": "/portfolio/static/media/portada_staticBackground.6e2bf8b317494e48c13c.png",
     "static/media/integration_wallet.png": "/portfolio/static/media/integration_wallet.1fa6b71c06ee2dcdb92b.png",
     "static/media/integration_revenuecat.png": "/portfolio/static/media/integration_revenuecat.a6160007c62304d9f96e.png",
     "static/media/integration_bitrise.png": "/portfolio/static/media/integration_bitrise.c316196ddf6a97ea6dd2.png",
     "static/media/Adam_Hand.png": "/portfolio/static/media/Adam_Hand.2240a159ee7b6b37c4d8.png",
     "static/media/integration_location.png": "/portfolio/static/media/integration_location.48b646a7d6626c1c1d98.png",
+    "static/media/portada_character.png": "/portfolio/static/media/portada_character.d79a3f272fa9e9ae68cb.png",
     "static/media/integration_imageProcessing.png": "/portfolio/static/media/integration_imageProcessing.f7278989ded6b332a01e.png",
     "static/media/integration_firebase.png": "/portfolio/static/media/integration_firebase.2b5692fa0e2ec68525a5.png",
     "static/media/cpi.png": "/portfolio/static/media/cpi.9f4a6acbe7394bae404e.png",
@@ -32,6 +34,7 @@
     "static/media/integration_ApplePay.png": "/portfolio/static/media/integration_ApplePay.57e1360b8c62b8b34eac.png",
     "static/media/integration_threejs.png": "/portfolio/static/media/integration_threejs.b23bd027dee1eb671ac7.png",
     "static/media/AboutMe_StaticScene.png": "/portfolio/static/media/AboutMe_StaticScene.92772b3975b490823b75.png",
+    "static/media/portada_books.png": "/portfolio/static/media/portada_books.6c61292311ae683eddd7.png",
     "static/media/Adam_Body.png": "/portfolio/static/media/Adam_Body.fdaad9432d4e38bd18c7.png",
     "static/media/integration_terra.png": "/portfolio/static/media/integration_terra.31673b5b57b2b80a249f.png",
     "static/media/integration_auth.png": "/portfolio/static/media/integration_auth.3e70234fc60ea267e45f.png",
@@ -42,7 +45,6 @@
     "static/media/start.mp4": "/portfolio/static/media/start.7d6aa5331648f39ebd69.mp4",
     "static/media/God_Background.png": "/portfolio/static/media/God_Background.6299c42583295f5bda1d.png",
     "static/media/groundFloorBackground.jpeg": "/portfolio/static/media/groundFloorBackground.5bc8522b85c62c8fe3c0.jpeg",
-    "static/media/Portada.jpeg": "/portfolio/static/media/Portada.530a5cd30cbbf51c7356.jpeg",
     "static/media/BackgroundScene.jpeg": "/portfolio/static/media/BackgroundScene.338cd82981941f4a1add.jpeg",
     "static/media/demogorgonSound.m4a": "/portfolio/static/media/demogorgonSound.1d627a694f0fe3ec6fcc.m4a",
     "static/media/gandalf.png": "/portfolio/static/media/gandalf.0d5e926a1531eb84048b.png",
@@ -118,8 +120,8 @@
     "static/media/tailwind.png": "/portfolio/static/media/tailwind.3a8d1dafe2392b3003a9.png",
     "static/media/photoshop.png": "/portfolio/static/media/photoshop.96724cf288e7fd077164.png",
     "index.html": "/portfolio/index.html",
-    "main.7d7d378b.css.map": "/portfolio/static/css/main.7d7d378b.css.map",
-    "main.805d74ae.js.map": "/portfolio/static/js/main.805d74ae.js.map",
+    "main.57d83dd6.css.map": "/portfolio/static/css/main.57d83dd6.css.map",
+    "main.ef1a8c03.js.map": "/portfolio/static/js/main.ef1a8c03.js.map",
     "946.e8d17283.chunk.js.map": "/portfolio/static/js/946.e8d17283.chunk.js.map",
     "927.9e722afa.chunk.js.map": "/portfolio/static/js/927.9e722afa.chunk.js.map",
     "857.0b304832.chunk.js.map": "/portfolio/static/js/857.0b304832.chunk.js.map",
@@ -130,7 +132,7 @@
     "175.07c60750.chunk.js.map": "/portfolio/static/js/175.07c60750.chunk.js.map"
   },
   "entrypoints": [
-    "static/css/main.7d7d378b.css",
-    "static/js/main.805d74ae.js"
+    "static/css/main.57d83dd6.css",
+    "static/js/main.ef1a8c03.js"
   ]
 }
