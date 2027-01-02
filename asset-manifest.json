@@ -1,8 +1,8 @@
 {
   "files": {
-    "main.css": "/portfolio/static/css/main.4a1df709.css",
-    "main.js": "/portfolio/static/js/main.1e2d7d0f.js",
-    "static/js/946.d1befdbf.chunk.js": "/portfolio/static/js/946.d1befdbf.chunk.js",
+    "main.css": "/portfolio/static/css/main.7d7d378b.css",
+    "main.js": "/portfolio/static/js/main.805d74ae.js",
+    "static/js/946.e8d17283.chunk.js": "/portfolio/static/js/946.e8d17283.chunk.js",
     "static/js/927.9e722afa.chunk.js": "/portfolio/static/js/927.9e722afa.chunk.js",
     "static/js/857.0b304832.chunk.js": "/portfolio/static/js/857.0b304832.chunk.js",
     "static/js/217.3d661297.chunk.js": "/portfolio/static/js/217.3d661297.chunk.js",
@@ -16,7 +16,6 @@
     "static/media/sky.mp4": "/portfolio/static/media/sky.983e2711d506ed5810ca.mp4",
     "static/media/AiServices.mp4": "/portfolio/static/media/AiServices.30790f5a4176b20fa8f8.mp4",
     "static/media/DreamOfLove-Franz-Liszt.mp3": "/portfolio/static/media/DreamOfLove-Franz-Liszt.ba00df2ce61e4002202f.mp3",
-    "static/media/intro_small.mp4": "/portfolio/static/media/intro_small.125a95ab77317e54c8bb.mp4",
     "static/media/dogworld.png": "/portfolio/static/media/dogworld.0b5a45e864de2146c80e.png",
     "static/media/twitterdownloader.png": "/portfolio/static/media/twitterdownloader.a5080bd8071ff7eae426.png",
     "static/media/ledfashion.png": "/portfolio/static/media/ledfashion.ccc22bb82d5e22b9d2dd.png",
@@ -43,6 +42,7 @@
     "static/media/start.mp4": "/portfolio/static/media/start.7d6aa5331648f39ebd69.mp4",
     "static/media/God_Background.png": "/portfolio/static/media/God_Background.6299c42583295f5bda1d.png",
     "static/media/groundFloorBackground.jpeg": "/portfolio/static/media/groundFloorBackground.5bc8522b85c62c8fe3c0.jpeg",
+    "static/media/Portada.jpeg": "/portfolio/static/media/Portada.530a5cd30cbbf51c7356.jpeg",
     "static/media/BackgroundScene.jpeg": "/portfolio/static/media/BackgroundScene.338cd82981941f4a1add.jpeg",
     "static/media/demogorgonSound.m4a": "/portfolio/static/media/demogorgonSound.1d627a694f0fe3ec6fcc.m4a",
     "static/media/gandalf.png": "/portfolio/static/media/gandalf.0d5e926a1531eb84048b.png",
@@ -118,9 +118,9 @@
     "static/media/tailwind.png": "/portfolio/static/media/tailwind.3a8d1dafe2392b3003a9.png",
     "static/media/photoshop.png": "/portfolio/static/media/photoshop.96724cf288e7fd077164.png",
     "index.html": "/portfolio/index.html",
-    "main.4a1df709.css.map": "/portfolio/static/css/main.4a1df709.css.map",
-    "main.1e2d7d0f.js.map": "/portfolio/static/js/main.1e2d7d0f.js.map",
-    "946.d1befdbf.chunk.js.map": "/portfolio/static/js/946.d1befdbf.chunk.js.map",
+    "main.7d7d378b.css.map": "/portfolio/static/css/main.7d7d378b.css.map",
+    "main.805d74ae.js.map": "/portfolio/static/js/main.805d74ae.js.map",
+    "946.e8d17283.chunk.js.map": "/portfolio/static/js/946.e8d17283.chunk.js.map",
     "927.9e722afa.chunk.js.map": "/portfolio/static/js/927.9e722afa.chunk.js.map",
     "857.0b304832.chunk.js.map": "/portfolio/static/js/857.0b304832.chunk.js.map",
     "217.3d661297.chunk.js.map": "/portfolio/static/js/217.3d661297.chunk.js.map",
@@ -130,7 +130,7 @@
     "175.07c60750.chunk.js.map": "/portfolio/static/js/175.07c60750.chunk.js.map"
   },
   "entrypoints": [
-    "static/css/main.4a1df709.css",
-    "static/js/main.1e2d7d0f.js"
+    "static/css/main.7d7d378b.css",
+    "static/js/main.805d74ae.js"
   ]
 }
