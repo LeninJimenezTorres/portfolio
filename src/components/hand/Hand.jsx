@@ -6,7 +6,7 @@ import { useGLTF } from "@react-three/drei";
 import handModelUrl from "../../assets/models/hand/hand.glb?url";
 
 export const HAND_SCALE = [0.6, 0.6, 0.6];
-export const HAND_POSITION = [0, -1.0, 0];
+export const HAND_POSITION = [1, -1.0, 0];
 export const HAND_ROTATION = [0.12, 3.14, 0];
 
 // --- Constantes de giro continuo sobre su propio eje ---

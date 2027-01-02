@@ -106,7 +106,7 @@ export function Areas({
       {/* Contenido frontal */}
       <div className="relative z-10 mx-auto flex min-h-screen w-full max-w-[1440px] flex-col justify-between px-6 py-7 sm:px-10 md:px-14">
         <header className="flex items-start justify-between gap-6">
-          <div className="flex flex-col gap-3">
+          <div className="flex flex-col gap-3 mt-20">
             <div className="flex items-center gap-4">
               <svg
                 width="26"

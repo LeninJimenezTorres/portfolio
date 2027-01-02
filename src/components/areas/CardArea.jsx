@@ -14,7 +14,7 @@ export function CardArea({
     <button
       type="button"
       onClick={() => onSelect?.(id)}
-      className={`group relative flex flex-col justify-between overflow-hidden rounded-[22px] border border-white/12 bg-[#0b0c0f]/85 text-left transition-all duration-300 hover:border-white/30 hover:bg-[#101217]/95 focus:outline-none focus-visible:ring-1 focus-visible:ring-white/60 cursor-pointer ${className}`}
+      className={`group relative flex flex-col justify-between overflow-hidden rounded-[22px] border border-white/12 bg-[#0b0c0f]/90 text-left transition-all duration-300 hover:border-white/30 hover:bg-[#101217]/95 focus:outline-none focus-visible:ring-1 focus-visible:ring-white/60 cursor-pointer ${className}`}
       style={{
         boxShadow: "inset 0 1px 0 0 rgba(255,255,255,0.06)",
       }}

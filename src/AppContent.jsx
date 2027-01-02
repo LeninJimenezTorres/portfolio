@@ -52,8 +52,6 @@ const CREDENTIAL_VIEW_Z_INDEX = Z_INDEX_ABOUT_ME_CONTENT + 1;
 const MAIN_CANVAS_DPR = [1, 1.5];
 const SCENE_MODEL_URLS = [buildModelUrl, elevatorModelUrl];
 const SERVICE_SLIDE_DURATION_SEC = 1.1;
-const PORTADA_TO_AREAS_THRESHOLD = 0.35;
-const SOFT_SCROLL_DURATION_SEC = 0.95;
 
 const CreationOfAdam = React.lazy(() =>
   import("./components/creationOfAdam/CreationOfAdam")
@@ -177,8 +175,6 @@ function AppContent() {
   
   const portadaAreasScrollRef = useRef(null);
   const areasSectionRef = useRef(null);
-  const softScrollTweenRef = useRef(null);
-  const softScrollCooldownRef = useRef(0);
   
   const { setHeroYPosition } = useAnimationContext();
   
@@ -536,48 +532,6 @@ function AppContent() {
     [handleOpenMobileDev, handleOpenService]
   );
   
-  const handlePortadaAreasWheel = useCallback((event) => {
-    const scroller = portadaAreasScrollRef.current;
-    const areasEl = areasSectionRef.current;
-    if (!scroller || !areasEl) return;
-    
-    const now = performance.now();
-    if (now < softScrollCooldownRef.current) return;
-    
-    const viewportH = scroller.clientHeight || window.innerHeight;
-    const scrollTop = scroller.scrollTop;
-    const ratio = scrollTop / Math.max(1, viewportH);
-    
-    if (event.deltaY > 8 && ratio >= PORTADA_TO_AREAS_THRESHOLD && ratio < 0.92) {
-      event.preventDefault();
-      softScrollTweenRef.current?.kill();
-      softScrollCooldownRef.current = now + 1100;
-      softScrollTweenRef.current = gsap.to(scroller, {
-        scrollTop: areasEl.offsetTop,
-        duration: SOFT_SCROLL_DURATION_SEC,
-        ease: "power3.inOut",
-      });
-      return;
-    }
-    
-    if (event.deltaY < -8 && ratio > 0.08 && ratio <= 1.08) {
-      event.preventDefault();
-      softScrollTweenRef.current?.kill();
-      softScrollCooldownRef.current = now + 1100;
-      softScrollTweenRef.current = gsap.to(scroller, {
-        scrollTop: 0,
-        duration: SOFT_SCROLL_DURATION_SEC,
-        ease: "power3.inOut",
-      });
-    }
-  }, []);
-  
-  useEffect(() => {
-    return () => {
-      softScrollTweenRef.current?.kill();
-    };
-  }, []);
-  
   const combinedHeroProgress = Math.min(adamLoadProgress, scenePreloadProgress);
   const shouldMountStack = stackRequested || showStackSelector;
   const isCreationOfAdamHidden = showStackSelector;
@@ -644,7 +598,6 @@ function AppContent() {
         {showPortada && !showStackSelector && (
           <div
             ref={portadaAreasScrollRef}
-            onWheel={handlePortadaAreasWheel}
             className="relative w-full min-w-0 h-screen overflow-y-auto bg-black flex flex-col"
             style={{
               zIndex: Z_INDEX_PORTADA,

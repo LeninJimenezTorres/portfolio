@@ -194,7 +194,7 @@ export function Portada({ onEnterGameMode, className = "", style = {} }) {
               style={{ animation: "portadaPulse 2.4s ease-in-out infinite" }}
               className="text-white uppercase tracking-widest text-lg sm:text-2xl font-semibold bg-transparent border-0 p-0 cursor-pointer no-underline hover:underline focus:outline-none"
             >
-              GAME MODE
+              3D MODE
             </button>
           </div>
           
