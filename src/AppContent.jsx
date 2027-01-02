@@ -706,6 +706,19 @@ function AppContent() {
             }}
             ref={stackSelectorRef}
           >
+            {showStackSelector && (
+              <div className="pointer-events-none fixed top-6 left-1/2 -translate-x-1/2 z-50">
+                <button
+                  type="button"
+                  onClick={handleSeeIntro}
+                  className="pointer-events-auto text-white uppercase tracking-widest text-lg sm:text-2xl font-semibold bg-transparent border-0 p-0 cursor-pointer no-underline hover:underline focus:outline-none"
+                  style={{ animation: "portadaPulse 2.4s ease-in-out infinite" }}
+                >
+                  MAGAZINE MODE
+                </button>
+              </div>
+            )}
+            
             <SectionErrorBoundary>
               <Suspense fallback={<LayerFallback />}>
                 <SceneMusicBridge

@@ -137,7 +137,7 @@ export function MainScene({
     const audio = elevatorMoveAudioRef.current;
     if (!audio) return;
     
-    const shouldPlay = isMoving && doorState !== 'stopped';
+    const shouldPlay = forceStart && isMoving && doorState !== 'stopped';
     if (shouldPlay) {
       if (audio.paused) {
         audio.currentTime = 0;
@@ -147,7 +147,18 @@ export function MainScene({
       audio.pause();
       audio.currentTime = 0;
     }
-  }, [isMoving, doorState]);
+  }, [forceStart, isMoving, doorState]);
+  
+  useEffect(() => {
+    if (forceStart) return;
+    pendingFloorRef.current = null;
+    setIsMoving(false);
+    const audio = elevatorMoveAudioRef.current;
+    if (audio && !audio.paused) {
+      audio.pause();
+      audio.currentTime = 0;
+    }
+  }, [forceStart]);
   
   useEffect(() => {
     if (!forceStart) return;

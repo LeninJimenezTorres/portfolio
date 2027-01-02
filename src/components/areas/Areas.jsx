@@ -122,7 +122,7 @@ export function Areas({
       {/* Contenido frontal */}
       <div className="relative z-10 mx-auto flex min-h-screen w-full max-w-[1440px] flex-col justify-between px-6 py-7 sm:px-10 md:px-14">
         <header className="relative flex items-start justify-between gap-6">
-          <div className="flex flex-col gap-3 mt-20">
+          <div className="mt-20 border-l-4 border-white pl-5 flex flex-col gap-3">
             <div className="flex items-center gap-4">
               <svg
                 width="26"
@@ -150,6 +150,9 @@ export function Areas({
             <h2 className="text-xl sm:text-3xl md:text-[32px] font-light uppercase tracking-[0.14em] text-white">
               TECHNOLOGICAL AREAS
             </h2>
+            <p className="mt-4 uppercase tracking-[0.28em] text-[10px] sm:text-xs text-white/80 underline underline-offset-8">
+              ADAPTATION • FLEXIBILITY • POSSIBILITIES
+            </p>
           </div>
           
           {/* Botón UP (mismo estilo de scroll de Portada, apuntando hacia arriba) */}
@@ -207,7 +210,7 @@ export function Areas({
           </button>
         </header>
         
-        <div className="mt-auto grid grid-cols-1 gap-4 pt-28 sm:grid-cols-2 lg:grid-cols-5 lg:gap-5">
+        <div className="mt-auto grid grid-cols-1 gap-4 pt-38 sm:grid-cols-2 lg:grid-cols-5 lg:gap-5">
           {AREAS_ITEMS.map((item) => (
             <CardArea
               key={item.id}

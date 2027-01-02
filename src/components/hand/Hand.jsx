@@ -5,8 +5,8 @@ import { useFrame } from "@react-three/fiber";
 import { useGLTF } from "@react-three/drei";
 import handModelUrl from "../../assets/models/hand/hand.glb?url";
 
-export const HAND_SCALE = [0.6, 0.6, 0.6];
-export const HAND_POSITION = [1, -1.0, 0];
+export const HAND_SCALE = [0.4, 0.4, 0.4];
+export const HAND_POSITION = [1, 0.0, 0];
 export const HAND_ROTATION = [0.12, 3.14, 0];
 
 // --- Constantes de giro continuo sobre su propio eje ---
@@ -19,7 +19,7 @@ export const HAND_CONFIG = {
   scale: HAND_SCALE,
   position: HAND_POSITION,
   rotation: HAND_ROTATION,
-  floatAmplitude: 0.08,
+  floatAmplitude: 0.03,
   floatSpeed: 1.1,
   idleRotationYAmplitude: 0.14,
   idleRotationYSpeed: 0.45,
