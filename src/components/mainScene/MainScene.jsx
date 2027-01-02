@@ -104,6 +104,7 @@ export function MainScene({
                             onSelectStack,
                             onToggleMusic,
                             onFloorMusicChange,
+                            onFloorChange,
                             isDemogorgonAudioEnabled = false,
                           }) {
   const elevatorGroupRef = useRef(null);
@@ -161,6 +162,10 @@ export function MainScene({
     const shouldEnableMusic = DREAM_OF_LOVE_FLOORS.has(currentFloor);
     onFloorMusicChange?.(shouldEnableMusic, currentFloor);
   }, [currentFloor, isMoving, onFloorMusicChange]);
+  
+  useEffect(() => {
+    onFloorChange?.(currentFloor, isMoving);
+  }, [currentFloor, isMoving, onFloorChange]);
   
   const handleSelectFloor = useCallback(
     (floorIndex) => {

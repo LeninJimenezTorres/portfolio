@@ -18,6 +18,7 @@ import {
   Z_INDEX_BASE,
   Z_INDEX_STACK_SELECTOR,
   Z_INDEX_CREATION_OF_ADAM,
+  Z_INDEX_FLOOR_BACKGROUND,
   Z_INDEX_ABOUT_ME,
   Z_INDEX_ABOUT_ME_CONTENT,
 } from "./constants/zIndexComponents";
@@ -37,6 +38,7 @@ import {
 import { MusicStartupDialog } from "./components/musicPlayer/MusicStartupDialog";
 import MainScene from "./components/mainScene/MainScene";
 import MovementPad from "./components/mainScene/MovementPad";
+import FloorBackground from "./components/backgrounds/FloorBackground";
 import { Hero } from "./components/hero/Hero";
 
 gsap.registerPlugin(ScrollToPlugin);
@@ -83,6 +85,7 @@ function SceneMusicBridge({
                             setStackLoadProgress,
                             handleOpenMobileDev,
                             handleOpenService,
+                            handleFloorChange,
                           }) {
   const musicPlayer = useMusicPlayer();
   const { toggleMusic } = musicPlayer;
@@ -141,6 +144,7 @@ function SceneMusicBridge({
         onLoadProgress={setStackLoadProgress}
         onToggleMusic={handleToggleMusic}
         onFloorMusicChange={handleFloorMusicChange}
+        onFloorChange={handleFloorChange}
         onSelectStack={(id) => {
           if (id === "mobile") handleOpenMobileDev();
           if (id === "web") handleOpenService("web");
@@ -179,6 +183,8 @@ function AppContent() {
   const [delayAfterAdamFinished, setDelayAfterAdamFinished] = useState(false);
   const revealTimerRef = useRef(null);
   
+  const [currentFloor, setCurrentFloor] = useState(0);
+  
   const [yPositionAboutMe, setYPositionAboutMe] = useState(100);
   const aboutMeTweenRef = useRef(null);
   const aboutMeYRef = useRef(100);
@@ -214,6 +220,10 @@ function AppContent() {
     game: null,
     ai: null,
   });
+  
+  const handleFloorChange = useCallback((floorIndex) => {
+    setCurrentFloor(floorIndex);
+  }, []);
   
   useEffect(() => {
     let cancelled = false;
@@ -577,7 +587,11 @@ function AppContent() {
         
         <div
           className="bg-white bg-cover bg-no-repeat bg-center w-screen h-screen"
-          style={{ position: "fixed", zIndex: Z_INDEX_CREATION_OF_ADAM }}
+          style={{
+            position: "fixed",
+            zIndex: Z_INDEX_CREATION_OF_ADAM,
+            display: isCreationOfAdamHidden ? "none" : "block",
+          }}
           ref={CreationOfAdamRef}
         >
           <SectionErrorBoundary>
@@ -594,6 +608,17 @@ function AppContent() {
             </Suspense>
           </SectionErrorBoundary>
         </div>
+        
+        {shouldMountStack && showStackSelector && (
+          <FloorBackground
+            floor={currentFloor}
+            visible={showStackSelector}
+            style={{
+              position: "fixed",
+              zIndex: Math.max(Z_INDEX_FLOOR_BACKGROUND, stackLayerZIndex - 1),
+            }}
+          />
+        )}
         
         {shouldMountStack && (
           <div
@@ -615,6 +640,7 @@ function AppContent() {
                   setStackLoadProgress={setStackLoadProgress}
                   handleOpenMobileDev={handleOpenMobileDev}
                   handleOpenService={handleOpenService}
+                  handleFloorChange={handleFloorChange}
                 />
               </Suspense>
             </SectionErrorBoundary>
