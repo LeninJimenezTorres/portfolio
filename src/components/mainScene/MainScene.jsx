@@ -34,10 +34,10 @@ export const PLAYER_CONFIG = {
   spawnLocal: [0, 0.2, 0.4], // Ligeramente elevado para caer y chocar con el suelo
   // Límites internos aproximados de la cabina en espacio local de Elevator_Root
   cabinBounds: {
-    minX: -0.85,
-    maxX: 0.85,
-    minZ: -0.98,
-    maxZ: 1.0,
+    minX: -1.85,
+    maxX: 1.85,
+    minZ: -1.98,
+    maxZ: 1.98,
     floorY: 0,
     ceilingY: 5.2,
   },
@@ -99,7 +99,7 @@ export function MainScene({
                             onLoadProgress,
                             onSelectStack,
                             onToggleMusic,
-                            isDemogorgonAudioEnabled=false,
+                            isDemogorgonAudioEnabled = false,
                           }) {
   const elevatorGroupRef = useRef(null);
   const cabinRootRef = useRef(null);

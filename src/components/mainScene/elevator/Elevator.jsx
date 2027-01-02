@@ -38,6 +38,7 @@ export const ELEVATOR_NODES = {
   leftDoor: 'Left_Door',
   rightDoor: 'Right_Door',
   buttons: {
+    groundFloor: 'Button_GroundFloor',
     me: 'Button_Me',
     mobile: 'Button_Mobile',
     web: 'Button_Web',
@@ -52,6 +53,7 @@ export const ELEVATOR_NODES = {
 };
 
 export const FLOOR_BUTTON_TO_INDEX = {
+  [ELEVATOR_NODES.buttons.groundFloor]: 0,
   [ELEVATOR_NODES.buttons.me]: 1,
   [ELEVATOR_NODES.buttons.mobile]: 2,
   [ELEVATOR_NODES.buttons.web]: 3,
