@@ -46,6 +46,11 @@ export const AREAS_ITEMS = [
 const CANVAS_DPR = [1, 1.5];
 const CANVAS_CAMERA = { position: [0, 0.35, 4.4], fov: 38 };
 
+const DARK_GRADIENT_BG = [
+  "radial-gradient(ellipse 58% 44% at 50% 30%, rgba(56, 59, 66, 0.55) 0%, rgba(24, 26, 30, 0.78) 52%, rgba(9, 10, 12, 0.96) 100%)",
+  "linear-gradient(180deg, #0b0c0e 0%, #15171b 34%, #0d0e11 68%, #07080a 100%)",
+].join(", ");
+
 export function Areas({
                         onSelectArea,
                         onOpenMenu,
@@ -55,13 +60,15 @@ export function Areas({
   return (
     <section
       aria-label="Technological Areas"
-      className={`relative w-full min-h-screen overflow-hidden bg-[#060709] text-white ${className}`}
+      className={`relative w-full min-w-0 min-h-screen overflow-hidden text-white ${className}`}
       style={{
         zIndex: Z_INDEX_AREAS,
+        backgroundColor: "#090a0c",
+        backgroundImage: DARK_GRADIENT_BG,
         ...style,
       }}
     >
-      {/* Fondo WebGL acotado a Areas (nunca fixed) */}
+      {/* Fondo WebGL acotado a Areas */}
       <div
         aria-hidden="true"
         className="pointer-events-none absolute inset-0 h-full w-full"
@@ -73,25 +80,31 @@ export function Areas({
           gl={{ antialias: true, alpha: true }}
           className="h-full w-full"
         >
-          <ambientLight intensity={0.45} color="#dce4ff" />
+          <ambientLight intensity={0.45} color="#dce2ee" />
           <directionalLight position={[3, 5, 4]} intensity={2.2} color="#fff4e2" />
-          <pointLight position={[0, 1.4, 1.8]} intensity={4.5} distance={7} color="#ffe3b3" />
+          <pointLight
+            position={[0, 1.4, 1.8]}
+            intensity={4.5}
+            distance={7}
+            color="#ffe3b3"
+          />
           <Suspense fallback={null}>
             <Hand config={HAND_CONFIG} />
           </Suspense>
         </Canvas>
+        
+        {/* Vignette oscura limpia para fundir bordes y base de tarjetas */}
         <div
           className="absolute inset-0"
           style={{
             background:
-              "radial-gradient(circle at 50% 24%, rgba(6,7,9,0.12) 0%, rgba(6,7,9,0.65) 58%, rgba(6,7,9,0.96) 100%)",
+              "radial-gradient(circle at 50% 30%, rgba(10, 11, 14, 0.05) 0%, rgba(10, 11, 14, 0.58) 62%, rgba(7, 8, 10, 0.95) 100%)",
           }}
         />
       </div>
       
       {/* Contenido frontal */}
       <div className="relative z-10 mx-auto flex min-h-screen w-full max-w-[1440px] flex-col justify-between px-6 py-7 sm:px-10 md:px-14">
-        {/* Encabezado superior */}
         <header className="flex items-start justify-between gap-6">
           <div className="flex flex-col gap-3">
             <div className="flex items-center gap-4">
@@ -143,7 +156,6 @@ export function Areas({
           </button>
         </header>
         
-        {/* Grid de 5 tarjetas */}
         <div className="mt-auto grid grid-cols-1 gap-4 pt-28 sm:grid-cols-2 lg:grid-cols-5 lg:gap-5">
           {AREAS_ITEMS.map((item) => (
             <CardArea

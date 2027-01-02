@@ -52,6 +52,8 @@ const CREDENTIAL_VIEW_Z_INDEX = Z_INDEX_ABOUT_ME_CONTENT + 1;
 const MAIN_CANVAS_DPR = [1, 1.5];
 const SCENE_MODEL_URLS = [buildModelUrl, elevatorModelUrl];
 const SERVICE_SLIDE_DURATION_SEC = 1.1;
+const PORTADA_TO_AREAS_THRESHOLD = 0.35;
+const SOFT_SCROLL_DURATION_SEC = 0.95;
 
 const CreationOfAdam = React.lazy(() =>
   import("./components/creationOfAdam/CreationOfAdam")
@@ -172,6 +174,11 @@ function AppContent() {
   const backendServiceRef = useRef(null);
   const gameServiceRef = useRef(null);
   const aiServiceRef = useRef(null);
+  
+  const portadaAreasScrollRef = useRef(null);
+  const areasSectionRef = useRef(null);
+  const softScrollTweenRef = useRef(null);
+  const softScrollCooldownRef = useRef(0);
   
   const { setHeroYPosition } = useAnimationContext();
   
@@ -529,6 +536,48 @@ function AppContent() {
     [handleOpenMobileDev, handleOpenService]
   );
   
+  const handlePortadaAreasWheel = useCallback((event) => {
+    const scroller = portadaAreasScrollRef.current;
+    const areasEl = areasSectionRef.current;
+    if (!scroller || !areasEl) return;
+    
+    const now = performance.now();
+    if (now < softScrollCooldownRef.current) return;
+    
+    const viewportH = scroller.clientHeight || window.innerHeight;
+    const scrollTop = scroller.scrollTop;
+    const ratio = scrollTop / Math.max(1, viewportH);
+    
+    if (event.deltaY > 8 && ratio >= PORTADA_TO_AREAS_THRESHOLD && ratio < 0.92) {
+      event.preventDefault();
+      softScrollTweenRef.current?.kill();
+      softScrollCooldownRef.current = now + 1100;
+      softScrollTweenRef.current = gsap.to(scroller, {
+        scrollTop: areasEl.offsetTop,
+        duration: SOFT_SCROLL_DURATION_SEC,
+        ease: "power3.inOut",
+      });
+      return;
+    }
+    
+    if (event.deltaY < -8 && ratio > 0.08 && ratio <= 1.08) {
+      event.preventDefault();
+      softScrollTweenRef.current?.kill();
+      softScrollCooldownRef.current = now + 1100;
+      softScrollTweenRef.current = gsap.to(scroller, {
+        scrollTop: 0,
+        duration: SOFT_SCROLL_DURATION_SEC,
+        ease: "power3.inOut",
+      });
+    }
+  }, []);
+  
+  useEffect(() => {
+    return () => {
+      softScrollTweenRef.current?.kill();
+    };
+  }, []);
+  
   const combinedHeroProgress = Math.min(adamLoadProgress, scenePreloadProgress);
   const shouldMountStack = stackRequested || showStackSelector;
   const isCreationOfAdamHidden = showStackSelector;
@@ -547,10 +596,11 @@ function AppContent() {
         onClose={() => setShowMusicPrompt(false)}
       />
       <div
-        className="App w-full h-full flex"
+        className="App w-full h-full flex min-w-0"
         style={{
           flex: 1,
-          width: "100vw",
+          width: "100%",
+          overflowX: "clip",
           padding: 0,
           margin: 0,
         }}
@@ -571,7 +621,7 @@ function AppContent() {
         </div>
         
         <div
-          className="bg-white bg-cover bg-no-repeat bg-center w-screen h-screen"
+          className="bg-white bg-cover bg-no-repeat bg-center w-full h-screen"
           style={{
             position: "fixed",
             zIndex: Z_INDEX_CREATION_OF_ADAM,
@@ -593,21 +643,31 @@ function AppContent() {
         
         {showPortada && !showStackSelector && (
           <div
-            className="relative w-full min-h-screen overflow-x-hidden overflow-y-auto bg-black flex flex-col"
+            ref={portadaAreasScrollRef}
+            onWheel={handlePortadaAreasWheel}
+            className="relative w-full min-w-0 h-screen overflow-y-auto bg-black flex flex-col"
             style={{
               zIndex: Z_INDEX_PORTADA,
+              overflowX: "clip",
             }}
           >
-            <Portada onEnterGameMode={handleEnterGameMode} />
-            <Areas
-              onSelectArea={handleSelectArea}
-              style={{
-                position: "relative",
-                zIndex: Z_INDEX_AREAS,
-                width: "100%",
-                overflowX: "hidden",
-              }}
-            />
+            <div className="w-full h-screen shrink-0">
+              <Portada
+                onEnterGameMode={handleEnterGameMode}
+                className="!w-full !h-screen !overflow-hidden"
+              />
+            </div>
+            <div ref={areasSectionRef} className="w-full min-w-0 shrink-0">
+              <Areas
+                onSelectArea={handleSelectArea}
+                style={{
+                  position: "relative",
+                  zIndex: Z_INDEX_AREAS,
+                  width: "100%",
+                  overflowX: "clip",
+                }}
+              />
+            </div>
           </div>
         )}
         
@@ -624,7 +684,7 @@ function AppContent() {
         
         {shouldMountStack && (
           <div
-            className="bg-transparent bg-cover bg-no-repeat bg-center w-screen h-screen"
+            className="bg-transparent bg-cover bg-no-repeat bg-center w-full h-screen"
             style={{
               position: "fixed",
               zIndex: stackLayerZIndex,
@@ -651,7 +711,7 @@ function AppContent() {
         )}
         
         <div
-          className="bg-white bg-cover bg-no-repeat bg-center w-screen h-screen"
+          className="bg-white bg-cover bg-no-repeat bg-center w-full h-screen"
           style={{
             position: "fixed",
             zIndex: Z_INDEX_ABOUT_ME,
@@ -699,7 +759,7 @@ function AppContent() {
         )}
         
         <div
-          className="w-screen h-screen"
+          className="w-full h-screen"
           style={{
             position: "fixed",
             top: 0,
@@ -722,7 +782,7 @@ function AppContent() {
         
         {visitedServiceViews.has("web") && (
           <div
-            className="w-screen h-screen"
+            className="w-full h-screen"
             style={{
               position: "fixed",
               top: 0,
@@ -746,7 +806,7 @@ function AppContent() {
         
         {visitedServiceViews.has("backend") && (
           <div
-            className="w-screen h-screen"
+            className="w-full h-screen"
             style={{
               position: "fixed",
               top: 0,
@@ -770,7 +830,7 @@ function AppContent() {
         
         {visitedServiceViews.has("game") && (
           <div
-            className="w-screen h-screen"
+            className="w-full h-screen"
             style={{
               position: "fixed",
               top: 0,
@@ -794,7 +854,7 @@ function AppContent() {
         
         {visitedServiceViews.has("ai") && (
           <div
-            className="w-screen h-screen"
+            className="w-full h-screen"
             style={{
               position: "fixed",
               top: 0,
@@ -817,7 +877,7 @@ function AppContent() {
         )}
         
         <div
-          className="w-screen h-screen bg-black"
+          className="w-full h-screen bg-black"
           style={{
             zIndex: Z_INDEX_BASE,
             position: "absolute",
