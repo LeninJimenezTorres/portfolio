@@ -84,7 +84,52 @@ function SceneMusicBridge({
                             handleOpenMobileDev,
                             handleOpenService,
                           }) {
-  const { toggleMusic } = useMusicPlayer();
+  const musicPlayer = useMusicPlayer();
+  const { toggleMusic } = musicPlayer;
+  const currentFloorRef = useRef(0);
+  const manualMuteFloorRef = useRef(null);
+  
+  const handleToggleMusic = useCallback(() => {
+    toggleMusic();
+    const floorKey = `floor-${currentFloorRef.current}`;
+    if (typeof musicPlayer?.isMuted === "boolean") {
+      manualMuteFloorRef.current = !musicPlayer.isMuted ? floorKey : null;
+    } else if (typeof musicPlayer?.isPlaying === "boolean") {
+      manualMuteFloorRef.current = musicPlayer.isPlaying ? floorKey : null;
+    }
+  }, [musicPlayer, toggleMusic]);
+  
+  const handleFloorMusicChange = useCallback(
+    (shouldEnable, floorIndex) => {
+      currentFloorRef.current = floorIndex;
+      
+      if (!shouldEnable) {
+        manualMuteFloorRef.current = null;
+        if (typeof musicPlayer?.setMuted === "function") {
+          musicPlayer.setMuted(true);
+        } else if (typeof musicPlayer?.pause === "function") {
+          musicPlayer.pause();
+        } else if (typeof musicPlayer?.setIsPlaying === "function") {
+          musicPlayer.setIsPlaying(false);
+        }
+        return;
+      }
+      
+      if (manualMuteFloorRef.current === `floor-${floorIndex}`) {
+        return;
+      }
+      
+      if (typeof musicPlayer?.setMuted === "function") {
+        musicPlayer.setMuted(false);
+      }
+      if (typeof musicPlayer?.play === "function") {
+        musicPlayer.play().catch?.(() => {});
+      } else if (typeof musicPlayer?.setIsPlaying === "function") {
+        musicPlayer.setIsPlaying(true);
+      }
+    },
+    [musicPlayer]
+  );
   
   return (
     <Canvas shadows={false} dpr={MAIN_CANVAS_DPR} className="w-full h-full">
@@ -94,7 +139,8 @@ function SceneMusicBridge({
         onOpenCredentials={handleOpenCredentials}
         onSeeIntro={handleSeeIntro}
         onLoadProgress={setStackLoadProgress}
-        onToggleMusic={toggleMusic}
+        onToggleMusic={handleToggleMusic}
+        onFloorMusicChange={handleFloorMusicChange}
         onSelectStack={(id) => {
           if (id === "mobile") handleOpenMobileDev();
           if (id === "web") handleOpenService("web");

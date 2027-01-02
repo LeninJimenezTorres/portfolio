@@ -70,6 +70,10 @@ export const FLOOR_TO_STACK_ID = {
 };
 export const ABOUT_ME_FLOOR_INDEX = 1;
 
+// Pisos donde debe sonar DreamOfLove-Franz-Liszt.mp3:
+// 1: About Me, 2: Mobile Dev, 3: Web Dev, 4: Backend and Cloud
+export const DREAM_OF_LOVE_FLOORS = new Set([1, 2, 3, 4]);
+
 export const ELEVATOR_MOVE_SPEED_UNITS_PER_SEC = 4.2;
 export const ELEVATOR_SOUND_VOLUME = 0.7;
 export const FLOOR_ARRIVAL_EPSILON = 0.03;
@@ -99,11 +103,13 @@ export function MainScene({
                             onLoadProgress,
                             onSelectStack,
                             onToggleMusic,
+                            onFloorMusicChange,
                             isDemogorgonAudioEnabled = false,
                           }) {
   const elevatorGroupRef = useRef(null);
   const cabinRootRef = useRef(null);
   const elevatorMoveAudioRef = useRef(null);
+  const lastMusicFloorRef = useRef(null);
   
   const [currentFloor, setCurrentFloor] = useState(0);
   const [targetFloor, setTargetFloor] = useState(0);
@@ -146,6 +152,15 @@ export function MainScene({
     if (!forceStart) return;
     onLoadProgress?.(INITIAL_SCENE_LOAD_PROGRESS);
   }, [forceStart, onLoadProgress]);
+  
+  useEffect(() => {
+    if (isMoving) return;
+    if (lastMusicFloorRef.current === currentFloor) return;
+    lastMusicFloorRef.current = currentFloor;
+    
+    const shouldEnableMusic = DREAM_OF_LOVE_FLOORS.has(currentFloor);
+    onFloorMusicChange?.(shouldEnableMusic, currentFloor);
+  }, [currentFloor, isMoving, onFloorMusicChange]);
   
   const handleSelectFloor = useCallback(
     (floorIndex) => {

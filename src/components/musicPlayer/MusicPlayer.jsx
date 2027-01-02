@@ -35,7 +35,11 @@ export const MusicPlayerProvider = ({ children }) => {
     } catch {}
     
     if (isPlaying) {
-      audio.play().catch(() => setIsPlaying(false));
+      audio.play().catch((err) => {
+        if (err?.name !== 'AbortError') {
+          setIsPlaying(false);
+        }
+      });
     } else {
       audio.pause();
     }
@@ -50,7 +54,9 @@ export const MusicPlayerProvider = ({ children }) => {
   }, []);
   
   return (
-    <MusicPlayerContext.Provider value={{ isPlaying, toggleMusic, setMusicEnabled }}>
+    <MusicPlayerContext.Provider
+      value={{ isPlaying, setIsPlaying, toggleMusic, setMusicEnabled }}
+    >
       {children}
     </MusicPlayerContext.Provider>
   );
