@@ -68,6 +68,7 @@ export function Areas({
                         onSelectArea,
                         onOpenMenu,
                         onScrollToPortada,
+                        onScrollToKnowledge,
                         className = "",
                         style = {},
                       }) {
@@ -222,6 +223,42 @@ export function Areas({
               className="h-[340px] sm:h-[370px] lg:h-[400px]"
             />
           ))}
+        </div>
+        
+        <div className="mt-6 flex justify-center pb-1">
+          <button
+            type="button"
+            onClick={onScrollToKnowledge}
+            aria-label="Ir a Knowledge"
+            style={{ animation: "areasScrollUpPulse 2.4s ease-in-out infinite" }}
+            className="cursor-pointer bg-transparent border-0 p-1.5 flex flex-col items-center gap-1 text-white/85 hover:text-white focus:outline-none"
+          >
+            <svg
+              width="22"
+              height="34"
+              viewBox="0 0 22 34"
+              fill="none"
+              xmlns="http://www.w3.org/2000/svg"
+            >
+              <rect
+                x="1.5"
+                y="1.5"
+                width="19"
+                height="31"
+                rx="9.5"
+                stroke="currentColor"
+                strokeWidth="1.5"
+              />
+              <path
+                d="M7.5 20L11 23.8L14.5 20"
+                stroke="currentColor"
+                strokeWidth="1.5"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              />
+              <circle cx="11" cy="12" r="1.8" fill="currentColor" />
+            </svg>
+          </button>
         </div>
       </div>
     </section>

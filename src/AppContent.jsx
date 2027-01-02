@@ -42,6 +42,7 @@ import MovementPad from "./components/mainScene/MovementPad";
 import FloorBackground from "./components/backgrounds/FloorBackground";
 import Portada from "./components/portada/Portada";
 import Areas from "./components/areas/Areas";
+import Knowledge from "./components/knowledge/Knowledge";
 import { Hero } from "./components/hero/Hero";
 
 const STACK_REVEAL_DELAY_MS = 2000;
@@ -185,6 +186,7 @@ function AppContent() {
   const portadaAreasScrollRef = useRef(null);
   const portadaAreasTrackRef = useRef(null);
   const areasSectionRef = useRef(null);
+  const knowledgeSectionRef = useRef(null);
   const portadaAreasTweenRef = useRef(null);
   
   const { setHeroYPosition } = useAnimationContext();
@@ -565,6 +567,18 @@ function AppContent() {
     animatePortadaAreasY(0);
   }, [animatePortadaAreasY]);
   
+  const handleScrollToKnowledge = useCallback(() => {
+    const knowledgeEl = knowledgeSectionRef.current;
+    if (!knowledgeEl) return;
+    animatePortadaAreasY(-knowledgeEl.offsetTop);
+  }, [animatePortadaAreasY]);
+  
+  const handleScrollToAreasFromKnowledge = useCallback(() => {
+    const areasEl = areasSectionRef.current;
+    if (!areasEl) return;
+    animatePortadaAreasY(-areasEl.offsetTop);
+  }, [animatePortadaAreasY]);
+  
   const blockManualPortadaAreasScroll = useCallback((event) => {
     event.preventDefault();
   }, []);
@@ -673,12 +687,20 @@ function AppContent() {
                 <Areas
                   onSelectArea={handleSelectArea}
                   onScrollToPortada={handleScrollToPortada}
+                  onScrollToKnowledge={handleScrollToKnowledge}
                   style={{
                     position: "relative",
                     zIndex: Z_INDEX_AREAS,
                     width: "100%",
                     overflowX: "clip",
                   }}
+                />
+              </div>
+              <div ref={knowledgeSectionRef} className="w-full min-w-0 shrink-0">
+                <Knowledge
+                  activeItemId={activeCredentialView}
+                  onSelectCredential={handleSelectCredential}
+                  onScrollToAreas={handleScrollToAreasFromKnowledge}
                 />
               </div>
             </div>
