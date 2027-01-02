@@ -1,7 +1,7 @@
 {
   "files": {
-    "main.css": "/portfolio/static/css/main.877086f5.css",
-    "main.js": "/portfolio/static/js/main.72a6cc9a.js",
+    "main.css": "/portfolio/static/css/main.81192d6a.css",
+    "main.js": "/portfolio/static/js/main.0ab9ca00.js",
     "static/js/946.e8d17283.chunk.js": "/portfolio/static/js/946.e8d17283.chunk.js",
     "static/js/927.9e722afa.chunk.js": "/portfolio/static/js/927.9e722afa.chunk.js",
     "static/js/857.0b304832.chunk.js": "/portfolio/static/js/857.0b304832.chunk.js",
@@ -31,8 +31,11 @@
     "static/media/integration_location.png": "/portfolio/static/media/integration_location.48b646a7d6626c1c1d98.png",
     "static/media/portada_character.png": "/portfolio/static/media/portada_character.d79a3f272fa9e9ae68cb.png",
     "static/media/integration_imageProcessing.png": "/portfolio/static/media/integration_imageProcessing.f7278989ded6b332a01e.png",
+    "static/media/knowledge_studies.png": "/portfolio/static/media/knowledge_studies.8da375d4fb8eb8ab62e6.png",
     "static/media/integration_firebase.png": "/portfolio/static/media/integration_firebase.2b5692fa0e2ec68525a5.png",
+    "static/media/knowledge_credentials.png": "/portfolio/static/media/knowledge_credentials.98b7314cb38144af42ff.png",
     "static/media/card_web.png": "/portfolio/static/media/card_web.150a33b2c7af32a573e5.png",
+    "static/media/knowledge_courses.png": "/portfolio/static/media/knowledge_courses.464e18e36cffa648d7dd.png",
     "static/media/cpi.png": "/portfolio/static/media/cpi.9f4a6acbe7394bae404e.png",
     "static/media/integration_ads.png": "/portfolio/static/media/integration_ads.fc33101e93da4823c37f.png",
     "static/media/integration_ApplePay.png": "/portfolio/static/media/integration_ApplePay.57e1360b8c62b8b34eac.png",
@@ -54,6 +57,7 @@
     "static/media/BackgroundScene.jpeg": "/portfolio/static/media/BackgroundScene.338cd82981941f4a1add.jpeg",
     "static/media/demogorgonSound.m4a": "/portfolio/static/media/demogorgonSound.1d627a694f0fe3ec6fcc.m4a",
     "static/media/gandalf.png": "/portfolio/static/media/gandalf.0d5e926a1531eb84048b.png",
+    "static/media/knowledge_background.jpeg": "/portfolio/static/media/knowledge_background.e6175aa7091aa296f96a.jpeg",
     "static/media/CCNA - Introduction to Networks.jpeg": "/portfolio/static/media/CCNA - Introduction to Networks.7ee00fd31b2b38f02043.jpeg",
     "static/media/CCNA - Enterprise Networking, Security, and Automation.jpeg": "/portfolio/static/media/CCNA - Enterprise Networking, Security, and Automation.9b1a0d99465e6a3df205.jpeg",
     "static/media/CCNA - Switching, Routing, and Wireless Essentials.jpeg": "/portfolio/static/media/CCNA - Switching, Routing, and Wireless Essentials.24fdc2613555c0cf44b5.jpeg",
@@ -126,8 +130,8 @@
     "static/media/tailwind.png": "/portfolio/static/media/tailwind.3a8d1dafe2392b3003a9.png",
     "static/media/photoshop.png": "/portfolio/static/media/photoshop.96724cf288e7fd077164.png",
     "index.html": "/portfolio/index.html",
-    "main.877086f5.css.map": "/portfolio/static/css/main.877086f5.css.map",
-    "main.72a6cc9a.js.map": "/portfolio/static/js/main.72a6cc9a.js.map",
+    "main.81192d6a.css.map": "/portfolio/static/css/main.81192d6a.css.map",
+    "main.0ab9ca00.js.map": "/portfolio/static/js/main.0ab9ca00.js.map",
     "946.e8d17283.chunk.js.map": "/portfolio/static/js/946.e8d17283.chunk.js.map",
     "927.9e722afa.chunk.js.map": "/portfolio/static/js/927.9e722afa.chunk.js.map",
     "857.0b304832.chunk.js.map": "/portfolio/static/js/857.0b304832.chunk.js.map",
@@ -138,7 +142,7 @@
     "175.07c60750.chunk.js.map": "/portfolio/static/js/175.07c60750.chunk.js.map"
   },
   "entrypoints": [
-    "static/css/main.877086f5.css",
-    "static/js/main.72a6cc9a.js"
+    "static/css/main.81192d6a.css",
+    "static/js/main.0ab9ca00.js"
   ]
 }
