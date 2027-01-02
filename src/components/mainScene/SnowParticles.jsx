@@ -154,6 +154,7 @@ function normalizeDirection(dir) {
 export function SnowParticles({
                                 config = SNOW_PARTICLES_CONFIG,
                                 position = [0, 0, 0],
+                                enabled = true,
                               }) {
   const pointsRef = useRef(null);
   
@@ -234,6 +235,7 @@ export function SnowParticles({
   }, [geometry, material]);
   
   useFrame((state, rawDelta) => {
+    if (!enabled) return;
     const points = pointsRef.current;
     if (!points) return;
     
@@ -285,6 +287,7 @@ export function SnowParticles({
       position={position}
       geometry={geometry}
       material={material}
+      visible={enabled}
       frustumCulled={false}
     />
   );

@@ -220,6 +220,8 @@ export function MainScene({
     }
   });
   
+  const isGroundFloorActive = !isMoving && currentFloor === 0;
+  
   return (
     <group name="MainScene_Root" userData={{ hasSeeIntroHandler: Boolean(onSeeIntro) }}>
       {DEBUG_HELPERS_ENABLED && (
@@ -242,7 +244,7 @@ export function MainScene({
       
       <Demogorgon
         config={BASE_FLOOR_DEMOGORGON_CONFIG}
-        isAtBaseFloor={isDemogorgonAudioEnabled && !isMoving && currentFloor === 0}
+        isAtBaseFloor={isDemogorgonAudioEnabled && isGroundFloorActive}
       />
       
       <group
@@ -272,6 +274,7 @@ export function MainScene({
           <PlayerController cabinRef={cabinRootRef} />
           
           <SnowParticles
+            enabled={isGroundFloorActive}
             position={[0, 0, 0]}
             config={{
               ...SNOW_PARTICLES_CONFIG,
