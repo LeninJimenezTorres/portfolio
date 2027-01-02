@@ -18,12 +18,12 @@ import {
   Z_INDEX_BASE,
   Z_INDEX_STACK_SELECTOR,
   Z_INDEX_CREATION_OF_ADAM,
+  Z_INDEX_PORTADA,
   Z_INDEX_FLOOR_BACKGROUND,
   Z_INDEX_ABOUT_ME,
   Z_INDEX_ABOUT_ME_CONTENT,
 } from "./constants/zIndexComponents";
 import { DISPLAY_HEIGHT, DISPLAY_WIDTH } from "./constants/Metrics";
-import { SEPIA_VIEW_HOLD_SEC } from "./components/introduction/Intro";
 import AboutMe from "./components/aboutMe/AboutMe";
 import AboutMeContent from "./components/aboutMeContent/AboutMeContent";
 import Studies from "./components/studies/Studies";
@@ -39,6 +39,7 @@ import { MusicStartupDialog } from "./components/musicPlayer/MusicStartupDialog"
 import MainScene from "./components/mainScene/MainScene";
 import MovementPad from "./components/mainScene/MovementPad";
 import FloorBackground from "./components/backgrounds/FloorBackground";
+import Portada from "./components/portada/Portada";
 import { Hero } from "./components/hero/Hero";
 
 gsap.registerPlugin(ScrollToPlugin);
@@ -159,7 +160,6 @@ function SceneMusicBridge({
 
 function AppContent() {
   const topRef = useRef(null);
-  const upRef = useRef(null);
   const aboutMeRef = useRef(null);
   
   const CreationOfAdamRef = useRef(null);
@@ -170,7 +170,7 @@ function AppContent() {
   const gameServiceRef = useRef(null);
   const aiServiceRef = useRef(null);
   
-  const { setHeroYPosition, setIntroYPosition } = useAnimationContext();
+  const { setHeroYPosition } = useAnimationContext();
   
   const [showMusicPrompt, setShowMusicPrompt] = useState(true);
   const [adamLoadProgress, setAdamLoadProgress] = useState(0);
@@ -178,9 +178,9 @@ function AppContent() {
   
   const [stackRequested, setStackRequested] = useState(false);
   const [stackLoadProgress, setStackLoadProgress] = useState(0);
-  const [hasLoadedStackOnce, setHasLoadedStackOnce] = useState(false);
   const [adamAnimationFinished, setAdamAnimationFinished] = useState(false);
   const [delayAfterAdamFinished, setDelayAfterAdamFinished] = useState(false);
+  const [showPortada, setShowPortada] = useState(false);
   const revealTimerRef = useRef(null);
   
   const [currentFloor, setCurrentFloor] = useState(0);
@@ -409,23 +409,21 @@ function AppContent() {
   );
   
   const [showStackSelector, setShowStackSelector] = useState(false);
-  const [hasCompletedInitialZoom, setHasCompletedInitialZoom] = useState(false);
   
   const handleZoomOutComplete = useCallback(() => {
-    setHasCompletedInitialZoom(true);
     setAdamAnimationFinished(true);
   }, []);
   
   const handleSeeIntro = useCallback(() => {
     setShowStackSelector(false);
+    setShowPortada(true);
   }, []);
   
-  const handleReturnToScene = useCallback(() => {
+  const handleEnterGameMode = useCallback(() => {
     setStackRequested(true);
-    if (hasLoadedStackOnce) {
-      setShowStackSelector(true);
-    }
-  }, [hasLoadedStackOnce]);
+    setShowPortada(false);
+    setShowStackSelector(true);
+  }, []);
   
   useEffect(() => {
     if (!adamAnimationFinished || delayAfterAdamFinished) return undefined;
@@ -441,18 +439,10 @@ function AppContent() {
   }, [adamAnimationFinished, delayAfterAdamFinished]);
   
   useEffect(() => {
-    if (stackRequested && stackLoadProgress >= 100 && !hasLoadedStackOnce) {
-      setHasLoadedStackOnce(true);
-    }
-  }, [stackRequested, stackLoadProgress, hasLoadedStackOnce]);
-  
-  useEffect(() => {
-    if (!stackRequested || !delayAfterAdamFinished) return undefined;
-    if (hasLoadedStackOnce || stackLoadProgress >= 100) {
-      setShowStackSelector(true);
-    }
+    if (!delayAfterAdamFinished || showStackSelector) return undefined;
+    setShowPortada(true);
     return undefined;
-  }, [stackRequested, delayAfterAdamFinished, hasLoadedStackOnce, stackLoadProgress]);
+  }, [delayAfterAdamFinished, showStackSelector]);
   
   const scrollDown = useCallback(
     (ref, duration = 4, yValue = 0, delay = 0) => {
@@ -471,31 +461,10 @@ function AppContent() {
     [setHeroYPosition]
   );
   
-  const scrollUp = useCallback(
-    (ref, duration = 4, yValue = 0, delay = 0) => {
-      if (!ref.current) return;
-      gsap.to(ref.current, {
-        duration,
-        delay,
-        y: `-=${yValue}`,
-        ease: "power3.inOut",
-        onUpdate: () => {
-          const currentY = gsap.getProperty(ref.current, "y");
-          setIntroYPosition(currentY);
-        },
-      });
-    },
-    [setIntroYPosition]
-  );
-  
   const handleHeroScroll = useCallback(() => {
     setStackRequested(true);
     scrollDown(topRef, 4, resolveDynamicHeight(topRef));
   }, [scrollDown]);
-  
-  const handleIntroScroll = useCallback(() => {
-    scrollUp(upRef, 4, resolveDynamicHeight(upRef), SEPIA_VIEW_HOLD_SEC);
-  }, [scrollUp]);
   
   const [xPositionMobileDev, setXPositionMobileDev] = useState(100);
   const mobileDevXRef = useRef(100);
@@ -598,16 +567,20 @@ function AppContent() {
             <Suspense fallback={<LayerFallback />}>
               <CreationOfAdam
                 onZoomOutComplete={handleZoomOutComplete}
-                onReturnToScene={handleReturnToScene}
-                showReturnToScene={hasCompletedInitialZoom && !showStackSelector}
                 onLoadProgress={setAdamLoadProgress}
                 stackLoadProgress={stackLoadProgress}
-                showStackProgress={stackRequested && !hasLoadedStackOnce}
-                canReturnToScene={hasLoadedStackOnce || stackLoadProgress >= 100}
+                showStackProgress={stackRequested && !showStackSelector && stackLoadProgress < 100}
               />
             </Suspense>
           </SectionErrorBoundary>
         </div>
+        
+        {showPortada && !showStackSelector && (
+          <Portada
+            onEnterGameMode={handleEnterGameMode}
+            style={{ position: "fixed", top: 0, left: 0 }}
+          />
+        )}
         
         {shouldMountStack && showStackSelector && (
           <FloorBackground
